@@ -963,8 +963,8 @@
           desc: "んん！柔軟剤のいい香り！" },
         { id: 9, name: "横綱の手形", rarity: 3,
           desc: "浅昇竜という伝説の力士の力強い手形。ちゃんこの香りがする。" },
-        { id: 10, name: "渡せずに終わったラブレター", rarity: 3,
-          desc: "渡そうと思ったあの日、君があいつと手を繋いで帰るのを見てしまったんだ、、もう、恋なんてしない" },
+        { id: 10, name: "源泉徴収票", rarity: 3,
+          desc: "え、支給額に対して控除額高すぎないか！頼むよぉ日本！！" },
         { id: 11, name: "破れた機密情報•上", rarity: 4,
           desc: "重大な情報が書かれた極秘書類。破れて半分だけになっている「社◯の◯股◯発◯し◯し◯」と書かれている。" },
         { id: 12, name: "破れた機密情報•下", rarity: 4,
@@ -1026,7 +1026,17 @@
         { id: 40, name: "水彩画1作〜猫に遊び遊ばれ〜", rarity: 5, selection: "cat",
           desc: "元気はつらつで愛くるしい猫が描かれた水彩画。伝説の画家、ジョナスが生涯残した傑作10作のうちの1体と言われている。" },
         { id: 41, name: "猫様", rarity: 6, selection: "cat",
-          desc: "えぇ！？動物が出てきた？？4次元だ、から、、？出てきちゃったもんはしょうがない、責任もってずっと一緒にいるからねぇ〜〜ん♡" }
+          desc: "えぇ！？動物が出てきた？？4次元だ、から、、？出てきちゃったもんはしょうがない、責任もってずっと一緒にいるからねぇ〜〜ん♡" },
+        { id: 42, name: "デオドラントシート", rarity: 1,
+          desc: "清涼感溢れる夏の相棒。友達の一枚ちょうだい！で半分は無くなる。" },
+        { id: 43, name: "水道代の請求書", rarity: 2,
+          desc: "意識して節水しても思ったより安くならないよね。" },
+        { id: 44, name: "あの子へのラブレター", rarity: 4,
+          desc: "徹夜で書いたラブレター。AIに相談したのは内緒。明日きっとあの子へ渡すんだ、、！" },
+        { id: 45, name: "渡せずに終わったラブレター", rarity: 3,
+          desc: "渡そうと思ったあの日、君があいつと手を繋いで帰るのを見てしまったんだ、、もう、恋なんてしない" },
+        { id: 46, name: "呪いの闇落ちラブレター", rarity: 5,
+          desc: "恋心が籠ったラブレターだったもの。大好きだった想いが反転憎しみに変わり、手紙も黒く染まってしまった。許さない" }
       ];
 
       /* ================= セレクション（コレクション枠組み） =================
@@ -1226,7 +1236,7 @@
             '<path d="M44 106 H116" stroke="#c9a86a" stroke-width="2.6" opacity="0.7" stroke-linecap="round"/>' +
             '</svg>';
         }
-        if (t.id === 10) { // 渡せずに終わったラブレター：封筒＋ハートの封、破れた角
+        if (t.id === 45) { // 渡せずに終わったラブレター：封筒＋ハートの封、破れた角
           var h10 = Math.round(w * 0.78);
           return '<svg width="' + w + '" height="' + h10 + '" viewBox="0 0 160 125" aria-hidden="true">' +
             '<path d="M28 34 L132 34 L132 104 L28 104 Z" fill="#fff0f4" stroke="#e88bab" stroke-width="4" stroke-linejoin="round"/>' +
@@ -1671,6 +1681,74 @@
             '<path d="M128 34 l1.8 4.2 4.2 1.8 -4.2 1.8 -1.8 4.2 -1.8 -4.2 -4.2 -1.8 4.2 -1.8 Z" fill="#f5c33b"/>' +
             '</svg>';
         }
+        if (t.id === 42) { // デオドラントシート：ミント色のパックから出る清涼シート＋冷たいキラキラと雪の結晶
+          var h42 = Math.round(w * 0.78);
+          return '<svg width="' + w + '" height="' + h42 + '" viewBox="0 0 160 125" aria-hidden="true">' +
+            '<path d="M58 46 C54 28 66 16 76 22 C80 8 96 8 98 22 C110 14 118 28 112 46 Z" fill="#eafcff" stroke="#5fc4d6" stroke-width="3.6" stroke-linejoin="round"/>' +
+            '<rect x="28" y="44" width="104" height="64" rx="12" fill="#d8f4f8" stroke="#2fa3b8" stroke-width="4"/>' +
+            '<rect x="52" y="36" width="56" height="18" rx="9" fill="#b8e8ef" stroke="#2fa3b8" stroke-width="3.4"/>' +
+            '<g stroke="#2fa3b8" stroke-width="2.6" stroke-linecap="round"><path d="M62 66 v18 M54 75 h16 M56.5 69.5 l11 11 M67.5 69.5 l-11 11"/></g>' +
+            '<path d="M84 84 q7 -7 14 0 q7 7 14 0" fill="none" stroke="#5fc4d6" stroke-width="3" stroke-linecap="round" opacity="0.8"/>' +
+            '<path d="M40 26 l1.8 4.4 4.4 1.8 -4.4 1.8 -1.8 4.4 -1.8 -4.4 -4.4 -1.8 4.4 -1.8 Z" fill="#5fc4d6"/>' +
+            '<path d="M124 58 l1.6 3.8 3.8 1.6 -3.8 1.6 -1.6 3.8 -1.6 -3.8 -3.8 -1.6 3.8 -1.6 Z" fill="#8fd8e8"/>' +
+            '<circle cx="118" cy="96" r="3" fill="#8fd8e8"/><circle cx="44" cy="98" r="2.4" fill="#8fd8e8"/>' +
+            '</svg>';
+        }
+        if (t.id === 43) { // 水道代の請求書：ギザギザ下端の請求書＋水滴と蛇口
+          var h43 = Math.round(w * 0.78);
+          return '<svg width="' + w + '" height="' + h43 + '" viewBox="0 0 160 125" aria-hidden="true">' +
+            '<path d="M42 10 L118 10 L118 104 L112 98 L106 104 L100 98 L94 104 L88 98 L82 104 L76 98 L70 104 L64 98 L58 104 L52 98 L46 104 L42 100 Z" fill="#ffffff" stroke="#7d94a6" stroke-width="4" stroke-linejoin="round"/>' +
+            '<rect x="54" y="20" width="40" height="10" fill="#3f6076"/>' +
+            '<path d="M62 40 H106 M62 52 H98" stroke="#c3d2dc" stroke-width="3.2" stroke-linecap="round"/>' +
+            '<path d="M56 66 h14 M63 66 v8" stroke="#5aa7dd" stroke-width="3.4" stroke-linecap="round"/>' +
+            '<path d="M84 62 C84 62 74 76 74 82 a10 10 0 0 0 20 0 C94 76 84 62 84 62 Z" fill="#5aa7dd"/>' +
+            '<path d="M80 80 a4.5 4.5 0 0 0 4 5" fill="none" stroke="#cfeaff" stroke-width="2.4" stroke-linecap="round"/>' +
+            '<rect x="54" y="88" width="26" height="12" rx="2" fill="none" stroke="#2fa3b8" stroke-width="2.6"/>' +
+            '<path d="M59 94 h16" stroke="#2fa3b8" stroke-width="2.6" stroke-linecap="round"/>' +
+            '<path d="M104 88 l1.6 3.8 3.8 1.6 -3.8 1.6 -1.6 3.8 -1.6 -3.8 -3.8 -1.6 3.8 -1.6 Z" fill="#5aa7dd"/>' +
+            '</svg>';
+        }
+        if (t.id === 10) { // 源泉徴収票：罫線の表が入った様式文書＋円マークと赤い印
+          var h44 = Math.round(w * 0.78);
+          return '<svg width="' + w + '" height="' + h44 + '" viewBox="0 0 160 125" aria-hidden="true">' +
+            '<rect x="26" y="14" width="108" height="96" rx="4" fill="#fdfdf8" stroke="#6b6a5e" stroke-width="4"/>' +
+            '<rect x="36" y="24" width="52" height="12" fill="#4c4b40"/>' +
+            '<path d="M36 48 H124 M36 64 H124 M36 80 H124 M68 36 V96 M96 48 V96" stroke="#b9b9a8" stroke-width="2.6"/>' +
+            '<circle cx="52" cy="56" r="6.4" fill="none" stroke="#8a897a" stroke-width="2.4"/>' +
+            '<path d="M48.6 53.4 L55.4 58.6 M55.4 53.4 L48.6 58.6" stroke="#8a897a" stroke-width="2.2" stroke-linecap="round"/>' +
+            '<path d="M76 56 h12 M104 56 h12 M44 72 h16 M76 72 h12 M104 72 h12 M44 88 h16" stroke="#c9c9ba" stroke-width="3" stroke-linecap="round"/>' +
+            '<circle cx="112" cy="30" r="8" fill="none" stroke="#c0392b" stroke-width="2.6"/>' +
+            '<path d="M108 30 h8 M112 26 v8" stroke="#c0392b" stroke-width="2.2" stroke-linecap="round"/>' +
+            '</svg>';
+        }
+        if (t.id === 44) { // あの子へのラブレター：便箋が覗く封筒＋ハートの封とキラキラ（星4らしく少し豪華に）
+          var h45 = Math.round(w * 0.78);
+          return '<svg width="' + w + '" height="' + h45 + '" viewBox="0 0 160 125" aria-hidden="true">' +
+            '<path d="M44 44 L44 16 L116 16 L116 44" fill="#fffdf8" stroke="#e88bab" stroke-width="3.6" stroke-linejoin="round"/>' +
+            '<path d="M54 28 H106 M54 38 H96" stroke="#f2b8cc" stroke-width="3.2" stroke-linecap="round"/>' +
+            '<path d="M28 40 L132 40 L132 108 L28 108 Z" fill="#fff0f4" stroke="#e88bab" stroke-width="4" stroke-linejoin="round"/>' +
+            '<path d="M28 42 L80 80 L132 42" fill="none" stroke="#e88bab" stroke-width="4" stroke-linejoin="round"/>' +
+            '<path d="M80 70 c-2.8 -5.4 -12 -3.6 -12 2.2 C68 76.4 80 83 80 83 C80 83 92 76.4 92 72.2 C92 66.4 82.8 64.6 80 70 Z" fill="#f0568c" stroke="#d63a72" stroke-width="2"/>' +
+            '<path d="M38 52 l2 4.8 4.8 2 -4.8 2 -2 4.8 -2 -4.8 -4.8 -2 4.8 -2 Z" fill="#f5c33b"/>' +
+            '<path d="M122 88 l1.8 4.2 4.2 1.8 -4.2 1.8 -1.8 4.2 -1.8 -4.2 -4.2 -1.8 4.2 -1.8 Z" fill="#f5c33b"/>' +
+            '<circle cx="112" cy="56" r="2.6" fill="#f5a3c0"/>' +
+            '</svg>';
+        }
+        if (t.id === 46) { // 呪いの闇落ちラブレター：黒く染まった封筒＋ひび割れた紫のハートと禍々しいオーラ
+          var h46 = Math.round(w * 0.78);
+          return '<svg width="' + w + '" height="' + h46 + '" viewBox="0 0 160 125" aria-hidden="true">' +
+            '<path d="M34 112 C26 96 40 90 34 76 C29 64 40 58 36 46" fill="none" stroke="#7a4fa3" stroke-width="4" stroke-linecap="round" opacity="0.55"/>' +
+            '<path d="M126 112 C134 96 120 90 126 76 C131 64 120 58 124 46" fill="none" stroke="#7a4fa3" stroke-width="4" stroke-linecap="round" opacity="0.55"/>' +
+            '<path d="M28 34 L132 34 L132 104 L28 104 Z" fill="#241a2e" stroke="#0d0812" stroke-width="4" stroke-linejoin="round"/>' +
+            '<path d="M28 36 L80 76 L132 36" fill="none" stroke="#4a3560" stroke-width="4" stroke-linejoin="round"/>' +
+            '<path d="M80 64 c-2.8 -5.4 -12 -3.6 -12 2.2 C68 70.4 80 77 80 77 C80 77 92 70.4 92 66.2 C92 60.4 82.8 58.6 80 64 Z" fill="#5e2a84"/>' +
+            '<path d="M80 62 L77 69 L82 73 L78 80" fill="none" stroke="#c9a7eb" stroke-width="2.2" stroke-linejoin="round"/>' +
+            '<path d="M44 92 q6 -5 12 0 M104 92 q6 -5 12 0" fill="none" stroke="#4a3560" stroke-width="3" stroke-linecap="round"/>' +
+            '<path d="M40 20 l1.8 4.2 4.2 1.8 -4.2 1.8 -1.8 4.2 -1.8 -4.2 -4.2 -1.8 4.2 -1.8 Z" fill="#9d6bff"/>' +
+            '<path d="M122 108 l1.6 3.8 3.8 1.6 -3.8 1.6 -1.6 3.8 -1.6 -3.8 -3.8 -1.6 3.8 -1.6 Z" fill="#9d6bff" opacity="0.8"/>' +
+            '<circle cx="118" cy="22" r="2.6" fill="#7a4fa3"/><circle cx="46" cy="114" r="2.2" fill="#7a4fa3"/>' +
+            '</svg>';
+        }
         // No.3 デスノートの切れ端（白い紙切れ）
         return '<svg width="' + w + '" height="' + Math.round(w * 0.78) + '" viewBox="0 0 160 125" aria-hidden="true">' +
           '<path d="M38 14 L112 8 L126 30 L118 52 L130 74 L120 112 L44 116 L30 92 L40 66 L28 44 Z" fill="#fdfdf8" stroke="#5a5a52" stroke-width="4" stroke-linejoin="round"/>' +
@@ -1784,7 +1862,7 @@
       }
       function defaultSave() {
         var n = rollNext();
-        return { stock: MAX_STOCK, nextRegenAt: null, counts: {}, total: 0, nextId: n.id, nextRarity: n.rarity, bgmOn: true, sfxOn: true, playerName: null, legendaryMovieSeen: false, yearbookMovieSeen: false, catMovieSeen: false, equippedBadgeId: null, equippedBadgeIds: [null, null, null], stockRefillDate: null, stockRefillUsed: 0, playerId: genPlayerId() };
+        return { stock: MAX_STOCK, nextRegenAt: null, counts: {}, total: 0, nextId: n.id, nextRarity: n.rarity, bgmOn: true, sfxOn: true, playerName: null, legendaryMovieSeen: false, yearbookMovieSeen: false, catMovieSeen: false, equippedBadgeId: null, equippedBadgeIds: [null, null, null], stockRefillDate: null, stockRefillUsed: 0, playerId: genPlayerId(), idSwapDone: true };
       }
       /* 装備バッジ枠（最大3個）を [id|null, id|null, id|null] に正規化する。
          旧セーブの equippedBadgeId（1個だけの形式）は1個目の枠に引き継ぐ。
@@ -1830,6 +1908,28 @@
               // 旧セーブ互換：次の1枚のレア度を復元（未実装枠だった場合は引き直し）
               if (s.nextId) { s.nextRarity = tissueById(s.nextId).rarity; }
               else { var n = rollNext(); s.nextId = n.id; s.nextRarity = n.rarity; }
+            }
+            // 図鑑ナンバー入れ替えの移行（1回だけ）：No.10/44/45 のアイテムが入れ替わったため、
+            // 所持数・装備中バッジ・次の1枚が「番号」ではなく「アイテム」に追従するよう付け替える。
+            // 旧ID→新ID：10（渡せずに終わったラブレター）→45、44（源泉徴収票）→10、45（あの子へのラブレター）→44。
+            // 移行済みフラグはセーブ本体に保存されるので、3か所保存と引き継ぎコードのどちら経由でも
+            // 二重に実行されず、移行前に発行された引き継ぎコードにも復元時に正しく適用される。
+            if (s.idSwapDone !== true) {
+              var swapMap = { 10: 45, 44: 10, 45: 44 };
+              var newCounts = {};
+              for (var ck in s.counts) {
+                if (Object.prototype.hasOwnProperty.call(s.counts, ck)) {
+                  var nk = swapMap[ck] ? String(swapMap[ck]) : ck;
+                  newCounts[nk] = s.counts[ck];
+                }
+              }
+              s.counts = newCounts;
+              s.equippedBadgeIds = s.equippedBadgeIds.map(function (v) {
+                return (typeof v === "number" && swapMap[v]) ? swapMap[v] : v;
+              });
+              s.equippedBadgeId = s.equippedBadgeIds[0];
+              if (typeof s.nextId === "number" && swapMap[s.nextId]) s.nextId = swapMap[s.nextId];
+              s.idSwapDone = true;
             }
             return s;
           }
