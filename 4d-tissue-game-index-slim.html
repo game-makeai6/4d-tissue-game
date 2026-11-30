@@ -897,11 +897,11 @@
       <button class="bgm-btn" id="bgm-btn" type="button" aria-pressed="true">🎵 BGM オン</button>
     </div>
 
-    <!-- ============ ストック全回復（ゲーム画面の左下・1日3回まで） ============ -->
+    <!-- ============ ストック全回復（ゲーム画面の左下・時間帯ごとに3回まで） ============ -->
     <div class="refill-controls" id="refill-controls">
       <button class="refill-btn" id="btn-stock-refill" type="button">
         <span class="refill-label">🩹 ストック全回復</span>
-        <span class="refill-count" id="refill-count">今日あと 3 回</span>
+        <span class="refill-count" id="refill-count">あと 3 回</span>
       </button>
     </div>
 
@@ -1953,7 +1953,7 @@
             // 装備バッジ枠（最大3個）：旧セーブの1個は1個目の枠に引き継ぎ、equippedBadgeId は1個目の枠の控えとして同期しておく
             s.equippedBadgeIds = normalizeEquippedBadgeIds(s);
             s.equippedBadgeId = s.equippedBadgeIds[0];
-            // ストック全回復の使用状況（旧セーブには無いので「未使用」扱い）。日付が変わるとリセットされる
+            // ストック全回復の使用状況（旧セーブには無いので「未使用」扱い）。時間帯（12時・0時）が切り替わるとリセットされる
             if (typeof s.stockRefillUsed !== "number" || s.stockRefillUsed < 0) s.stockRefillUsed = 0;
             if (typeof s.stockRefillDate !== "string") s.stockRefillDate = null;
             // プレイヤーID（旧セーブには無いので新規発行する。引き継ぎコードに含まれていればそのまま引き継がれる）
@@ -2065,22 +2065,26 @@
       applyRegen(Date.now());
       persist();
 
-      /* ================= ストック全回復（1日3回まで） =================
+      /* ================= ストック全回復（時間帯ごとに3回まで） =================
          ゲーム画面の左下ボタン。使うとストックが最大（50）まで全回復する。
-         使用回数と「最後に使った日付」はセーブデータに保存され、
+         使用回数と「最後に使った時間帯キー」はセーブデータに保存され、
          既存の3か所保存・引き継ぎコードにそのまま含まれる。
-         端末の日付が変わったら使用回数は自動でリセットされる。 */
+         1日を「0時〜12時」と「12時〜24時」の2つの時間帯に分け、
+         時間帯が切り替わるたびに使用回数は自動でリセットされる（実質1日最大6回）。
+         旧セーブの stockRefillDate は日付のみのキーなので、新キーとは一致せず
+         初回チェックで現在の時間帯キーに初期化され、使用回数は0に戻る。 */
       var REFILL_MAX_PER_DAY = 3;
       var refillControls = document.getElementById("refill-controls");
       var refillBtn = document.getElementById("btn-stock-refill");
       var refillCount = document.getElementById("refill-count");
-      function todayKey() {
+      /* 現在の時間帯キー：日付 + 前半(am=0〜12時) / 後半(pm=12〜24時) */
+      function refillSlotKey() {
         var d = new Date();
-        return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
+        return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate() + "-" + (d.getHours() < 12 ? "am" : "pm");
       }
-      /* 日付が変わっていたら使用回数をリセットする。変わっていたら true を返す */
-      function ensureRefillDay() {
-        var t = todayKey();
+      /* 時間帯が変わっていたら使用回数をリセットする。変わっていたら true を返す */
+      function ensureRefillSlot() {
+        var t = refillSlotKey();
         if (save.stockRefillDate !== t) {
           save.stockRefillDate = t;
           save.stockRefillUsed = 0;
@@ -2093,12 +2097,12 @@
       }
       function renderRefill() {
         var rem = refillRemaining();
-        refillCount.textContent = rem > 0 ? "今日あと " + rem + " 回" : "今日は使い切ったよ";
+        refillCount.textContent = rem > 0 ? "あと " + rem + " 回" : "この時間帯は使い切ったよ";
         refillBtn.disabled = rem <= 0;
       }
-      ensureRefillDay();
+      ensureRefillSlot();
       refillBtn.addEventListener("click", function () {
-        if (ensureRefillDay()) persist();
+        if (ensureRefillSlot()) persist();
         if (save.stock >= MAX_STOCK) {
           // 満タンのときは回数を消費せず、その旨だけ伝える
           showDupeName("ストックは満タンだよ！");
@@ -2107,7 +2111,7 @@
         }
         if (refillRemaining() <= 0) {
           // 残り0回の日はミニゲームを開かず、従来どおりの案内だけ出す
-          showDupeName("今日の分は使い切ったよ…");
+          showDupeName("この時間帯の分は使い切ったよ…");
           renderRefill();
           return;
         }
@@ -2116,7 +2120,7 @@
       });
 
       /* ================= 連打ミニゲーム（全回復のミッション） =================
-         既存の無料回復（1日3回）に課すミッション。全回復ボタンを押すとこのモーダルが開き、
+         既存の無料回復（時間帯ごとに3回）に課すミッション。全回復ボタンを押すとこのモーダルが開き、
          100回連打でクリアした時点で初めてストック全回復＋残り回数を1消費する。
          途中で閉じたら回復も消費もしない（カウントだけリセット）。
          入力は pointerdown に一本化し、スロットルやロック時間は一切入れない
@@ -2408,7 +2412,7 @@
         var before = save.stock;
         applyRegen(Date.now());
         if (save.stock !== before) { persist(); renderNextTissue(); }
-        if (ensureRefillDay()) persist(); // 日付をまたいだら全回復の回数をリセット
+        if (ensureRefillSlot()) persist(); // 時間帯（12時・0時）をまたいだら全回復の回数をリセット
         renderStock(Date.now());
         renderRefill();
       }, 250);
