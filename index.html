@@ -24,6 +24,7 @@
         --pink-soft: #ffd9e7;
         --gold: #e9a820;
         --gold-deep: #b97e0e;
+        --crystal-deep: #14748f;
         --shadow: 0 10px 24px rgba(214, 58, 114, 0.18);
         --toast-bg: rgba(74, 36, 54, 0.92);
         --toast-ink: #fff;
@@ -41,6 +42,7 @@
           --pink-soft: #4d2436;
           --gold: #f2bc45;
           --gold-deep: #e9a820;
+          --crystal-deep: #8fd8ea;
           --shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
           --toast-bg: rgba(255, 233, 240, 0.95);
           --toast-ink: #4a2436;
@@ -460,19 +462,54 @@
       .name-cancel { margin-top: 8px; width: 100%; font-weight: 800; font-size: 0.95rem; color: var(--ink-soft); padding: 10px; border-radius: 999px; }
       .name-cancel:active { background: var(--pink-soft); }
 
-      /* ---------- レジェンダリー：図鑑一覧でアイコンが定期的にターン ---------- */
-      .zukan-cell.legendary {
-        border-color: var(--gold);
-        box-shadow: 0 0 0 1px var(--gold), 0 10px 24px rgba(233, 168, 32, 0.45);
+      /* ---------- 図鑑一覧：レア度ごとの外枠（入手済みセルのみ） ---------- */
+      /* 星4：ゴールドフレーム */
+      .zukan-cell.frame-gold {
+        border-color: transparent;
+        background:
+          linear-gradient(var(--card), var(--card)) padding-box,
+          linear-gradient(150deg, #fff3b0 0%, #f6c945 30%, #d99a16 55%, #ffe98a 80%, #e9a820 100%) border-box;
+        box-shadow: 0 0 0 1px rgba(233, 168, 32, 0.55), 0 10px 24px rgba(233, 168, 32, 0.38);
       }
-      .zukan-cell.legendary .no { color: var(--gold-deep); }
+      /* 星5：レインボーフレーム（ゆっくり色が流れる） */
+      .zukan-cell.frame-rainbow {
+        border-color: transparent;
+        background:
+          linear-gradient(var(--card), var(--card)) padding-box,
+          linear-gradient(120deg, #ff6b81, #ffa94d, #ffe066, #8ce99a, #66d9e8, #b197fc, #ff6b81) border-box;
+        background-size: auto, 300% 100%;
+        box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35), 0 10px 24px rgba(150, 130, 230, 0.38);
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .zukan-cell.frame-rainbow { animation: rainbow-frame 7s linear infinite; }
+        @keyframes rainbow-frame { to { background-position: 0 0, 300% 0; } }
+      }
+      /* レジェンダリー：クリスタルの枠＋上部にオリーブの葉飾り */
+      .zukan-cell.legendary {
+        position: relative;
+        border-color: transparent;
+        background:
+          linear-gradient(var(--card), var(--card)) padding-box,
+          linear-gradient(150deg, #ffffff 0%, #b9e6f2 28%, #6fb9d6 52%, #eafcff 76%, #8fd0e4 100%) border-box;
+        box-shadow: 0 0 0 1px rgba(140, 205, 228, 0.65), 0 0 18px rgba(150, 215, 240, 0.5), var(--shadow);
+      }
+      .zukan-cell.legendary::before {
+        content: "";
+        position: absolute; left: 50%; top: -11px; z-index: 2;
+        width: 76px; height: 22px;
+        transform: translateX(-50%);
+        background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2076%2022%27%3E%3Cpath%20d%3D%27M8%2017%20Q38%204%2068%2017%27%20fill%3D%27none%27%20stroke%3D%27%2375863c%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%2F%3E%3Cg%20fill%3D%27%238ba24e%27%3E%3Cellipse%20cx%3D%2714%27%20cy%3D%2710%27%20rx%3D%276%27%20ry%3D%272.4%27%20transform%3D%27rotate%28-40%2014%2010%29%27%2F%3E%3Cellipse%20cx%3D%2724%27%20cy%3D%276.6%27%20rx%3D%276%27%20ry%3D%272.4%27%20transform%3D%27rotate%28-22%2024%206.6%29%27%2F%3E%3Cellipse%20cx%3D%2738%27%20cy%3D%276.4%27%20rx%3D%276.2%27%20ry%3D%272.5%27%20transform%3D%27rotate%28-90%2038%206.4%29%27%2F%3E%3Cellipse%20cx%3D%2752%27%20cy%3D%276.6%27%20rx%3D%276%27%20ry%3D%272.4%27%20transform%3D%27rotate%2822%2052%206.6%29%27%2F%3E%3Cellipse%20cx%3D%2762%27%20cy%3D%2710%27%20rx%3D%276%27%20ry%3D%272.4%27%20transform%3D%27rotate%2840%2062%2010%29%27%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%27%23a8bd67%27%3E%3Cellipse%20cx%3D%2720%27%20cy%3D%2714.6%27%20rx%3D%275%27%20ry%3D%272%27%20transform%3D%27rotate%2828%2020%2014.6%29%27%2F%3E%3Cellipse%20cx%3D%2756%27%20cy%3D%2714.6%27%20rx%3D%275%27%20ry%3D%272%27%20transform%3D%27rotate%28-28%2056%2014.6%29%27%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D%2730%27%20cy%3D%2712.6%27%20r%3D%272.3%27%20fill%3D%27%2366743a%27%2F%3E%3Ccircle%20cx%3D%2746%27%20cy%3D%2712.6%27%20r%3D%272.3%27%20fill%3D%27%2366743a%27%2F%3E%3Cpath%20d%3D%27M5%200.6%20L6%203.4%20L8.8%204.4%20L6%205.4%20L5%208.2%20L4%205.4%20L1.2%204.4%20L4%203.4%20Z%27%20fill%3D%27%23cdeef7%27%2F%3E%3Cpath%20d%3D%27M71%200.6%20L72%203.4%20L74.8%204.4%20L72%205.4%20L71%208.2%20L70%205.4%20L67.2%204.4%20L70%203.4%20Z%27%20fill%3D%27%23cdeef7%27%2F%3E%3C%2Fsvg%3E") center / contain no-repeat;
+        pointer-events: none;
+        filter: drop-shadow(0 1px 1px rgba(90, 110, 40, 0.35));
+      }
+      .zukan-cell.legendary .no { color: var(--crystal-deep); }
       .legendary-spin { display: inline-block; transform-origin: 50% 50%; }
       @media (prefers-reduced-motion: no-preference) {
         .legendary-spin { animation: legendary-turn 4.6s ease-in-out infinite; }
         @keyframes legendary-turn {
-          0%, 72% { transform: rotate(0deg) scale(1); }
-          84% { transform: rotate(360deg) scale(1.14); }
-          100% { transform: rotate(360deg) scale(1); }
+          0%, 72% { transform: perspective(320px) rotateY(0deg) scale(1); }
+          84% { transform: perspective(320px) rotateY(360deg) scale(1.14); }
+          100% { transform: perspective(320px) rotateY(360deg) scale(1); }
         }
       }
 
@@ -2087,7 +2124,13 @@
           var cell = document.createElement("button");
           cell.type = "button";
           var isLegendary = t.rarity >= 6 && count > 0;
-          cell.className = "zukan-cell" + (count > 0 ? "" : " locked") + (isLegendary ? " legendary" : "");
+          var frameClass = "";
+          if (count > 0) {
+            if (t.rarity >= 6) frameClass = " legendary";
+            else if (t.rarity === 5) frameClass = " frame-rainbow";
+            else if (t.rarity === 4) frameClass = " frame-gold";
+          }
+          cell.className = "zukan-cell" + (count > 0 ? "" : " locked") + frameClass;
           cell.setAttribute("aria-label", count > 0 ? t.name + "の詳細" : "未発見のティッシュ");
           cell.innerHTML =
             '<span class="no">No.' + t.id + "</span>" +
