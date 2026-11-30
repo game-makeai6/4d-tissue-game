@@ -859,7 +859,11 @@
         { id: 22, name: "宅建士の合格証", rarity: 4,
           desc: "たゆまぬ努力の証。よっ！ピカピカ！！！✨" },
         { id: 23, name: "神の涙", rarity: 6,
-          desc: "その一滴で果てた緑が蘇り、大地を海を生み出したと言う。という謳い文句の育毛剤。" }
+          desc: "その一滴で果てた緑が蘇り、大地を海を生み出したと言う。という謳い文句の育毛剤。" },
+        { id: 24, name: "チョコレート工場への招待状", rarity: 5,
+          desc: "世界に5枚しかないとされる幻のチケット。心優しきものだけが、後継者になれるとかなれないとか。" },
+        { id: 25, name: "黒騎士まさとのノート", rarity: 4,
+          desc: "厨二病の黒歴史を凝縮した一冊。剣のイラスト、考えた必殺技、詰め込んだ設定、ゾワゾワしてくる。" }
       ];
       var MAX_STOCK = 50;
       var REGEN_MS = 20 * 1000; // 20秒で1ストック回復
@@ -1202,6 +1206,40 @@
             '<path d="M116 96 l1.8 4.2 4.2 1.8 -4.2 1.8 -1.8 4.2 -1.8 -4.2 -4.2 -1.8 4.2 -1.8 Z" fill="#ffe98a"/>' +
             '<circle cx="42" cy="92" r="3.2" fill="#ffe98a"/>' +
             '<path d="M52 112 q7 -6 14 0 q7 6 14 0 q7 -6 14 0 q7 6 14 0" fill="none" stroke="#69db7c" stroke-width="3" stroke-linecap="round"/>' +
+            '</svg>';
+        }
+        if (t.id === 24) { // チョコレート工場への招待状：黄金のチケット＋チョコとキラキラ
+          var h24 = Math.round(w * 0.78);
+          return '<svg width="' + w + '" height="' + h24 + '" viewBox="0 0 160 125" aria-hidden="true">' +
+            '<defs><linearGradient id="goldticket" x1="0" y1="0" x2="1" y2="1">' +
+            '<stop offset="0" stop-color="#ffe98a"/><stop offset="0.55" stop-color="#f5c33b"/><stop offset="1" stop-color="#dfa113"/>' +
+            '</linearGradient></defs>' +
+            '<path d="M22 40 a10 10 0 0 0 0 20 a10 10 0 0 0 0 20 L138 80 a10 10 0 0 0 0 -20 a10 10 0 0 0 0 -20 Z" fill="url(#goldticket)" stroke="#b97e0e" stroke-width="4" stroke-linejoin="round"/>' +
+            '<path d="M112 42 V78" stroke="#b97e0e" stroke-width="2.8" stroke-dasharray="5 5"/>' +
+            '<path d="M80 48 l3.4 7.4 7.4 3.4 -7.4 3.4 -3.4 7.4 -3.4 -7.4 -7.4 -3.4 7.4 -3.4 Z" fill="#fff6cf" stroke="#b97e0e" stroke-width="1.8" stroke-linejoin="round"/>' +
+            '<rect x="34" y="50" width="22" height="20" rx="3" fill="#7a4a21" stroke="#5a3413" stroke-width="2.6"/>' +
+            '<path d="M45 50 V70 M34 60 H56" stroke="#5a3413" stroke-width="2.2"/>' +
+            '<path d="M36 88 q6 -5 12 0 q6 5 12 0 q6 -5 12 0 q6 5 12 0 q6 -5 12 0 q6 5 12 0 q6 -5 12 0" fill="none" stroke="#fff6cf" stroke-width="2.6" stroke-linecap="round" opacity="0.85"/>' +
+            '<path d="M30 22 l2.2 5.2 5.2 2.2 -5.2 2.2 -2.2 5.2 -2.2 -5.2 -5.2 -2.2 5.2 -2.2 Z" fill="#f5c33b"/>' +
+            '<path d="M128 96 l1.8 4.2 4.2 1.8 -4.2 1.8 -1.8 4.2 -1.8 -4.2 -4.2 -1.8 4.2 -1.8 Z" fill="#f5c33b"/>' +
+            '</svg>';
+        }
+        if (t.id === 25) { // 黒騎士まさとのノート：黒い表紙のノート＋銀の剣と紫の魔方陣っぽい落書き
+          var h25 = Math.round(w * 0.78);
+          return '<svg width="' + w + '" height="' + h25 + '" viewBox="0 0 160 125" aria-hidden="true">' +
+            '<rect x="42" y="10" width="78" height="106" rx="7" fill="#23202e" stroke="#0d0b14" stroke-width="4"/>' +
+            '<path d="M54 10 V116" stroke="#4a4360" stroke-width="3"/>' +
+            '<path d="M48 26 h6 M48 42 h6 M48 58 h6 M48 74 h6 M48 90 h6" stroke="#8f96a8" stroke-width="3" stroke-linecap="round"/>' +
+            '<g transform="rotate(38 88 58)">' +
+            '<path d="M88 22 L94 34 L88 66 L82 34 Z" fill="#dfe6f2" stroke="#8f96a8" stroke-width="2.4" stroke-linejoin="round"/>' +
+            '<rect x="78" y="66" width="20" height="6" rx="3" fill="#f5c33b" stroke="#b97e0e" stroke-width="2"/>' +
+            '<rect x="85.4" y="72" width="5.2" height="13" rx="2.4" fill="#5a3413"/>' +
+            '<circle cx="88" cy="89" r="3.6" fill="#f5c33b" stroke="#b97e0e" stroke-width="1.8"/>' +
+            '</g>' +
+            '<circle cx="98" cy="98" r="10" fill="none" stroke="#9d6bff" stroke-width="2.2" opacity="0.85"/>' +
+            '<path d="M98 90 l2.2 5.8 5.8 2.2 -5.8 2.2 -2.2 5.8 -2.2 -5.8 -5.8 -2.2 5.8 -2.2 Z" fill="none" stroke="#9d6bff" stroke-width="1.8" stroke-linejoin="round" opacity="0.85"/>' +
+            '<path d="M64 100 q5 -4 10 0 q5 4 10 0" fill="none" stroke="#9d6bff" stroke-width="2.2" stroke-linecap="round" opacity="0.7"/>' +
+            '<path d="M128 20 l1.8 4.2 4.2 1.8 -4.2 1.8 -1.8 4.2 -1.8 -4.2 -4.2 -1.8 4.2 -1.8 Z" fill="#9d6bff"/>' +
             '</svg>';
         }
         // No.3 デスノートの切れ端（白い紙切れ）
