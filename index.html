@@ -529,6 +529,41 @@
         }
       }
 
+      /* ---------- セレクション（猫セレクション等）の表示 ---------- */
+      /* 一覧：ナンバーの上に小さく出すセレクション名 */
+      .zukan-cell .sel-label {
+        font-size: 0.6rem; font-weight: 800; color: #bd8443;
+        letter-spacing: 0.04em; line-height: 1.2; white-space: nowrap;
+      }
+      @media (prefers-color-scheme: dark) { .zukan-cell .sel-label { color: #dda458; } }
+      .zukan-cell.has-sel { position: relative; }
+      /* 一覧：セル右下の猫の顔スタンプ */
+      .zukan-cell .sel-stamp {
+        position: absolute; right: 6px; bottom: 6px; z-index: 2;
+        display: inline-flex; pointer-events: none; opacity: 0.92;
+        filter: drop-shadow(0 1px 1px rgba(120, 75, 20, 0.25));
+      }
+      /* 一覧：セレクション枠の猫モチーフ（枠の色はレア度ごとのまま、上部の角に小さな猫耳） */
+      .zukan-cell .sel-ears { position: absolute; top: -8px; left: 9px; right: 9px; height: 13px; z-index: 3; pointer-events: none; }
+      .zukan-cell .sel-ears::before, .zukan-cell .sel-ears::after {
+        content: ""; position: absolute; top: 0; width: 14px; height: 13px;
+        background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 13'%3E%3Cpath d='M2 12.5 L3.2 2.8 Q3.6 0.4 6 1.8 L11.6 9.6 Q13 12.5 9.8 12.5 Z' fill='%23b0824f'/%3E%3Cpath d='M4.7 10.4 L5.4 5 Q5.7 3.5 6.8 4.3 L9.7 8.7 Q10.6 10.4 8.9 10.4 Z' fill='%23f2a7bb'/%3E%3C/svg%3E") center / contain no-repeat;
+        filter: drop-shadow(0 1px 1px rgba(120, 75, 20, 0.3));
+      }
+      .zukan-cell .sel-ears::before { left: 0; }
+      .zukan-cell .sel-ears::after { right: 0; transform: scaleX(-1); }
+      /* 詳細シート：アイテム名の上のセレクション名と、名前横のスタンプ */
+      .sheet .sel-line {
+        font-size: 0.8rem; font-weight: 800; color: #bd8443;
+        letter-spacing: 0.06em; margin-top: 4px;
+      }
+      @media (prefers-color-scheme: dark) { .sheet .sel-line { color: #dda458; } }
+      .sheet .sheet-name-row {
+        display: flex; align-items: center; justify-content: center;
+        gap: 8px; flex-wrap: wrap;
+      }
+      .sheet .sheet-stamp { display: inline-flex; flex: none; }
+
       /* ---------- 詳細シートの「ムービーを見る」ボタン ---------- */
       .sheet .movie-btn {
         margin-top: 12px; width: 100%;
@@ -873,7 +908,11 @@
       <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-name">
         <div class="new-flag" id="sheet-new-flag" style="display:none;">NEW!</div>
         <div class="big-icon" id="sheet-icon"></div>
-        <h3 id="sheet-name"></h3>
+        <div class="sel-line" id="sheet-selection" style="display:none;"></div>
+        <div class="sheet-name-row">
+          <h3 id="sheet-name"></h3>
+          <span class="sheet-stamp" id="sheet-stamp" style="display:none;"></span>
+        </div>
         <div class="stars" id="sheet-stars"></div>
         <p class="desc" id="sheet-desc"></p>
         <div class="count-line" id="sheet-count"></div>
@@ -977,8 +1016,51 @@
         { id: 35, name: "ティッシュモドキ", rarity: 4,
           desc: "ティッシュに擬態した昆虫。ティッシュのようなヒラヒラな外骨格で天敵からの攻撃をいなす。" },
         { id: 36, name: "芸能人の直筆サイン", rarity: 5,
-          desc: "偶然電車の迎えの席に座っていた大物俳優からもらったサイン。大物なのに電車移動なのが好感度◎" }
+          desc: "偶然電車の迎えの席に座っていた大物俳優からもらったサイン。大物なのに電車移動なのが好感度◎" },
+        { id: 37, name: "ズタボロティッシュ", rarity: 2, selection: "cat",
+          desc: "鋭い爪でズタズタにされたティッシュ。極悪非道な奴がやったに違いない、、" },
+        { id: 38, name: "マタタビ粉付きダンボールシート", rarity: 3, selection: "cat",
+          desc: "全ての猫様を虜にしてしまう、魔法のシート。がりっがりっがりっ、今日もお疲れ様です。" },
+        { id: 39, name: "肉球の手形", rarity: 4, selection: "cat",
+          desc: "肉球印の尊すぎる手形。嫌々押してくれたのが伝わってくる雑な手形。でも、それも良い。" },
+        { id: 40, name: "水彩画1作〜猫に遊び遊ばれ〜", rarity: 5, selection: "cat",
+          desc: "元気はつらつで愛くるしい猫が描かれた水彩画。伝説の画家、ジョナスが生涯残した傑作10作のうちの1体と言われている。" },
+        { id: 41, name: "猫様", rarity: 6, selection: "cat",
+          desc: "えぇ！？動物が出てきた？？4次元だ、から、、？出てきちゃったもんはしょうがない、責任もってずっと一緒にいるからねぇ〜〜ん♡" }
       ];
+
+      /* ================= セレクション（コレクション枠組み） =================
+         アイテムの selection キーが指す所属グループ。ゲーム上の効果はなく、
+         図鑑での表示（セレクション名・スタンプ・猫モチーフ枠）だけに使う。
+         新しいセレクションはここに1行足して、アイテムに selection を付ければよい。 */
+      var SELECTIONS = {
+        cat: { name: "猫セレクション" }
+      };
+      function selectionOf(t) {
+        return (t && t.selection && SELECTIONS[t.selection]) ? SELECTIONS[t.selection] : null;
+      }
+      function selectionLabelText(t) {
+        var s = selectionOf(t);
+        return s ? "〜" + s.name + "〜" : "";
+      }
+      /* セレクションのスタンプ（猫セレクション＝猫の顔）。一覧の右下と詳細の名前横に出す */
+      function selectionStampSVG(t, size) {
+        if (t && t.selection === "cat") return catFaceSVG(size);
+        return "";
+      }
+      function catFaceSVG(size) {
+        return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 48 48" aria-hidden="true">' +
+          '<path d="M12 19 L14 5 L25 12 Z" fill="#e0a458" stroke="#a9743f" stroke-width="2" stroke-linejoin="round"/>' +
+          '<path d="M36 19 L34 5 L23 12 Z" fill="#e0a458" stroke="#a9743f" stroke-width="2" stroke-linejoin="round"/>' +
+          '<path d="M15.5 15 L16.5 9.5 L21 12.5 Z" fill="#f2a7bb"/>' +
+          '<path d="M32.5 15 L31.5 9.5 L27 12.5 Z" fill="#f2a7bb"/>' +
+          '<circle cx="24" cy="27" r="14" fill="#f0b269" stroke="#a9743f" stroke-width="2"/>' +
+          '<circle cx="18.5" cy="26" r="1.9" fill="#4a2f18"/><circle cx="29.5" cy="26" r="1.9" fill="#4a2f18"/>' +
+          '<path d="M22.4 30.6 h3.2 l-1.6 2.2 z" fill="#e2708a"/>' +
+          '<path d="M24 32.8 q-1.2 2.2 -3.2 1.2 M24 32.8 q1.2 2.2 3.2 1.2" fill="none" stroke="#a9743f" stroke-width="1.4" stroke-linecap="round"/>' +
+          '<path d="M5 28.5 L13 29.5 M5.5 33.5 L13 32.5 M43 28.5 L35 29.5 M42.5 33.5 L35 32.5" stroke="#a9743f" stroke-width="1.3" stroke-linecap="round" opacity="0.7"/>' +
+          '</svg>';
+      }
       var MAX_STOCK = 50;
       var REGEN_MS = 20 * 1000; // 20秒で1ストック回復
       var SAVE_KEY = "yonjigen-tissue-save-v1";
@@ -1498,6 +1580,97 @@
             '<path d="M124 96 l1.8 4.2 4.2 1.8 -4.2 1.8 -1.8 4.2 -1.8 -4.2 -4.2 -1.8 4.2 -1.8 Z" fill="#f5c33b"/>' +
             '</svg>';
         }
+        if (t.id === 37) { // ズタボロティッシュ：爪でズタズタに裂かれたティッシュ＋ほつれた切れ端
+          var h37 = Math.round(w * 0.78);
+          return '<svg width="' + w + '" height="' + h37 + '" viewBox="0 0 160 125" aria-hidden="true">' +
+            '<path d="M28 108 C20 62 34 30 52 40 C54 16 78 4 90 20 C100 2 128 10 126 34 C146 28 150 66 138 108 C110 96 96 118 78 102 C62 118 44 100 28 108 Z" fill="#f7f2ec" stroke="#b3a08e" stroke-width="4" stroke-linejoin="round"/>' +
+            '<path d="M54 32 L64 56 L56 61 L68 94" fill="none" stroke="#9a8874" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>' +
+            '<path d="M80 26 L90 52 L82 57 L94 90" fill="none" stroke="#9a8874" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>' +
+            '<path d="M106 30 L114 52 L107 56 L116 82" fill="none" stroke="#9a8874" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>' +
+            '<path d="M42 103 L50 119 L58 104 Z" fill="#f7f2ec" stroke="#b3a08e" stroke-width="3" stroke-linejoin="round"/>' +
+            '<path d="M96 106 L104 120 L112 105 Z" fill="#f7f2ec" stroke="#b3a08e" stroke-width="3" stroke-linejoin="round"/>' +
+            '<path d="M126 44 q6 3 5 9 M34 62 q-5 4 -3 10" fill="none" stroke="#b3a08e" stroke-width="2.6" stroke-linecap="round" opacity="0.7"/>' +
+            '</svg>';
+        }
+        if (t.id === 38) { // マタタビ粉付きダンボールシート：段ボール＋白い粉とキラキラ、隅に肉球
+          var h38 = Math.round(w * 0.78);
+          return '<svg width="' + w + '" height="' + h38 + '" viewBox="0 0 160 125" aria-hidden="true">' +
+            '<path d="M28 34 L124 24 L134 96 L38 106 Z" fill="#d9a860" stroke="#a9743f" stroke-width="4" stroke-linejoin="round"/>' +
+            '<path d="M48 31 L56 103 M72 29 L80 101 M96 27 L104 99" stroke="#b57e46" stroke-width="2.6" opacity="0.55"/>' +
+            '<g fill="#fff6da"><circle cx="58" cy="48" r="3.2"/><circle cx="74" cy="40" r="2.4"/><circle cx="88" cy="50" r="3"/><circle cx="66" cy="60" r="2.2"/><circle cx="98" cy="38" r="2.2"/><circle cx="82" cy="66" r="2.6"/></g>' +
+            '<g fill="#cfe08a"><circle cx="52" cy="58" r="2"/><circle cx="92" cy="58" r="2"/><circle cx="70" cy="50" r="1.8"/><circle cx="104" cy="48" r="1.8"/></g>' +
+            '<circle cx="46" cy="24" r="2.2" fill="#fff6da"/><circle cx="112" cy="18" r="2.4" fill="#fff6da"/><circle cx="128" cy="30" r="2" fill="#cfe08a"/>' +
+            '<path d="M118 66 l1.7 4 4 1.7 -4 1.7 -1.7 4 -1.7 -4 -4 -1.7 4 -1.7 Z" fill="#fff3b0"/>' +
+            '<g fill="#a9743f" opacity="0.75"><ellipse cx="116" cy="90" rx="6" ry="4.8"/><ellipse cx="106" cy="82" rx="2.4" ry="3.2" transform="rotate(-16 106 82)"/><ellipse cx="112" cy="79.6" rx="2.4" ry="3.3"/><ellipse cx="119" cy="79.8" rx="2.4" ry="3.3"/><ellipse cx="125" cy="82.4" rx="2.3" ry="3.1" transform="rotate(16 125 82.4)"/></g>' +
+            '</svg>';
+        }
+        if (t.id === 39) { // 肉球の手形：和紙に押された肉球印（雑に二重押し気味）
+          var h39 = Math.round(w * 0.78);
+          return '<svg width="' + w + '" height="' + h39 + '" viewBox="0 0 160 125" aria-hidden="true">' +
+            '<rect x="34" y="10" width="92" height="106" rx="6" fill="#fdf6e0" stroke="#c9a86a" stroke-width="4"/>' +
+            '<g fill="#d95f7e" opacity="0.3" transform="translate(7 5) rotate(-6 80 66)">' +
+            '<ellipse cx="80" cy="78" rx="17" ry="13"/>' +
+            '<ellipse cx="57" cy="54" rx="6" ry="8.4" transform="rotate(-16 57 54)"/>' +
+            '<ellipse cx="71" cy="46" rx="6.2" ry="8.8"/>' +
+            '<ellipse cx="86" cy="46" rx="6.2" ry="8.8"/>' +
+            '<ellipse cx="100" cy="53" rx="6" ry="8.4" transform="rotate(16 100 53)"/>' +
+            '</g>' +
+            '<g fill="#d95f7e" transform="rotate(-6 80 66)">' +
+            '<ellipse cx="80" cy="78" rx="17" ry="13"/>' +
+            '<ellipse cx="57" cy="54" rx="6" ry="8.4" transform="rotate(-16 57 54)"/>' +
+            '<ellipse cx="71" cy="46" rx="6.2" ry="8.8"/>' +
+            '<ellipse cx="86" cy="46" rx="6.2" ry="8.8"/>' +
+            '<ellipse cx="100" cy="53" rx="6" ry="8.4" transform="rotate(16 100 53)"/>' +
+            '</g>' +
+            '<path d="M44 106 H116" stroke="#c9a86a" stroke-width="2.6" opacity="0.7" stroke-linecap="round"/>' +
+            '</svg>';
+        }
+        if (t.id === 40) { // 水彩画1作：和紙に水彩で描かれた、毛糸玉で遊ぶ笑顔の猫
+          var h40 = Math.round(w * 0.78);
+          return '<svg width="' + w + '" height="' + h40 + '" viewBox="0 0 160 125" aria-hidden="true">' +
+            '<rect x="26" y="10" width="108" height="106" rx="4" fill="#fbf4e2" stroke="#c9b083" stroke-width="4"/>' +
+            '<ellipse cx="66" cy="34" rx="22" ry="10" fill="#f7c873" opacity="0.4"/>' +
+            '<ellipse cx="76" cy="98" rx="42" ry="11" fill="#a8d8b9" opacity="0.45"/>' +
+            '<path d="M96 66 C112 60 120 68 116 78 C113 85 104 86 100 80" fill="none" stroke="#e08a3c" stroke-width="5" stroke-linecap="round" opacity="0.85"/>' +
+            '<ellipse cx="82" cy="78" rx="21" ry="14" fill="#f2a65a" opacity="0.92"/>' +
+            '<path d="M52 52 L55 36 L68 45 Z" fill="#f2a65a" stroke="#d97f33" stroke-width="2.6" stroke-linejoin="round"/>' +
+            '<path d="M82 48 L88 33 L96 46 Z" fill="#f2a65a" stroke="#d97f33" stroke-width="2.6" stroke-linejoin="round"/>' +
+            '<circle cx="72" cy="58" r="14.5" fill="#f2a65a" stroke="#d97f33" stroke-width="2.6"/>' +
+            '<path d="M63 57 q3.4 -3.4 6.8 0 M75 57 q3.4 -3.4 6.8 0" fill="none" stroke="#7a4416" stroke-width="2.4" stroke-linecap="round"/>' +
+            '<path d="M70.4 63.4 h3.2 l-1.6 2 z" fill="#e2708a"/>' +
+            '<path d="M72 65.4 q-1 2 -2.8 1.2 M72 65.4 q1 2 2.8 1.2" fill="none" stroke="#7a4416" stroke-width="1.6" stroke-linecap="round"/>' +
+            '<circle cx="58" cy="63" r="3" fill="#f2a7bb" opacity="0.65"/><circle cx="86" cy="63" r="3" fill="#f2a7bb" opacity="0.65"/>' +
+            '<path d="M90 84 C98 88 104 88 110 86" fill="none" stroke="#d97f33" stroke-width="3.4" stroke-linecap="round"/>' +
+            '<circle cx="116" cy="90" r="9.5" fill="#e56b8c"/>' +
+            '<path d="M108 85 C112 89 120 89 124 85 M108.5 93 C113 89.5 119 89.5 123.5 93 M116 81 C113 86 113 94 116 99.5" fill="none" stroke="#c24a6d" stroke-width="1.8" stroke-linecap="round"/>' +
+            '<path d="M40 22 l1.8 4.2 4.2 1.8 -4.2 1.8 -1.8 4.2 -1.8 -4.2 -4.2 -1.8 4.2 -1.8 Z" fill="#f5c33b" opacity="0.9"/>' +
+            '</svg>';
+        }
+        if (t.id === 41) { // 猫様：おすわりする茶トラの猫様（レジェンダリー）
+          var h41 = Math.round(w * 0.78);
+          return '<svg width="' + w + '" height="' + h41 + '" viewBox="0 0 160 125" aria-hidden="true">' +
+            '<path d="M104 108 C128 110 140 98 134 84" fill="none" stroke="#b57e46" stroke-width="10" stroke-linecap="round"/>' +
+            '<path d="M131 92 l6 3 M136 100 l6 2" stroke="#8a5a2b" stroke-width="3" stroke-linecap="round"/>' +
+            '<ellipse cx="78" cy="90" rx="31" ry="25" fill="#c98d54" stroke="#8a5a2b" stroke-width="3.5"/>' +
+            '<ellipse cx="78" cy="97" rx="16" ry="16" fill="#f3e2c7"/>' +
+            '<ellipse cx="62" cy="112" rx="8" ry="5" fill="#c98d54" stroke="#8a5a2b" stroke-width="2.6"/>' +
+            '<ellipse cx="94" cy="112" rx="8" ry="5" fill="#c98d54" stroke="#8a5a2b" stroke-width="2.6"/>' +
+            '<path d="M58 30 L63 8 L80 21 Z" fill="#c98d54" stroke="#8a5a2b" stroke-width="3" stroke-linejoin="round"/>' +
+            '<path d="M102 30 L97 8 L80 21 Z" fill="#c98d54" stroke="#8a5a2b" stroke-width="3" stroke-linejoin="round"/>' +
+            '<path d="M61.5 24 L64 14 L72 20 Z" fill="#f2a7bb"/>' +
+            '<path d="M98.5 24 L96 14 L88 20 Z" fill="#f2a7bb"/>' +
+            '<circle cx="80" cy="44" r="25" fill="#c98d54" stroke="#8a5a2b" stroke-width="3.5"/>' +
+            '<path d="M70 24 v7 M80 22 v8 M90 24 v7" stroke="#8a5a2b" stroke-width="3" stroke-linecap="round"/>' +
+            '<path d="M57 42 l7 2 M58 52 l7 -1 M103 42 l-7 2 M102 52 l-7 -1" stroke="#8a5a2b" stroke-width="2.6" stroke-linecap="round" opacity="0.75"/>' +
+            '<path d="M64 45 q5 -5.4 10 0 M86 45 q5 -5.4 10 0" fill="none" stroke="#4a2f18" stroke-width="3.2" stroke-linecap="round"/>' +
+            '<path d="M77.6 52.4 h4.8 l-2.4 3 z" fill="#e2708a"/>' +
+            '<path d="M80 55.4 q-1.6 3 -4.6 1.8 M80 55.4 q1.6 3 4.6 1.8" fill="none" stroke="#4a2f18" stroke-width="2" stroke-linecap="round"/>' +
+            '<circle cx="60" cy="53" r="4" fill="#f2a7bb" opacity="0.6"/><circle cx="100" cy="53" r="4" fill="#f2a7bb" opacity="0.6"/>' +
+            '<path d="M44 58 L58 60 M44 66 L58 64 M116 58 L102 60 M116 66 L102 64" stroke="#8a5a2b" stroke-width="1.8" stroke-linecap="round" opacity="0.55"/>' +
+            '<path d="M30 20 l2.4 5.6 5.6 2.4 -5.6 2.4 -2.4 5.6 -2.4 -5.6 -5.6 -2.4 5.6 -2.4 Z" fill="#f5c33b"/>' +
+            '<path d="M128 34 l1.8 4.2 4.2 1.8 -4.2 1.8 -1.8 4.2 -1.8 -4.2 -4.2 -1.8 4.2 -1.8 Z" fill="#f5c33b"/>' +
+            '</svg>';
+        }
         // No.3 デスノートの切れ端（白い紙切れ）
         return '<svg width="' + w + '" height="' + Math.round(w * 0.78) + '" viewBox="0 0 160 125" aria-hidden="true">' +
           '<path d="M38 14 L112 8 L126 30 L118 52 L130 74 L120 112 L44 116 L30 92 L40 66 L28 44 Z" fill="#fdfdf8" stroke="#5a5a52" stroke-width="4" stroke-linejoin="round"/>' +
@@ -1611,7 +1784,7 @@
       }
       function defaultSave() {
         var n = rollNext();
-        return { stock: MAX_STOCK, nextRegenAt: null, counts: {}, total: 0, nextId: n.id, nextRarity: n.rarity, bgmOn: true, sfxOn: true, playerName: null, legendaryMovieSeen: false, yearbookMovieSeen: false, equippedBadgeId: null, equippedBadgeIds: [null, null, null], stockRefillDate: null, stockRefillUsed: 0, playerId: genPlayerId() };
+        return { stock: MAX_STOCK, nextRegenAt: null, counts: {}, total: 0, nextId: n.id, nextRarity: n.rarity, bgmOn: true, sfxOn: true, playerName: null, legendaryMovieSeen: false, yearbookMovieSeen: false, catMovieSeen: false, equippedBadgeId: null, equippedBadgeIds: [null, null, null], stockRefillDate: null, stockRefillUsed: 0, playerId: genPlayerId() };
       }
       /* 装備バッジ枠（最大3個）を [id|null, id|null, id|null] に正規化する。
          旧セーブの equippedBadgeId（1個だけの形式）は1個目の枠に引き継ぐ。
@@ -1641,6 +1814,8 @@
             s.legendaryMovieSeen = s.legendaryMovieSeen === true;
             // No.26ムービー視聴済みフラグ（旧セーブには無いので false 扱い）
             s.yearbookMovieSeen = s.yearbookMovieSeen === true;
+            // No.41ムービー視聴済みフラグ（旧セーブには無いので false 扱い）
+            s.catMovieSeen = s.catMovieSeen === true;
             // 装備中バッジのアイテムID（旧セーブには無いので null 扱い）。バッジ自体は累計獲得数から自動判定される
             if (typeof s.equippedBadgeId !== "number") s.equippedBadgeId = null;
             // 装備バッジ枠（最大3個）：旧セーブの1個は1個目の枠に引き継ぎ、equippedBadgeId は1個目の枠の控えとして同期しておく
@@ -2087,6 +2262,13 @@
             setTimeout(function () {
               openLegendaryMovie(function () { openSheet(got, true); pulling = false; }, 26);
             }, 320);
+          } else if (got.id === 41 && !save.catMovieSeen) {
+            // No.41も初ゲット時だけ、専用ムービーを全画面で自動再生する
+            save.catMovieSeen = true;
+            persist();
+            setTimeout(function () {
+              openLegendaryMovie(function () { openSheet(got, true); pulling = false; }, 41);
+            }, 320);
           } else {
             // 新種のときだけ詳細を出す（少し間を置いて演出）。閉じた後に次のカットインへ
             setTimeout(function () { openSheet(got, true); pulling = false; }, 260);
@@ -2107,6 +2289,8 @@
       var sheetNewFlag = document.getElementById("sheet-new-flag");
       var sheetIcon = document.getElementById("sheet-icon");
       var sheetName = document.getElementById("sheet-name");
+      var sheetSelection = document.getElementById("sheet-selection");
+      var sheetStamp = document.getElementById("sheet-stamp");
       var sheetStars = document.getElementById("sheet-stars");
       var sheetDesc = document.getElementById("sheet-desc");
       var sheetCount = document.getElementById("sheet-count");
@@ -2149,13 +2333,19 @@
       function openSheet(t, isNew) {
         sheetNewFlag.style.display = isNew ? "inline-block" : "none";
         sheetIcon.innerHTML = iconSVG(t, 120);
+        // セレクション所属アイテムは、名前の上にセレクション名、名前の横にスタンプを出す
+        var sel = selectionOf(t);
+        sheetSelection.style.display = sel ? "block" : "none";
+        sheetSelection.textContent = sel ? selectionLabelText(t) : "";
+        sheetStamp.style.display = sel ? "inline-flex" : "none";
+        sheetStamp.innerHTML = sel ? selectionStampSVG(t, 30) : "";
         sheetName.textContent = t.name;
         sheetStars.innerHTML = starsText(t.rarity);
         sheetDesc.textContent = t.desc;
         sheetDesc.classList.remove("unknown-desc");
         sheetCount.textContent = "累計 " + (save.counts[t.id] || 0) + " 枚 引き抜いた";
         renderSheetBadge(t);
-        // ムービー付きレジェンダリー（No.23・No.26）入手済みのときだけ、ムービーを見返す導線を出す
+        // ムービー付きレジェンダリー（No.23・No.26・No.41）入手済みのときだけ、ムービーを見返す導線を出す
         var canWatchMovie = !!MOVIES[t.id] && (save.counts[t.id] || 0) > 0;
         sheetMovieItemId = canWatchMovie ? t.id : null;
         sheetMovie.style.display = canWatchMovie ? "block" : "none";
@@ -2166,6 +2356,10 @@
       function openLockedSheet(t) {
         sheetNewFlag.style.display = "none";
         sheetIcon.innerHTML = lockedIconSVG(120);
+        sheetSelection.style.display = "none";
+        sheetSelection.textContent = "";
+        sheetStamp.style.display = "none";
+        sheetStamp.innerHTML = "";
         sheetName.textContent = "？？？";
         sheetStars.innerHTML = '<span class="rarity-label">レア度 不明</span>';
         sheetDesc.textContent = "まだ引き抜いたことのないティッシュ。引き抜き続ければいつか出会えるはず…！";
@@ -2217,16 +2411,20 @@
             else if (t.rarity === 5) frameClass = " frame-rainbow";
             else if (t.rarity === 4) frameClass = " frame-gold";
           }
-          cell.className = "zukan-cell" + (count > 0 ? "" : " locked") + frameClass;
+          var sel = selectionOf(t);
+          cell.className = "zukan-cell" + (count > 0 ? "" : " locked") + frameClass + (sel ? " has-sel" : "");
           cell.setAttribute("aria-label", count > 0 ? t.name + "の詳細" : "未発見のティッシュ");
           cell.innerHTML =
+            (sel && count > 0 ? '<span class="sel-ears" aria-hidden="true"></span>' : "") +
+            (sel ? '<span class="sel-label">' + selectionLabelText(t) + "</span>" : "") +
             '<span class="no">No.' + t.id + "</span>" +
             (count > 0
               ? (isLegendary ? '<span class="legendary-spin">' + iconSVG(t, 62) + "</span>" : iconSVG(t, 62))
               : lockedIconSVG(62)) +
             '<span class="cname">' + (count > 0 ? t.name : "？？？") + "</span>" +
             (count > 0 ? '<span class="cstars">' + starsText(t.rarity) + "</span>" : "") +
-            (count > 0 ? '<span class="ccount">' + count + " 枚</span>" : '<span class="ccount">未発見</span>');
+            (count > 0 ? '<span class="ccount">' + count + " 枚</span>" : '<span class="ccount">未発見</span>') +
+            (sel ? '<span class="sel-stamp" aria-hidden="true">' + selectionStampSVG(t, 22) + "</span>" : "");
           cell.addEventListener("click", function () {
             if (count > 0) openSheet(t, false); else openLockedSheet(t);
           });
@@ -2710,7 +2908,9 @@
         23: { src: "movies/legendary-tear.mp4", title: "神の涙",
               caption: "天の神の目からこぼれた一滴が、地上のおじさんの頭に落ちる奇跡の瞬間。" },
         26: { src: "movies/blank-yearbook.mp4", title: "真っ白の卒業アルバム",
-              caption: "卒業式のあと、開いたアルバムは真っ白だった。誰の寄せ書きもない、3年間の結末。" }
+              caption: "卒業式のあと、開いたアルバムは真っ白だった。誰の寄せ書きもない、3年間の結末。" },
+        41: { src: "movies/cat-sama.mp4", title: "猫様",
+              caption: "4次元に繋がるティッシュ箱の中から、茶色の猫ちゃんがサッと登場。着地するや否や、愛くるしい鳴き声でファンサービス！" }
       };
       var movieOverlay = document.getElementById("movie-overlay");
       var legendaryVideo = document.getElementById("legendary-video");
