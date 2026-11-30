@@ -388,6 +388,37 @@
       }
       .refill-btn:disabled:active { transform: none; }
 
+      /* ---------- 連打ミニゲーム（モーダル） ---------- */
+      .mash-overlay { z-index: 60; }
+      .mash-title {
+        margin: 0; font-size: 1.7rem; font-weight: 800; color: var(--pink-deep);
+        letter-spacing: 0.06em;
+      }
+      .mash-sub { margin: 6px 0 0; font-size: 0.85rem; font-weight: 700; color: var(--ink-soft); line-height: 1.6; }
+      .mash-box-zone {
+        margin: 10px auto 2px; width: min(250px, 72vw);
+        cursor: pointer; border-radius: 20px; padding: 6px 4px 0;
+        touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+        will-change: transform;
+      }
+      .mash-box-zone:focus-visible { outline: 3px solid var(--pink); outline-offset: 3px; }
+      .mash-box-zone svg { width: 100%; height: auto; display: block; pointer-events: none; }
+      .mash-count {
+        margin-top: 8px; font-size: 2rem; font-weight: 800; color: var(--ink); line-height: 1.15;
+        font-variant-numeric: tabular-nums;
+      }
+      .mash-count .mash-target { font-size: 1.15rem; color: var(--ink-soft); }
+      .mash-remain { margin-top: 2px; font-size: 0.95rem; font-weight: 800; color: var(--pink-deep); min-height: 1.3em; }
+      .mash-bar {
+        height: 12px; border-radius: 999px; background: var(--pink-soft); overflow: hidden; margin-top: 10px;
+      }
+      .mash-bar > div { height: 100%; width: 0%; background: var(--pink); border-radius: 999px; }
+      .mash-cancel {
+        margin-top: 14px; width: 100%; font-weight: 800; font-size: 0.95rem; color: var(--ink-soft);
+        padding: 10px; border-radius: 999px; min-height: 44px;
+      }
+      .mash-cancel:active { background: var(--pink-soft); }
+
       /* ---------- レア度5：画面全体の薄い虹色エフェクト ---------- */
       #rainbow-overlay {
         position: fixed; inset: 0; z-index: 30; pointer-events: none;
@@ -866,12 +897,35 @@
       <button class="bgm-btn" id="bgm-btn" type="button" aria-pressed="true">🎵 BGM オン</button>
     </div>
 
-    <!-- ============ ストック全回復（ゲーム画面の左下・1日3回まで） ============ -->
+    <!-- ============ ストック全回復（ゲーム画面の左下・時間帯ごとに3回まで） ============ -->
     <div class="refill-controls" id="refill-controls">
       <button class="refill-btn" id="btn-stock-refill" type="button">
         <span class="refill-label">🩹 ストック全回復</span>
-        <span class="refill-count" id="refill-count">今日あと 3 回</span>
+        <span class="refill-count" id="refill-count">あと 3 回</span>
       </button>
+    </div>
+
+    <!-- ============ 連打ミニゲーム（全回復ボタンから開くミッション・100回連打でクリア） ============ -->
+    <div class="overlay mash-overlay" id="mash-overlay">
+      <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mash-title">
+        <h3 class="mash-title" id="mash-title">連打しろ！</h3>
+        <p class="mash-sub">ティッシュ箱を100回連打すると<br />ストックが全回復するよ！</p>
+        <div class="mash-box-zone" id="mash-box" role="button" tabindex="0" aria-label="ティッシュ箱を連打する">
+          <svg viewBox="0 0 320 190" aria-hidden="true">
+            <path d="M118 62 C112 30 132 12 148 26 C154 8 182 8 186 28 C202 14 218 32 210 62 Z" fill="#ffffff" stroke="#e8b7c8" stroke-width="3"/>
+            <rect x="10" y="62" width="300" height="118" rx="18" fill="#f0568c"/>
+            <rect x="10" y="62" width="300" height="30" rx="15" fill="#e0447e"/>
+            <ellipse cx="160" cy="74" rx="72" ry="9" fill="#7c1d3f"/>
+            <ellipse cx="160" cy="72" rx="72" ry="8" fill="#93264e"/>
+            <text x="160" y="128" text-anchor="middle" font-size="25" font-weight="800" fill="#ffffff" letter-spacing="6">4次元箱</text>
+            <text x="160" y="154" text-anchor="middle" font-size="13" font-weight="700" fill="#ffd9e7" letter-spacing="4">TISSUE</text>
+          </svg>
+        </div>
+        <div class="mash-count"><span id="mash-count-num">0</span> <span class="mash-target">/ 100</span></div>
+        <div class="mash-remain" id="mash-remain">あと 100 回！</div>
+        <div class="mash-bar"><div id="mash-bar-fill"></div></div>
+        <button class="mash-cancel" id="mash-close" type="button">やめる（カウントはリセット）</button>
+      </div>
     </div>
 
     <!-- ============ プレイヤーネーム入力モーダル ============ -->
@@ -1899,7 +1953,7 @@
             // 装備バッジ枠（最大3個）：旧セーブの1個は1個目の枠に引き継ぎ、equippedBadgeId は1個目の枠の控えとして同期しておく
             s.equippedBadgeIds = normalizeEquippedBadgeIds(s);
             s.equippedBadgeId = s.equippedBadgeIds[0];
-            // ストック全回復の使用状況（旧セーブには無いので「未使用」扱い）。日付が変わるとリセットされる
+            // ストック全回復の使用状況（旧セーブには無いので「未使用」扱い）。時間帯（12時・0時）が切り替わるとリセットされる
             if (typeof s.stockRefillUsed !== "number" || s.stockRefillUsed < 0) s.stockRefillUsed = 0;
             if (typeof s.stockRefillDate !== "string") s.stockRefillDate = null;
             // プレイヤーID（旧セーブには無いので新規発行する。引き継ぎコードに含まれていればそのまま引き継がれる）
@@ -2011,22 +2065,26 @@
       applyRegen(Date.now());
       persist();
 
-      /* ================= ストック全回復（1日3回まで） =================
+      /* ================= ストック全回復（時間帯ごとに3回まで） =================
          ゲーム画面の左下ボタン。使うとストックが最大（50）まで全回復する。
-         使用回数と「最後に使った日付」はセーブデータに保存され、
+         使用回数と「最後に使った時間帯キー」はセーブデータに保存され、
          既存の3か所保存・引き継ぎコードにそのまま含まれる。
-         端末の日付が変わったら使用回数は自動でリセットされる。 */
+         1日を「0時〜12時」と「12時〜24時」の2つの時間帯に分け、
+         時間帯が切り替わるたびに使用回数は自動でリセットされる（実質1日最大6回）。
+         旧セーブの stockRefillDate は日付のみのキーなので、新キーとは一致せず
+         初回チェックで現在の時間帯キーに初期化され、使用回数は0に戻る。 */
       var REFILL_MAX_PER_DAY = 3;
       var refillControls = document.getElementById("refill-controls");
       var refillBtn = document.getElementById("btn-stock-refill");
       var refillCount = document.getElementById("refill-count");
-      function todayKey() {
+      /* 現在の時間帯キー：日付 + 前半(am=0〜12時) / 後半(pm=12〜24時) */
+      function refillSlotKey() {
         var d = new Date();
-        return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
+        return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate() + "-" + (d.getHours() < 12 ? "am" : "pm");
       }
-      /* 日付が変わっていたら使用回数をリセットする。変わっていたら true を返す */
-      function ensureRefillDay() {
-        var t = todayKey();
+      /* 時間帯が変わっていたら使用回数をリセットする。変わっていたら true を返す */
+      function ensureRefillSlot() {
+        var t = refillSlotKey();
         if (save.stockRefillDate !== t) {
           save.stockRefillDate = t;
           save.stockRefillUsed = 0;
@@ -2039,12 +2097,12 @@
       }
       function renderRefill() {
         var rem = refillRemaining();
-        refillCount.textContent = rem > 0 ? "今日あと " + rem + " 回" : "今日は使い切ったよ";
+        refillCount.textContent = rem > 0 ? "あと " + rem + " 回" : "この時間帯は使い切ったよ";
         refillBtn.disabled = rem <= 0;
       }
-      ensureRefillDay();
+      ensureRefillSlot();
       refillBtn.addEventListener("click", function () {
-        if (ensureRefillDay()) persist();
+        if (ensureRefillSlot()) persist();
         if (save.stock >= MAX_STOCK) {
           // 満タンのときは回数を消費せず、その旨だけ伝える
           showDupeName("ストックは満タンだよ！");
@@ -2052,17 +2110,101 @@
           return;
         }
         if (refillRemaining() <= 0) {
-          showDupeName("今日の分は使い切ったよ…");
+          // 残り0回の日はミニゲームを開かず、従来どおりの案内だけ出す
+          showDupeName("この時間帯の分は使い切ったよ…");
           renderRefill();
           return;
         }
-        save.stock = MAX_STOCK;
-        save.nextRegenAt = null;
-        save.stockRefillUsed = (save.stockRefillUsed || 0) + 1;
-        persist();
-        playTreasure();
-        renderAll();
-        showDupeName("ストック全回復！");
+        // 即回復ではなく、連打ミニゲームのモーダルを開く（回復と回数消費はクリア時）
+        openMash();
+      });
+
+      /* ================= 連打ミニゲーム（全回復のミッション） =================
+         既存の無料回復（時間帯ごとに3回）に課すミッション。全回復ボタンを押すとこのモーダルが開き、
+         100回連打でクリアした時点で初めてストック全回復＋残り回数を1消費する。
+         途中で閉じたら回復も消費もしない（カウントだけリセット）。
+         入力は pointerdown に一本化し、スロットルやロック時間は一切入れない
+         （高速連打でも取りこぼさないため）。タップとクリックの二重発火も起きない。 */
+      var MASH_TARGET = 100;
+      var mashOverlay = document.getElementById("mash-overlay");
+      var mashBox = document.getElementById("mash-box");
+      var mashCountNum = document.getElementById("mash-count-num");
+      var mashRemain = document.getElementById("mash-remain");
+      var mashBarFill = document.getElementById("mash-bar-fill");
+      var mashCloseBtn = document.getElementById("mash-close");
+      var mashCount = 0;
+      var mashActive = false;
+      var mashReducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      function renderMash() {
+        mashCountNum.textContent = mashCount;
+        mashRemain.textContent = "あと " + (MASH_TARGET - mashCount) + " 回！";
+        mashBarFill.style.width = Math.round((mashCount / MASH_TARGET) * 100) + "%";
+      }
+      function openMash() {
+        if (save.stock >= MAX_STOCK) {
+          // 満タンのときは全回復ボタンと同じ扱い（無駄打ちさせない）
+          showDupeName("ストックは満タンだよ！");
+          return;
+        }
+        mashCount = 0;
+        mashActive = true;
+        renderMash();
+        mashOverlay.classList.add("open");
+      }
+      function closeMash() {
+        // 途中で閉じたらカウントはリセットされ、回復はしない
+        mashActive = false;
+        mashCount = 0;
+        mashOverlay.classList.remove("open");
+      }
+      function mashBounce() {
+        // 入力を妨げない軽い跳ねアニメーション（WAAPIなので連打しても詰まらない）
+        if (mashReducedMotion || !mashBox.animate) return;
+        mashBox.animate(
+          [{ transform: "scale(1)" }, { transform: "scale(0.93)" }, { transform: "scale(1.05)" }, { transform: "scale(1)" }],
+          { duration: 110, easing: "ease-out" }
+        );
+      }
+      function mashHit() {
+        if (!mashActive) return;
+        mashCount++;
+        if (mashCount >= MASH_TARGET) {
+          // クリア：ストックを最大まで全回復して小窓を閉じる
+          mashActive = false;
+          mashCount = 0;
+          mashOverlay.classList.remove("open");
+          if (save.stock >= MAX_STOCK) {
+            // クリア時点で満タンになっていたら消費せず、その旨だけ伝える
+            showDupeName("ストックは満タンだよ！");
+            renderRefill();
+            return;
+          }
+          // クリア：ストック全回復＋無料回復の残り回数を1消費（従来の全回復と同じ処理）
+          save.stock = MAX_STOCK;
+          save.nextRegenAt = null;
+          save.stockRefillUsed = (save.stockRefillUsed || 0) + 1;
+          persist();
+          playTreasure();
+          renderAll();
+          showDupeName("ストック全回復！");
+          return;
+        }
+        renderMash();
+        mashBounce();
+      }
+      mashCloseBtn.addEventListener("click", closeMash);
+      mashOverlay.addEventListener("pointerdown", function (e) {
+        if (e.target === mashOverlay) closeMash(); // 背景タップでも閉じられる
+      });
+      mashBox.addEventListener("pointerdown", function (e) {
+        e.preventDefault(); // 合成クリックやスクロールを抑止し、二重カウントを防ぐ
+        mashHit();
+      });
+      mashBox.addEventListener("keydown", function (e) {
+        if ((e.key === "Enter" || e.key === " ") && !e.repeat) {
+          e.preventDefault();
+          mashHit();
+        }
       });
 
       /* ================= 画面表示 ================= */
@@ -2270,7 +2412,7 @@
         var before = save.stock;
         applyRegen(Date.now());
         if (save.stock !== before) { persist(); renderNextTissue(); }
-        if (ensureRefillDay()) persist(); // 日付をまたいだら全回復の回数をリセット
+        if (ensureRefillSlot()) persist(); // 時間帯（12時・0時）をまたいだら全回復の回数をリセット
         renderStock(Date.now());
         renderRefill();
       }, 250);
