@@ -237,7 +237,7 @@
       @keyframes box-shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
       .tap-hint { margin-top: 26px; font-weight: 800; color: var(--ink-soft); font-size: 1rem; text-align: center; }
       .tap-hint .gold-note { color: var(--gold-deep); }
-      .game-footer { text-align: center; padding-top: 10px; }
+      .game-footer { text-align: center; padding-top: 10px; padding-bottom: 64px; } /* 左下の全回復ボタンと重ならないよう少し持ち上げる */
       .game-total { font-weight: 800; color: var(--ink-soft); font-size: 0.9rem; }
       .game-total .num { color: var(--pink-deep); font-size: 1.05rem; }
 
@@ -344,6 +344,30 @@
       }
       .bgm-btn.off, .sfx-btn.off { color: var(--ink-soft); opacity: 0.85; }
       .bgm-btn:active, .sfx-btn:active { transform: scale(0.95); }
+
+      /* ---------- ストック全回復ボタン（ゲーム画面の左下） ---------- */
+      .refill-controls {
+        position: fixed; left: 14px; bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 40;
+        display: none;
+      }
+      .refill-controls.show { display: block; }
+      .refill-btn {
+        display: flex; flex-direction: column; align-items: center; gap: 2px;
+        background: var(--pink); color: #fff;
+        border-radius: 18px; padding: 10px 18px; min-height: 56px;
+        font-weight: 800;
+        box-shadow: 0 5px 0 var(--pink-deep), var(--shadow);
+        transition: transform 0.08s ease;
+      }
+      .refill-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--pink-deep), var(--shadow); }
+      .refill-btn .refill-label { font-size: 0.98rem; line-height: 1.25; }
+      .refill-btn .refill-count { font-size: 0.76rem; opacity: 0.92; line-height: 1.25; }
+      .refill-btn:disabled {
+        background: var(--card); color: var(--ink-soft);
+        border: 2px solid var(--card-line);
+        box-shadow: var(--shadow);
+      }
+      .refill-btn:disabled:active { transform: none; }
 
       /* ---------- レア度5：画面全体の薄い虹色エフェクト ---------- */
       #rainbow-overlay {
@@ -689,6 +713,14 @@
     <div class="sound-controls">
       <button class="sfx-btn" id="sfx-btn" type="button" aria-pressed="true">🔊 効果音 オン</button>
       <button class="bgm-btn" id="bgm-btn" type="button" aria-pressed="true">🎵 BGM オン</button>
+    </div>
+
+    <!-- ============ ストック全回復（ゲーム画面の左下・1日3回まで） ============ -->
+    <div class="refill-controls" id="refill-controls">
+      <button class="refill-btn" id="btn-stock-refill" type="button">
+        <span class="refill-label">🩹 ストック全回復</span>
+        <span class="refill-count" id="refill-count">今日あと 3 回</span>
+      </button>
     </div>
 
     <!-- ============ プレイヤーネーム入力モーダル ============ -->
@@ -1237,7 +1269,7 @@
       var save = null;
       function defaultSave() {
         var n = rollNext();
-        return { stock: MAX_STOCK, nextRegenAt: null, counts: {}, total: 0, nextId: n.id, nextRarity: n.rarity, bgmOn: true, sfxOn: true, playerName: null, legendaryMovieSeen: false, equippedBadgeId: null };
+        return { stock: MAX_STOCK, nextRegenAt: null, counts: {}, total: 0, nextId: n.id, nextRarity: n.rarity, bgmOn: true, sfxOn: true, playerName: null, legendaryMovieSeen: false, equippedBadgeId: null, stockRefillDate: null, stockRefillUsed: 0 };
       }
       function parseSave(raw) {
         if (!raw) return null;
@@ -1251,6 +1283,9 @@
             s.legendaryMovieSeen = s.legendaryMovieSeen === true;
             // 装備中バッジのアイテムID（旧セーブには無いので null 扱い）。バッジ自体は累計獲得数から自動判定される
             if (typeof s.equippedBadgeId !== "number") s.equippedBadgeId = null;
+            // ストック全回復の使用状況（旧セーブには無いので「未使用」扱い）。日付が変わるとリセットされる
+            if (typeof s.stockRefillUsed !== "number" || s.stockRefillUsed < 0) s.stockRefillUsed = 0;
+            if (typeof s.stockRefillDate !== "string") s.stockRefillDate = null;
             if (typeof s.nextRarity !== "number") {
               // 旧セーブ互換：次の1枚のレア度を復元（未実装枠だった場合は引き直し）
               if (s.nextId) { s.nextRarity = tissueById(s.nextId).rarity; }
@@ -1336,10 +1371,65 @@
       applyRegen(Date.now());
       persist();
 
+      /* ================= ストック全回復（1日3回まで） =================
+         ゲーム画面の左下ボタン。使うとストックが最大（50）まで全回復する。
+         使用回数と「最後に使った日付」はセーブデータに保存され、
+         既存の3か所保存・引き継ぎコードにそのまま含まれる。
+         端末の日付が変わったら使用回数は自動でリセットされる。 */
+      var REFILL_MAX_PER_DAY = 3;
+      var refillControls = document.getElementById("refill-controls");
+      var refillBtn = document.getElementById("btn-stock-refill");
+      var refillCount = document.getElementById("refill-count");
+      function todayKey() {
+        var d = new Date();
+        return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
+      }
+      /* 日付が変わっていたら使用回数をリセットする。変わっていたら true を返す */
+      function ensureRefillDay() {
+        var t = todayKey();
+        if (save.stockRefillDate !== t) {
+          save.stockRefillDate = t;
+          save.stockRefillUsed = 0;
+          return true;
+        }
+        return false;
+      }
+      function refillRemaining() {
+        return Math.max(0, REFILL_MAX_PER_DAY - (save.stockRefillUsed || 0));
+      }
+      function renderRefill() {
+        var rem = refillRemaining();
+        refillCount.textContent = rem > 0 ? "今日あと " + rem + " 回" : "今日は使い切ったよ";
+        refillBtn.disabled = rem <= 0;
+      }
+      ensureRefillDay();
+      refillBtn.addEventListener("click", function () {
+        if (ensureRefillDay()) persist();
+        if (save.stock >= MAX_STOCK) {
+          // 満タンのときは回数を消費せず、その旨だけ伝える
+          showDupeName("ストックは満タンだよ！");
+          renderRefill();
+          return;
+        }
+        if (refillRemaining() <= 0) {
+          showDupeName("今日の分は使い切ったよ…");
+          renderRefill();
+          return;
+        }
+        save.stock = MAX_STOCK;
+        save.nextRegenAt = null;
+        save.stockRefillUsed = (save.stockRefillUsed || 0) + 1;
+        persist();
+        playTreasure();
+        renderAll();
+        showDupeName("ストック全回復！");
+      });
+
       /* ================= 画面表示 ================= */
       var screens = { title: document.getElementById("screen-title"), game: document.getElementById("screen-game"), zukan: document.getElementById("screen-zukan") };
       function showScreen(name) {
         Object.keys(screens).forEach(function (k) { screens[k].classList.toggle("active", k === name); });
+        refillControls.classList.toggle("show", name === "game"); // 全回復ボタンはゲーム画面だけに出す
         if (name === "zukan") renderZukan();
         window.scrollTo(0, 0);
         updateRainbowOverlay();
@@ -1532,6 +1622,7 @@
         renderStock(Date.now());
         renderNextTissue();
         renderPlayerName();
+        renderRefill();
       }
 
       /* 1秒ごとに回復チェック＆表示更新（閉じていた分は applyRegen が一括計算） */
@@ -1539,7 +1630,9 @@
         var before = save.stock;
         applyRegen(Date.now());
         if (save.stock !== before) { persist(); renderNextTissue(); }
+        if (ensureRefillDay()) persist(); // 日付をまたいだら全回復の回数をリセット
         renderStock(Date.now());
+        renderRefill();
       }, 250);
 
       /* ================= 引き抜き ================= */
