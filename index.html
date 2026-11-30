@@ -596,6 +596,28 @@
         content: "✓"; position: absolute; top: 3px; right: 8px;
         color: var(--pink-deep); font-weight: 800; font-size: 0.95rem;
       }
+
+      /* ---------- ランキング（図鑑コンプ率） ---------- */
+      .rank-sub { font-size: 0.82rem; color: var(--ink-soft); font-weight: 700; margin: 4px 0 0; line-height: 1.6; }
+      .rank-list { margin-top: 14px; display: flex; flex-direction: column; gap: 8px; text-align: left; }
+      .rank-row {
+        display: flex; align-items: center; gap: 10px;
+        background: var(--bg); border: 2px solid var(--card-line); border-radius: 14px;
+        padding: 8px 12px; min-height: 54px;
+      }
+      .rank-row.me { border-color: var(--pink); background: var(--pink-soft); }
+      .rank-num { font-weight: 800; font-size: 1.05rem; color: var(--pink-deep); min-width: 2.4em; text-align: center; flex: none; }
+      .rank-num.top1 { color: var(--gold-deep); }
+      .rank-badge { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 38px; min-height: 38px; }
+      .rank-name { font-weight: 800; font-size: 0.98rem; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .rank-score { text-align: right; flex: none; }
+      .rank-rate { font-weight: 800; color: var(--pink-deep); font-size: 1rem; display: block; line-height: 1.25; }
+      .rank-count { font-size: 0.72rem; font-weight: 700; color: var(--ink-soft); display: block; line-height: 1.25; }
+      .rank-status { font-weight: 800; color: var(--ink-soft); margin: 18px 0 6px; }
+      .rank-my-line {
+        margin-top: 12px; font-weight: 800; color: var(--pink-deep);
+        background: var(--pink-soft); border-radius: 12px; padding: 10px 12px; font-size: 0.92rem;
+      }
     </style>
   <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" type="image/png" href="favicon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="4次元箱ティッシュ"></head>
   <body>
@@ -620,6 +642,7 @@
         <div class="title-menu">
           <button class="btn-big btn-pull" id="btn-to-game" type="button">🧻 引き抜く</button>
           <button class="btn-big btn-zukan" id="btn-to-zukan" type="button">📖 図鑑</button>
+          <button class="btn-big btn-zukan" id="btn-to-ranking" type="button">🏆 ランキング</button>
         </div>
 
         <div class="title-stats">
@@ -771,6 +794,18 @@
         </div>
         <button class="movie-btn" id="sheet-movie" type="button" style="display:none;">🎬 ムービーを見る</button>
         <button class="close-btn" id="sheet-close" type="button">とじる</button>
+      </div>
+    </div>
+
+    <!-- ============ ランキング（図鑑コンプ率・全プレイヤー共通） ============ -->
+    <div class="overlay" id="ranking-overlay">
+      <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ranking-title">
+        <h3 id="ranking-title">🏆 ランキング</h3>
+        <p class="rank-sub">図鑑コンプ率ランキング（上位10人）<br />同じアイテムを集めてバッジを付けると、名前の横に表示されるよ。</p>
+        <p class="rank-status" id="ranking-status">読み込み中…</p>
+        <div class="rank-list" id="ranking-list"></div>
+        <p class="rank-my-line" id="ranking-my-line" style="display:none;"></p>
+        <button class="close-btn" id="ranking-close" type="button">とじる</button>
       </div>
     </div>
 
@@ -1268,9 +1303,21 @@
          どの保存先も使えない環境のために、引き継ぎコード（書き出し・復元）も用意する。 */
       var COOKIE_KEY = "yonjigen_tissue_save";
       var save = null;
+      /* ランキング用プレイヤーID（UUID）。端末ごとに1回だけ発行し、セーブデータと一緒に
+         3か所保存・引き継ぎコードに含まれるため、別端末へ移しても同じIDを引き継げる */
+      function genPlayerId() {
+        try {
+          if (window.crypto && typeof window.crypto.randomUUID === "function") return window.crypto.randomUUID();
+        } catch (e) { /* 下の手動生成にフォールバック */ }
+        return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) {
+          var r = (Math.random() * 16) | 0;
+          var v = c === "x" ? r : (r & 0x3) | 0x8;
+          return v.toString(16);
+        });
+      }
       function defaultSave() {
         var n = rollNext();
-        return { stock: MAX_STOCK, nextRegenAt: null, counts: {}, total: 0, nextId: n.id, nextRarity: n.rarity, bgmOn: true, sfxOn: true, playerName: null, legendaryMovieSeen: false, equippedBadgeId: null, stockRefillDate: null, stockRefillUsed: 0 };
+        return { stock: MAX_STOCK, nextRegenAt: null, counts: {}, total: 0, nextId: n.id, nextRarity: n.rarity, bgmOn: true, sfxOn: true, playerName: null, legendaryMovieSeen: false, equippedBadgeId: null, stockRefillDate: null, stockRefillUsed: 0, playerId: genPlayerId() };
       }
       function parseSave(raw) {
         if (!raw) return null;
@@ -1287,6 +1334,8 @@
             // ストック全回復の使用状況（旧セーブには無いので「未使用」扱い）。日付が変わるとリセットされる
             if (typeof s.stockRefillUsed !== "number" || s.stockRefillUsed < 0) s.stockRefillUsed = 0;
             if (typeof s.stockRefillDate !== "string") s.stockRefillDate = null;
+            // プレイヤーID（旧セーブには無いので新規発行する。引き継ぎコードに含まれていればそのまま引き継がれる）
+            if (typeof s.playerId !== "string" || !s.playerId) s.playerId = genPlayerId();
             if (typeof s.nextRarity !== "number") {
               // 旧セーブ互換：次の1枚のレア度を復元（未実装枠だった場合は引き直し）
               if (s.nextId) { s.nextRarity = tissueById(s.nextId).rarity; }
@@ -1700,6 +1749,10 @@
         var isNew = !save.counts[got.id];
         save.counts[got.id] = (save.counts[got.id] || 0) + 1;
         persist();
+        // 新しい種類を初めて引いたら、ランキングへ記録を送る（分離スクリプト側のフック。失敗してもゲームに影響させない）
+        if (isNew && typeof window.__tissueRankingSync === "function") {
+          try { window.__tissueRankingSync(); } catch (e) { /* ランキング送信の失敗は握りつぶす */ }
+        }
 
         spawnFly(rolledRarity);
         renderAll();
@@ -1930,6 +1983,10 @@
         save.playerName = v;
         save.equippedBadgeId = pendingBadgeId;
         persist();
+        // 名前変更・装備バッジ変更のタイミングでランキングへ記録を送る（失敗してもゲームに影響させない）
+        if (typeof window.__tissueRankingSync === "function") {
+          try { window.__tissueRankingSync(); } catch (e) { /* ランキング送信の失敗は握りつぶす */ }
+        }
         renderPlayerName();
         closeNameSetup();
       }
@@ -1961,8 +2018,10 @@
         resetBtn.textContent = "データをリセット";
         resetBtn.classList.remove("danger");
         var keepName = save.playerName; // リセットしてもプレイヤーネームは引き継ぐ
+        var keepId = save.playerId; // ランキングのエントリーが重複しないよう、プレイヤーIDも引き継ぐ
         save = defaultSave();
         save.playerName = keepName;
+        save.playerId = keepId;
         nextRevealed = save.nextRarity < 4;
         persist();
         renderAll();
@@ -2345,6 +2404,242 @@
           if (hasName()) closeNameSetup(); else openNameSetup(false);
         }
       });
+    </script>
+
+    <!-- ============ ランキング機能（Firebase Cloud Firestore） ============
+         ゲーム本体とは分離したスクリプト群。SDKの読み込みや通信に失敗しても
+         ゲーム本体が起動・動作するよう、全体を try/catch と存在チェックで守っている。
+         SDKは本体と同じくクラシックスクリプトで読み込める compat 版（10.12.2）を使用し、
+         初期化設定・コレクション名・ドキュメント形式は指定どおり。 -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+    <script>
+      (function () {
+        "use strict";
+
+        var firebaseConfig = {
+          apiKey: "AIzaSyBRNyLpV4tJ-XGyhLSjxcT_XzDtC-JQ4Bk",
+          authDomain: "d-tissue-game.firebaseapp.com",
+          projectId: "d-tissue-game",
+          storageBucket: "d-tissue-game.firebasestorage.app",
+          messagingSenderId: "517282958796",
+          appId: "1:517282958796:web:b29c94a3450ebd690f6169"
+        };
+
+        var db = null;
+        try {
+          if (typeof firebase !== "undefined" && firebase.initializeApp && firebase.firestore) {
+            if (!firebase.apps || !firebase.apps.length) firebase.initializeApp(firebaseConfig);
+            db = firebase.firestore();
+          }
+        } catch (e) { db = null; }
+
+        function gameSave() {
+          try { return window.save || null; } catch (e) { return null; }
+        }
+        function tissueList() {
+          try { return window.TISSUES || []; } catch (e) { return []; }
+        }
+        /* 所持種類数（累計1個以上の種類の数）と図鑑の総種類数 */
+        function collectionStats() {
+          var s = gameSave();
+          var list = tissueList();
+          if (!s || !s.counts || !list.length) return null;
+          var collected = 0;
+          for (var i = 0; i < list.length; i++) {
+            if ((s.counts[list[i].id] || 0) > 0) collected++;
+          }
+          return { collected: collected, total: list.length };
+        }
+
+        /* ---------- 記録の送信 ----------
+           rankings/{playerId} に set（merge）。装備バッジが無い場合は
+           badgeItem / badgeTier を deleteField で消し、古いバッジが残らないようにする。
+           通信失敗時はすべて握りつぶし、ゲーム本体に影響させない。 */
+        function syncRanking() {
+          try {
+            if (!db) return;
+            var s = gameSave();
+            if (!s || !s.playerId) return;
+            if (typeof window.hasName !== "function" || !window.hasName()) return; // プレイヤー名が設定済みのときだけ送る
+            var st = collectionStats();
+            if (!st || !st.total) return;
+            var data = {
+              name: s.playerName,
+              collected: st.collected,
+              total: st.total,
+              rate: (st.collected / st.total) * 100,
+              updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            };
+            var eq = null;
+            try { eq = typeof window.equippedBadge === "function" ? window.equippedBadge() : null; } catch (e) { eq = null; }
+            if (eq && eq.tissue) {
+              data.badgeItem = eq.tissue.id;
+              data.badgeTier = eq.tier;
+            } else {
+              data.badgeItem = firebase.firestore.FieldValue.delete();
+              data.badgeTier = firebase.firestore.FieldValue.delete();
+            }
+            var p = db.collection("rankings").doc(s.playerId).set(data, { merge: true });
+            if (p && typeof p.catch === "function") p.catch(function () { /* オフライン等は無視 */ });
+          } catch (e) { /* ランキング送信の失敗はゲームに影響させない */ }
+        }
+        /* 本体スクリプトからの送信フック（新しい種類を初ゲット／名前変更／バッジ変更） */
+        window.__tissueRankingSync = syncRanking;
+        /* 起動時の送信 */
+        syncRanking();
+
+        /* ---------- ランキング画面 ---------- */
+        var overlayEl = document.getElementById("ranking-overlay");
+        var statusEl = document.getElementById("ranking-status");
+        var listEl = document.getElementById("ranking-list");
+        var myLineEl = document.getElementById("ranking-my-line");
+        var openBtn = document.getElementById("btn-to-ranking");
+        var closeBtn = document.getElementById("ranking-close");
+        if (!overlayEl || !openBtn) return;
+
+        function tsMillis(v) {
+          if (!v) return Infinity; // まだ時刻が無いものは最後尾扱い
+          try { if (typeof v.toMillis === "function") return v.toMillis(); } catch (e) { /* 下へ */ }
+          if (v instanceof Date) return v.getTime();
+          if (typeof v.seconds === "number") return v.seconds * 1000;
+          return Infinity;
+        }
+        /* 順位は rate のみで決定（同率は同順位、次の順位は飛ばす） */
+        function rankOf(rows, rate) {
+          var r = 1;
+          for (var i = 0; i < rows.length; i++) {
+            if ((rows[i].rate || 0) > rate + 1e-9) r++;
+          }
+          return r;
+        }
+        function tissueByItemId(id) {
+          var list = tissueList();
+          for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+          return null;
+        }
+
+        function renderRanking(rows) {
+          listEl.innerHTML = "";
+          myLineEl.style.display = "none";
+          if (!rows.length) {
+            statusEl.textContent = "まだランキングに記録がないよ。最初の1人になろう！";
+            statusEl.style.display = "block";
+            return;
+          }
+          statusEl.style.display = "none";
+          var s = gameSave();
+          var myId = s && s.playerId ? s.playerId : null;
+          var myInTop = false;
+          var top = rows.slice(0, 10);
+          top.forEach(function (row) {
+            var rank = rankOf(rows, row.rate || 0);
+            var el = document.createElement("div");
+            el.className = "rank-row" + (myId && row.__id === myId ? " me" : "");
+
+            var num = document.createElement("span");
+            num.className = "rank-num" + (rank === 1 ? " top1" : "");
+            num.textContent = rank + "位";
+            el.appendChild(num);
+
+            var badgeCell = document.createElement("span");
+            badgeCell.className = "rank-badge";
+            var bt = null;
+            if (typeof row.badgeItem === "number" && typeof row.badgeTier === "number" && row.badgeTier >= 1 && row.badgeTier <= 4) {
+              bt = tissueByItemId(row.badgeItem);
+            }
+            if (bt && typeof window.badgeHTML === "function") {
+              try { badgeCell.innerHTML = window.badgeHTML(bt, row.badgeTier, 36); } catch (e) { badgeCell.innerHTML = ""; }
+            }
+            el.appendChild(badgeCell);
+
+            var name = document.createElement("span");
+            name.className = "rank-name";
+            name.textContent = typeof row.name === "string" && row.name ? row.name : "（名前なし）";
+            el.appendChild(name);
+
+            var score = document.createElement("span");
+            score.className = "rank-score";
+            var rateEl = document.createElement("span");
+            rateEl.className = "rank-rate";
+            rateEl.textContent = (row.rate || 0).toFixed(1) + "%";
+            var countEl = document.createElement("span");
+            countEl.className = "rank-count";
+            var tot = typeof row.total === "number" && row.total > 0 ? row.total : tissueList().length;
+            countEl.textContent = (row.collected || 0) + "/" + tot + "種";
+            score.appendChild(rateEl);
+            score.appendChild(countEl);
+            el.appendChild(score);
+
+            if (myId && row.__id === myId) myInTop = true;
+            listEl.appendChild(el);
+          });
+          /* 自分が上位10件に入っていない場合は、全体から算出した順位をリストの下に出す */
+          if (myId && !myInTop) {
+            for (var j = 0; j < rows.length; j++) {
+              if (rows[j].__id === myId) {
+                myLineEl.textContent = "あなたは " + rankOf(rows, rows[j].rate || 0) + "位（コンプ率 " + (rows[j].rate || 0).toFixed(1) + "%）";
+                myLineEl.style.display = "block";
+                break;
+              }
+            }
+          }
+        }
+
+        function loadRanking() {
+          listEl.innerHTML = "";
+          myLineEl.style.display = "none";
+          statusEl.textContent = "読み込み中…";
+          statusEl.style.display = "block";
+          if (!db) {
+            statusEl.textContent = "ランキングを取得できませんでした";
+            return;
+          }
+          try {
+            db.collection("rankings").orderBy("rate", "desc").get()
+              .then(function (snap) {
+                var rows = [];
+                snap.forEach(function (doc) {
+                  var d = doc.data() || {};
+                  rows.push({
+                    __id: doc.id,
+                    name: d.name,
+                    collected: d.collected,
+                    total: d.total,
+                    rate: d.rate,
+                    badgeItem: d.badgeItem,
+                    badgeTier: d.badgeTier,
+                    updatedAt: d.updatedAt
+                  });
+                });
+                /* 並び順：rate 降順 → 同点内は collected 降順 → updatedAt 昇順 */
+                rows.sort(function (a, b) {
+                  var dr = (b.rate || 0) - (a.rate || 0);
+                  if (dr !== 0) return dr;
+                  var dc = (b.collected || 0) - (a.collected || 0);
+                  if (dc !== 0) return dc;
+                  return tsMillis(a.updatedAt) - tsMillis(b.updatedAt);
+                });
+                renderRanking(rows);
+              })
+              .catch(function () {
+                statusEl.textContent = "ランキングを取得できませんでした";
+                statusEl.style.display = "block";
+              });
+          } catch (e) {
+            statusEl.textContent = "ランキングを取得できませんでした";
+            statusEl.style.display = "block";
+          }
+        }
+
+        openBtn.addEventListener("click", function () {
+          overlayEl.classList.add("open");
+          loadRanking();
+        });
+        function closeRanking() { overlayEl.classList.remove("open"); }
+        if (closeBtn) closeBtn.addEventListener("click", closeRanking);
+        overlayEl.addEventListener("click", function (e) { if (e.target === overlayEl) closeRanking(); });
+      })();
     </script>
   </body>
 </html>
