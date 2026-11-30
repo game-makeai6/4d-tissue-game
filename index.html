@@ -2019,6 +2019,11 @@
         resetBtn.classList.remove("danger");
         var keepName = save.playerName; // リセットしてもプレイヤーネームは引き継ぐ
         var keepId = save.playerId; // ランキングのエントリーが重複しないよう、プレイヤーIDも引き継ぐ
+        /* リセットした瞬間に、自分のランキングエントリーをサーバーから削除する。
+           非同期で実行され、通信失敗でもリセット自体は通常どおり完了させる */
+        try {
+          if (typeof window.__tissueRankingDelete === "function") window.__tissueRankingDelete(keepId);
+        } catch (e) { /* ランキング削除の失敗はリセットを妨げない */ }
         save = defaultSave();
         save.playerName = keepName;
         save.playerId = keepId;
@@ -2464,6 +2469,9 @@
             if (typeof window.hasName !== "function" || !window.hasName()) return; // プレイヤー名が設定済みのときだけ送る
             var st = collectionStats();
             if (!st || !st.total) return;
+            /* 所持種類数が0のときは送信しない（リセット直後にアプリを開いただけで
+               0%のエントリーが再登録されてしまうのを防ぐ） */
+            if (st.collected <= 0) return;
             var data = {
               name: s.playerName,
               collected: st.collected,
@@ -2486,6 +2494,25 @@
         }
         /* 本体スクリプトからの送信フック（新しい種類を初ゲット／名前変更／バッジ変更） */
         window.__tissueRankingSync = syncRanking;
+
+        /* ---------- ランキングエントリーの削除 ----------
+           データリセットの瞬間に rankings/{playerId} を削除する。
+           非同期で実行し、通信失敗時は握りつぶしてリセット自体に影響させない。 */
+        function deleteRanking(playerId) {
+          try {
+            if (!db) return;
+            var id = playerId;
+            if (!id) {
+              var s = gameSave();
+              if (s) id = s.playerId;
+            }
+            if (!id) return;
+            var p = db.collection("rankings").doc(id).delete();
+            if (p && typeof p.catch === "function") p.catch(function () { /* 通信失敗は無視 */ });
+          } catch (e) { /* 削除の失敗は握りつぶす */ }
+        }
+        /* 本体スクリプトからの削除フック（データリセット時） */
+        window.__tissueRankingDelete = deleteRanking;
         /* 起動時の送信 */
         syncRanking();
 
