@@ -1125,12 +1125,12 @@
         return html + "</span>";
       }
 
-      /* 排出率: 星1 80% / 星2 11% / 星3 5% / 星4 2.5% / 星5 1% / レジェンダリー 0.5%
+      /* 排出率: 星1 66% / 星2 20% / 星3 10% / 星4 2.5% / 星5 1% / レジェンダリー 0.5%
          同じレア度の中では均等に抽選。レジェンダリーは No.23「神の涙」と No.26「真っ白の卒業アルバム」が実アイテムとして出る */
       function rollRarity() {
         var r = Math.random() * 100;
-        if (r < 80) return 1;
-        if (r < 91) return 2;
+        if (r < 66) return 1;
+        if (r < 86) return 2;
         if (r < 96) return 3;
         if (r < 98.5) return 4;
         if (r < 99.5) return 5;
