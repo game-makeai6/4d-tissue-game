@@ -265,6 +265,22 @@
       .zukan-cell.locked { opacity: 0.75; }
       .zukan-cell.locked .cname { color: var(--ink-soft); }
       .zukan-note { margin-top: 18px; font-size: 0.8rem; color: var(--ink-soft); font-weight: 700; text-align: center; line-height: 1.7; }
+      /* ---------- 図鑑ページ切り替え ---------- */
+      .zukan-pager {
+        display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 18px;
+      }
+      .zukan-pager-btn {
+        background: var(--card); color: var(--ink);
+        border: 2px solid var(--card-line); border-radius: 999px;
+        font-weight: 800; font-size: 0.95rem; padding: 9px 22px; min-height: 44px;
+        box-shadow: var(--shadow);
+      }
+      .zukan-pager-btn:active { transform: scale(0.95); }
+      .zukan-pager-btn:disabled {
+        color: var(--ink-soft); opacity: 0.45; cursor: default; box-shadow: none;
+      }
+      .zukan-pager-btn:disabled:active { transform: none; }
+      .zukan-page-num { font-weight: 800; font-size: 0.95rem; color: var(--ink-soft); min-width: 3.4em; text-align: center; }
       .reset-zone { margin-top: auto; padding-top: 26px; text-align: center; }
       .reset-btn { font-size: 0.78rem; font-weight: 700; color: var(--ink-soft); text-decoration: underline; padding: 10px 16px; }
       .reset-btn.danger { color: #fff; background: #d63a3a; border-radius: 999px; text-decoration: none; font-weight: 800; }
@@ -774,6 +790,11 @@
           <div class="zukan-progress" id="zukan-progress"></div>
         </div>
         <div class="zukan-grid" id="zukan-grid"></div>
+        <div class="zukan-pager">
+          <button class="zukan-pager-btn" id="zukan-prev" type="button">‹ 前へ</button>
+          <span class="zukan-page-num" id="zukan-page-num">1 / 1</span>
+          <button class="zukan-pager-btn" id="zukan-next" type="button">次へ ›</button>
+        </div>
         <p class="zukan-note">アイコンをタップすると詳細が見られるよ。<br />金色のティッシュ（星3以上）はまだまだ増えていく予定！</p>
 
         <div class="backup-zone">
@@ -1774,7 +1795,7 @@
       function showScreen(name) {
         Object.keys(screens).forEach(function (k) { screens[k].classList.toggle("active", k === name); });
         refillControls.classList.toggle("show", name === "game"); // 全回復ボタンはゲーム画面だけに出す
-        if (name === "zukan") renderZukan();
+        if (name === "zukan") { zukanPage = 1; renderZukan(); }
         window.scrollTo(0, 0);
         updateRainbowOverlay();
         if (name === "game") maybeShowCutin();
@@ -2168,11 +2189,24 @@
       /* ================= 図鑑 ================= */
       var zukanGrid = document.getElementById("zukan-grid");
       var zukanProgress = document.getElementById("zukan-progress");
+      var zukanPrevBtn = document.getElementById("zukan-prev");
+      var zukanNextBtn = document.getElementById("zukan-next");
+      var zukanPageNum = document.getElementById("zukan-page-num");
+      var ZUKAN_PER_PAGE = 12; // 1ページに表示する種類数（3列×4行）
+      var zukanPage = 1;
+      function zukanTotalPages() { return Math.max(1, Math.ceil(TISSUES.length / ZUKAN_PER_PAGE)); }
       function renderZukan() {
         var found = TISSUES.filter(function (t) { return save.counts[t.id] > 0; }).length;
         zukanProgress.textContent = "コンプリート " + found + " / " + TISSUES.length + " 種類";
+        var totalPages = zukanTotalPages();
+        if (zukanPage > totalPages) zukanPage = totalPages;
+        if (zukanPage < 1) zukanPage = 1;
+        zukanPageNum.textContent = zukanPage + " / " + totalPages;
+        zukanPrevBtn.disabled = zukanPage <= 1;
+        zukanNextBtn.disabled = zukanPage >= totalPages;
         zukanGrid.innerHTML = "";
-        TISSUES.forEach(function (t) {
+        var pageTissues = TISSUES.slice((zukanPage - 1) * ZUKAN_PER_PAGE, zukanPage * ZUKAN_PER_PAGE);
+        pageTissues.forEach(function (t) {
           var count = save.counts[t.id] || 0;
           var cell = document.createElement("button");
           cell.type = "button";
@@ -2199,6 +2233,12 @@
           zukanGrid.appendChild(cell);
         });
       }
+      zukanPrevBtn.addEventListener("click", function () {
+        if (zukanPage > 1) { zukanPage -= 1; renderZukan(); window.scrollTo(0, 0); }
+      });
+      zukanNextBtn.addEventListener("click", function () {
+        if (zukanPage < zukanTotalPages()) { zukanPage += 1; renderZukan(); window.scrollTo(0, 0); }
+      });
 
       /* ================= 画面遷移 ================= */
       document.getElementById("btn-to-game").addEventListener("click", function () { showScreen("game"); });
