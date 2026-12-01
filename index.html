@@ -267,20 +267,41 @@
       .zukan-note { margin-top: 18px; font-size: 0.8rem; color: var(--ink-soft); font-weight: 700; text-align: center; line-height: 1.7; }
       /* ---------- 図鑑ページ切り替え ---------- */
       .zukan-pager {
-        display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 18px;
+        display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 18px; flex-wrap: wrap;
       }
       .zukan-pager-btn {
         background: var(--card); color: var(--ink);
         border: 2px solid var(--card-line); border-radius: 999px;
-        font-weight: 800; font-size: 0.95rem; padding: 9px 22px; min-height: 44px;
-        box-shadow: var(--shadow);
+        font-weight: 800; font-size: 0.88rem; padding: 8px 13px; min-height: 44px;
+        box-shadow: var(--shadow); white-space: nowrap;
       }
       .zukan-pager-btn:active { transform: scale(0.95); }
       .zukan-pager-btn:disabled {
         color: var(--ink-soft); opacity: 0.45; cursor: default; box-shadow: none;
       }
       .zukan-pager-btn:disabled:active { transform: none; }
-      .zukan-page-num { font-weight: 800; font-size: 0.95rem; color: var(--ink-soft); min-width: 3.4em; text-align: center; }
+      .zukan-page-num {
+        font-weight: 800; font-size: 0.95rem; color: var(--pink-deep);
+        min-width: 3.6em; text-align: center;
+        background: var(--pink-soft); border: 2px dashed var(--card-line); border-radius: 999px;
+        padding: 8px 10px; min-height: 44px;
+      }
+      .zukan-page-num:active { transform: scale(0.95); }
+      .page-jump-lead { font-size: 0.92rem; color: var(--ink-soft); font-weight: 700; line-height: 1.7; margin: 6px 0 0; }
+      .page-jump-input {
+        width: 100%; margin-top: 16px; padding: 13px 16px;
+        font-family: inherit; font-size: 1.4rem; font-weight: 800; text-align: center;
+        color: var(--ink); background: var(--bg);
+        border: 2px solid var(--card-line); border-radius: 14px;
+        user-select: text; -webkit-user-select: text;
+        -moz-appearance: textfield; appearance: textfield;
+      }
+      .page-jump-input::-webkit-outer-spin-button, .page-jump-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+      .page-jump-input:focus { outline: 3px solid var(--pink); outline-offset: 1px; border-color: var(--pink); }
+      @media (max-width: 380px) {
+        .zukan-pager-btn { font-size: 0.82rem; padding: 8px 10px; }
+        .zukan-page-num { font-size: 0.88rem; padding: 8px 8px; }
+      }
       .reset-zone { margin-top: auto; padding-top: 26px; text-align: center; }
       .reset-btn { font-size: 0.78rem; font-weight: 700; color: var(--ink-soft); text-decoration: underline; padding: 10px 16px; }
       .reset-btn.danger { color: #fff; background: #d63a3a; border-radius: 999px; text-decoration: none; font-weight: 800; }
@@ -947,10 +968,13 @@
         </div>
         <div class="zukan-grid" id="zukan-grid"></div>
         <div class="zukan-pager">
+          <button class="zukan-pager-btn" id="zukan-first" type="button" aria-label="最初のページへ">|◀ 最初</button>
           <button class="zukan-pager-btn" id="zukan-prev" type="button">‹ 前へ</button>
-          <span class="zukan-page-num" id="zukan-page-num">1 / 1</span>
+          <button class="zukan-page-num" id="zukan-page-num" type="button" aria-label="ページ番号を入力してジャンプ">1 / 1</button>
           <button class="zukan-pager-btn" id="zukan-next" type="button">次へ ›</button>
+          <button class="zukan-pager-btn" id="zukan-last" type="button" aria-label="最後のページへ">最後 ▶|</button>
         </div>
+        <p style="margin:6px 0 0;text-align:center;font-size:0.75rem;font-weight:700;color:var(--ink-soft);">ページ番号をタップすると直接入力できるよ</p>
         <p class="zukan-note">アイコンをタップすると詳細が見られるよ。<br />金色のティッシュ（星3以上）はまだまだ増えていく予定！</p>
 
         <div class="backup-zone">
@@ -1040,6 +1064,18 @@
         <div class="mission-grid lot" id="lottery-grid"></div>
         <div class="mash-remain mission-status" id="lottery-status">カードをめくってみよう！</div>
         <button class="mash-cancel" id="lottery-close" type="button">やめる（進み具合はリセット）</button>
+      </div>
+    </div>
+
+    <!-- ============ 図鑑ページ番号 直接入力モーダル ============ -->
+    <div class="overlay" id="page-jump-overlay" style="z-index:65;">
+      <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="page-jump-title">
+        <h3 id="page-jump-title" style="margin-top:0;">ページへジャンプ</h3>
+        <p class="page-jump-lead" id="page-jump-lead">行きたいページ番号を入力してね</p>
+        <input class="page-jump-input" id="page-jump-input" type="number" inputmode="numeric" pattern="[0-9]*" min="1" step="1" autocomplete="off" enterkeyhint="go" aria-label="ページ番号" />
+        <p class="name-error" id="page-jump-error" role="alert"></p>
+        <button class="close-btn" id="page-jump-go" type="button">このページへ行く</button>
+        <button class="name-cancel" id="page-jump-cancel" type="button">キャンセル</button>
       </div>
     </div>
 
@@ -3163,10 +3199,12 @@
       /* ================= 図鑑 ================= */
       var zukanGrid = document.getElementById("zukan-grid");
       var zukanProgress = document.getElementById("zukan-progress");
+      var zukanFirstBtn = document.getElementById("zukan-first");
       var zukanPrevBtn = document.getElementById("zukan-prev");
       var zukanNextBtn = document.getElementById("zukan-next");
+      var zukanLastBtn = document.getElementById("zukan-last");
       var zukanPageNum = document.getElementById("zukan-page-num");
-      var ZUKAN_PER_PAGE = 12; // 1ページに表示する種類数（3列×4行）
+      var ZUKAN_PER_PAGE = 18; // 1ページに表示する種類数（3列×6行）
       var zukanPage = 1;
       function zukanTotalPages() { return Math.max(1, Math.ceil(TISSUES.length / ZUKAN_PER_PAGE)); }
       function renderZukan() {
@@ -3176,8 +3214,10 @@
         if (zukanPage > totalPages) zukanPage = totalPages;
         if (zukanPage < 1) zukanPage = 1;
         zukanPageNum.textContent = zukanPage + " / " + totalPages;
+        if (zukanFirstBtn) zukanFirstBtn.disabled = zukanPage <= 1;
         zukanPrevBtn.disabled = zukanPage <= 1;
         zukanNextBtn.disabled = zukanPage >= totalPages;
+        if (zukanLastBtn) zukanLastBtn.disabled = zukanPage >= totalPages;
         zukanGrid.innerHTML = "";
         var pageTissues = TISSUES.slice((zukanPage - 1) * ZUKAN_PER_PAGE, zukanPage * ZUKAN_PER_PAGE);
         pageTissues.forEach(function (t) {
@@ -3211,11 +3251,74 @@
           zukanGrid.appendChild(cell);
         });
       }
+      function goToZukanPage(target) {
+        var total = zukanTotalPages();
+        var n = parseInt(target, 10);
+        if (isNaN(n)) return false;
+        if (n < 1) n = 1;
+        if (n > total) n = total;
+        zukanPage = n;
+        renderZukan();
+        window.scrollTo(0, 0);
+        return true;
+      }
+      if (zukanFirstBtn) zukanFirstBtn.addEventListener("click", function () {
+        if (zukanPage > 1) goToZukanPage(1);
+      });
       zukanPrevBtn.addEventListener("click", function () {
-        if (zukanPage > 1) { zukanPage -= 1; renderZukan(); window.scrollTo(0, 0); }
+        if (zukanPage > 1) goToZukanPage(zukanPage - 1);
       });
       zukanNextBtn.addEventListener("click", function () {
-        if (zukanPage < zukanTotalPages()) { zukanPage += 1; renderZukan(); window.scrollTo(0, 0); }
+        if (zukanPage < zukanTotalPages()) goToZukanPage(zukanPage + 1);
+      });
+      if (zukanLastBtn) zukanLastBtn.addEventListener("click", function () {
+        if (zukanPage < zukanTotalPages()) goToZukanPage(zukanTotalPages());
+      });
+      /* ページ番号タップで直接入力モーダルを開く */
+      var pageJumpOverlay = document.getElementById("page-jump-overlay");
+      var pageJumpInput = document.getElementById("page-jump-input");
+      var pageJumpLead = document.getElementById("page-jump-lead");
+      var pageJumpError = document.getElementById("page-jump-error");
+      var pageJumpGoBtn = document.getElementById("page-jump-go");
+      var pageJumpCancelBtn = document.getElementById("page-jump-cancel");
+      function openPageJump() {
+        if (!pageJumpOverlay) return;
+        var total = zukanTotalPages();
+        if (pageJumpLead) pageJumpLead.textContent = "行きたいページ番号を入力してね（1〜" + total + "ページ）";
+        if (pageJumpInput) {
+          pageJumpInput.max = String(total);
+          pageJumpInput.value = String(zukanPage);
+        }
+        if (pageJumpError) pageJumpError.textContent = "";
+        pageJumpOverlay.classList.add("open");
+        setTimeout(function () {
+          if (pageJumpInput) { pageJumpInput.focus(); try { pageJumpInput.select(); } catch (e) {} }
+        }, 60);
+      }
+      function closePageJump() { if (pageJumpOverlay) pageJumpOverlay.classList.remove("open"); }
+      function submitPageJump() {
+        if (!pageJumpInput) return;
+        var raw = String(pageJumpInput.value || "").trim();
+        if (raw === "") {
+          if (pageJumpError) pageJumpError.textContent = "ページ番号を入力してね";
+          return;
+        }
+        var n = Number(raw);
+        if (!isFinite(n) || isNaN(n)) {
+          if (pageJumpError) pageJumpError.textContent = "数字で入力してね";
+          return;
+        }
+        n = Math.floor(n);
+        // 範囲外は最も近いページに丸める（安全な処理）
+        goToZukanPage(n);
+        closePageJump();
+      }
+      if (zukanPageNum) zukanPageNum.addEventListener("click", openPageJump);
+      if (pageJumpGoBtn) pageJumpGoBtn.addEventListener("click", submitPageJump);
+      if (pageJumpCancelBtn) pageJumpCancelBtn.addEventListener("click", closePageJump);
+      if (pageJumpOverlay) pageJumpOverlay.addEventListener("click", function (e) { if (e.target === pageJumpOverlay) closePageJump(); });
+      if (pageJumpInput) pageJumpInput.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") { e.preventDefault(); submitPageJump(); }
       });
 
       /* ================= 画面遷移 ================= */
