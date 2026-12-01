@@ -1278,7 +1278,7 @@
         { id: 54, name: "天皇陛下の写真集", rarity: 5,
           desc: "陛下？陛下！！！そんなあられもない姿で、、！！天皇「不敬だぞ、、♡」" },
         { id: 55, name: "ドパガキのハンカチ", rarity: 2, selection: "dopa",
-          desc: "自分の未来を憂いた少年の涙が染み込んでいる。スワイプする手はきっと本人たちの意思ではないのだ。" },
+          desc: "自分の未来を憂いた少年の涙が染み込んでいる。スワイプする手はきっと本人意思に関係なく動いているのだ" },
         { id: 56, name: "ホルマリン漬けティッシュ", rarity: 3, selection: "dopa",
           desc: "300年も前からこの状態とされているティッシュ。300年前ってティッシュ工場あったの？？" },
         { id: 57, name: "YouTubeプレミアム", rarity: 4, selection: "dopa",
@@ -3544,7 +3544,7 @@
       function badgeSlotUnlocked(slot) { return (save.total || 0) >= BADGE_SLOT_UNLOCKS[slot]; }
       /* 指定IDのバッジ情報（IDが実在し、今もその段階を持っている場合のみ有効）。
          限定バッジは "special:<key>" の文字列キーで指定され、{ special: 定義 } を返す
-         （tissue を持たないので、ランキング送信では従来どおり対象外になる） */
+         （tissue を持たないので、ランキング送信では badgeSpecial 系フィールドで識別子を送る） */
       function badgeById(id) {
         if (typeof id === "string") {
           var sdef = specialBadgeByEquipKey(id);
@@ -4279,7 +4279,9 @@
         /* ---------- 記録の送信 ----------
            rankings/{playerId} に set（merge）。装備バッジは最大3個分を
            badgeItem/badgeTier、badgeItem2/badgeTier2、badgeItem3/badgeTier3 で送り、
-           未装備の枠は deleteField で消して古いバッジが残らないようにする。
+           限定バッジを装備した枠は badgeSpecial/badgeSpecial2/badgeSpecial3 に
+           識別子（"cat" / "dopa"）を送る。
+           未装備の枠や種別が変わった枠は deleteField で消して古いバッジが残らないようにする。
            通信失敗時はすべて握りつぶし、ゲーム本体に影響させない。 */
         function syncRanking() {
           try {
@@ -4301,17 +4303,23 @@
             };
             var eqs = [];
             try { eqs = typeof window.equippedBadges === "function" ? window.equippedBadges() : []; } catch (e) { eqs = []; }
-            /* 限定バッジ（アイテムIDを持たない）はランキングには送らず、アイテムバッジだけを詰めて送る */
-            eqs = eqs.filter(function (bb) { return bb && bb.tissue; });
             var badgeFields = [["badgeItem", "badgeTier"], ["badgeItem2", "badgeTier2"], ["badgeItem3", "badgeTier3"]];
+            var specialFields = ["badgeSpecial", "badgeSpecial2", "badgeSpecial3"];
             for (var bi = 0; bi < 3; bi++) {
               var bb = eqs[bi];
-              if (bb && bb.tissue) {
+              if (bb && bb.special && typeof bb.special.key === "string" && bb.special.key) {
+                /* 限定バッジはアイテムIDを持たないので、識別子を badgeSpecial 系で送り、その枠の通常バッジは消す */
+                data[specialFields[bi]] = bb.special.key;
+                data[badgeFields[bi][0]] = firebase.firestore.FieldValue.delete();
+                data[badgeFields[bi][1]] = firebase.firestore.FieldValue.delete();
+              } else if (bb && bb.tissue) {
                 data[badgeFields[bi][0]] = bb.tissue.id;
                 data[badgeFields[bi][1]] = bb.tier;
+                data[specialFields[bi]] = firebase.firestore.FieldValue.delete();
               } else {
                 data[badgeFields[bi][0]] = firebase.firestore.FieldValue.delete();
                 data[badgeFields[bi][1]] = firebase.firestore.FieldValue.delete();
+                data[specialFields[bi]] = firebase.firestore.FieldValue.delete();
               }
             }
             var p = db.collection("rankings").doc(s.playerId).set(data, { merge: true });
@@ -4397,18 +4405,27 @@
 
             var badgeCell = document.createElement("span");
             badgeCell.className = "rank-badge";
-            /* 装備バッジは最大3個まで並べる。旧形式（badgeItem のみ）のデータでも1個表示される */
-            var badgePairs = [
-              [row.badgeItem, row.badgeTier],
-              [row.badgeItem2, row.badgeTier2],
-              [row.badgeItem3, row.badgeTier3]
+            /* 装備バッジは最大3個まで並べる。旧形式（badgeItem のみ／badgeSpecial 無し）の
+               データでも壊れず、通常バッジだけが表示される。
+               枠に badgeSpecial があれば限定バッジのミニアイコンを優先表示する */
+            var badgeSlots = [
+              { item: row.badgeItem, tier: row.badgeTier, special: row.badgeSpecial },
+              { item: row.badgeItem2, tier: row.badgeTier2, special: row.badgeSpecial2 },
+              { item: row.badgeItem3, tier: row.badgeTier3, special: row.badgeSpecial3 }
             ];
             var badgesHTML = "";
-            badgePairs.forEach(function (pair) {
-              if (typeof pair[0] === "number" && typeof pair[1] === "number" && pair[1] >= 1 && pair[1] <= 4) {
-                var bt = tissueByItemId(pair[0]);
+            badgeSlots.forEach(function (slot) {
+              if (typeof slot.special === "string" && slot.special &&
+                  typeof window.specialBadgeByEquipKey === "function" && typeof window.specialBadgeHTML === "function") {
+                try {
+                  var sdef = window.specialBadgeByEquipKey("special:" + slot.special);
+                  if (sdef) { badgesHTML += window.specialBadgeHTML(sdef, 30); return; }
+                } catch (e) { /* 限定バッジを引けなければ通常バッジ表示へ落とす */ }
+              }
+              if (typeof slot.item === "number" && typeof slot.tier === "number" && slot.tier >= 1 && slot.tier <= 4) {
+                var bt = tissueByItemId(slot.item);
                 if (bt && typeof window.badgeHTML === "function") {
-                  try { badgesHTML += window.badgeHTML(bt, pair[1], 30); } catch (e) { /* この1個だけ諦める */ }
+                  try { badgesHTML += window.badgeHTML(bt, slot.tier, 30); } catch (e) { /* この1個だけ諦める */ }
                 }
               }
             });
@@ -4475,6 +4492,9 @@
                     badgeTier2: d.badgeTier2,
                     badgeItem3: d.badgeItem3,
                     badgeTier3: d.badgeTier3,
+                    badgeSpecial: d.badgeSpecial,
+                    badgeSpecial2: d.badgeSpecial2,
+                    badgeSpecial3: d.badgeSpecial3,
                     updatedAt: d.updatedAt
                   });
                 });
