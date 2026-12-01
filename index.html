@@ -433,6 +433,41 @@
       }
       .mash-cancel:active { background: var(--pink-soft); }
 
+      /* ---------- カードミッション（神経衰弱・当たり探し） ---------- */
+      .mission-grid { display: grid; gap: 8px; margin-top: 14px; }
+      .mission-grid.mem { grid-template-columns: repeat(4, 1fr); }
+      .mission-grid.lot { grid-template-columns: repeat(5, 1fr); }
+      .mcard {
+        position: relative; aspect-ratio: 3 / 4; padding: 0; border: none; background: none;
+        cursor: pointer; perspective: 480px; border-radius: 10px;
+        -webkit-tap-highlight-color: transparent; touch-action: manipulation; font: inherit;
+      }
+      .mcard:focus-visible { outline: 3px solid var(--pink); outline-offset: 2px; }
+      .mcard-inner {
+        position: absolute; inset: 0; transform-style: preserve-3d;
+        transition: transform 0.38s ease;
+      }
+      .mcard.flipped .mcard-inner { transform: rotateY(180deg); }
+      .mcard-face {
+        position: absolute; inset: 0; border-radius: 10px; overflow: hidden;
+        display: flex; align-items: center; justify-content: center;
+        backface-visibility: hidden; -webkit-backface-visibility: hidden;
+      }
+      .mcard-back {
+        background: linear-gradient(150deg, var(--pink) 0%, var(--pink-deep) 100%);
+        border: 2px solid var(--pink-deep); color: #ffffff;
+        font-size: 1.35rem; font-weight: 800;
+      }
+      .mcard-front { background: #ffffff; border: 2px solid var(--card-line); transform: rotateY(180deg); padding: 3px; }
+      .mcard-front svg { width: 100%; height: auto; display: block; pointer-events: none; }
+      .mcard.matched { cursor: default; }
+      .mcard.matched .mcard-front { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(217, 154, 22, 0.45); }
+      .mcard.win .mcard-front { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(217, 154, 22, 0.6); }
+      .mission-status { margin-top: 12px; }
+      @media (prefers-reduced-motion: reduce) {
+        .mcard-inner { transition: none; }
+      }
+
       /* ---------- レア度5：画面全体の薄い虹色エフェクト ---------- */
       #rainbow-overlay {
         position: fixed; inset: 0; z-index: 30; pointer-events: none;
@@ -963,11 +998,11 @@
       </button>
     </div>
 
-    <!-- ============ 連打ミニゲーム（全回復ボタンから開くミッション・100回連打でクリア） ============ -->
+    <!-- ============ 連打ミニゲーム（全回復ボタンから開くミッション3種のうち1つ・50回連打でクリア） ============ -->
     <div class="overlay mash-overlay" id="mash-overlay">
       <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mash-title">
         <h3 class="mash-title" id="mash-title">連打しろ！</h3>
-        <p class="mash-sub">ティッシュ箱を100回連打すると<br />ストックが全回復するよ！</p>
+        <p class="mash-sub">ティッシュ箱を50回連打すると<br />ストックが全回復するよ！</p>
         <div class="mash-box-zone" id="mash-box" role="button" tabindex="0" aria-label="ティッシュ箱を連打する">
           <svg viewBox="0 0 320 190" aria-hidden="true">
             <path d="M118 62 C112 30 132 12 148 26 C154 8 182 8 186 28 C202 14 218 32 210 62 Z" fill="#ffffff" stroke="#e8b7c8" stroke-width="3"/>
@@ -979,10 +1014,32 @@
             <text x="160" y="154" text-anchor="middle" font-size="13" font-weight="700" fill="#ffd9e7" letter-spacing="4">TISSUE</text>
           </svg>
         </div>
-        <div class="mash-count"><span id="mash-count-num">0</span> <span class="mash-target">/ 100</span></div>
-        <div class="mash-remain" id="mash-remain">あと 100 回！</div>
+        <div class="mash-count"><span id="mash-count-num">0</span> <span class="mash-target">/ 50</span></div>
+        <div class="mash-remain" id="mash-remain">あと 50 回！</div>
         <div class="mash-bar"><div id="mash-bar-fill"></div></div>
         <button class="mash-cancel" id="mash-close" type="button">やめる（カウントはリセット）</button>
+      </div>
+    </div>
+
+    <!-- ============ 神経衰弱ミッション（カード8枚・4ペアをそろえたらクリア） ============ -->
+    <div class="overlay mash-overlay" id="memory-overlay">
+      <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="memory-title">
+        <h3 class="mash-title" id="memory-title">神経衰弱！</h3>
+        <p class="mash-sub">カードを2枚めくって、同じ色のティッシュ箱をそろえよう！<br />4ペア全部そろえたらストックが全回復するよ！</p>
+        <div class="mission-grid mem" id="memory-grid"></div>
+        <div class="mash-remain mission-status" id="memory-status">そろったペア：0 / 4</div>
+        <button class="mash-cancel" id="memory-close" type="button">やめる（進み具合はリセット）</button>
+      </div>
+    </div>
+
+    <!-- ============ 当たり探しミッション（カード15枚・金のティッシュ箱1枚を当てたらクリア） ============ -->
+    <div class="overlay mash-overlay" id="lottery-overlay">
+      <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="lottery-title">
+        <h3 class="mash-title" id="lottery-title">当たりを探せ！</h3>
+        <p class="mash-sub">15枚のカードの中に、金のティッシュ箱が1枚だけ隠れてるよ！<br />めくって当てたらストックが全回復するよ！</p>
+        <div class="mission-grid lot" id="lottery-grid"></div>
+        <div class="mash-remain mission-status" id="lottery-status">カードをめくってみよう！</div>
+        <button class="mash-cancel" id="lottery-close" type="button">やめる（進み具合はリセット）</button>
       </div>
     </div>
 
@@ -2266,17 +2323,82 @@
           renderRefill();
           return;
         }
-        // 即回復ではなく、連打ミニゲームのモーダルを開く（回復と回数消費はクリア時）
-        openMash();
+        // 即回復ではなく、3種のミッションからランダムで1つ開く（回復と回数消費はクリア時）
+        openMission();
       });
 
-      /* ================= 連打ミニゲーム（全回復のミッション） =================
-         既存の無料回復（時間帯ごとに3回）に課すミッション。全回復ボタンを押すとこのモーダルが開き、
-         100回連打でクリアした時点で初めてストック全回復＋残り回数を1消費する。
-         途中で閉じたら回復も消費もしない（カウントだけリセット）。
+      /* ================= 全回復ミッション（3種ランダム） =================
+         既存の無料回復（時間帯ごとに3回）に課すミッション。全回復ボタンを押すと
+         「連打（50回）」「神経衰弱（8枚・4ペア）」「当たり探し（15枚・当たり1枚）」の
+         3種から均等な確率で1つがランダムに選ばれてモーダルが開く。
+         どのミッションもクリアした時点で初めてストック全回復＋残り回数を1消費する。
+         途中で閉じたら回復も消費もしない（進み具合だけリセットされ、次回はまた3種から抽選）。 */
+
+      /* ミッション共通のクリア処理：ストック全回復＋無料回復の残り回数を1消費 */
+      function completeRefillMission() {
+        if (save.stock >= MAX_STOCK) {
+          // クリア時点で満タンになっていたら消費せず、その旨だけ伝える
+          showDupeName("ストックは満タンだよ！");
+          renderRefill();
+          return;
+        }
+        save.stock = MAX_STOCK;
+        save.nextRegenAt = null;
+        save.stockRefillUsed = (save.stockRefillUsed || 0) + 1;
+        persist();
+        playTreasure();
+        renderAll();
+        showDupeName("ストック全回復！");
+      }
+      /* 3種のミッションから均等な確率（各1/3）で1つを選んで開く */
+      function openMission() {
+        if (save.stock >= MAX_STOCK) {
+          // 満タンのときは全回復ボタンと同じ扱い（無駄打ちさせない）
+          showDupeName("ストックは満タンだよ！");
+          return;
+        }
+        var r = Math.floor(Math.random() * 3);
+        if (r === 0) openMash();
+        else if (r === 1) openMemory();
+        else openLottery();
+      }
+      /* カードの絵柄：ゲーム内のティッシュ箱イラストの色違いSVGを組み立てる */
+      function missionBoxSVG(body, top) {
+        return '<svg viewBox="0 0 320 190" aria-hidden="true">' +
+          '<path d="M118 62 C112 30 132 12 148 26 C154 8 182 8 186 28 C202 14 218 32 210 62 Z" fill="#ffffff" stroke="#d9c3cd" stroke-width="4"/>' +
+          '<rect x="10" y="62" width="300" height="118" rx="18" fill="' + body + '"/>' +
+          '<rect x="10" y="62" width="300" height="30" rx="15" fill="' + top + '"/>' +
+          '<ellipse cx="160" cy="74" rx="72" ry="9" fill="rgba(60,10,30,0.35)"/>' +
+          '<ellipse cx="160" cy="72" rx="72" ry="8" fill="rgba(60,10,30,0.45)"/>' +
+          '<text x="160" y="132" text-anchor="middle" font-size="34" font-weight="800" fill="#ffffff" letter-spacing="4">4次元箱</text>' +
+          '</svg>';
+      }
+      /* カードの絵柄：白いティッシュ1枚（当たり探しのはずれ） */
+      function missionTissueSVG() {
+        return '<svg viewBox="0 0 160 120" aria-hidden="true">' +
+          '<path d="M28 108 C20 62 34 30 52 40 C54 16 78 4 90 20 C100 2 128 10 126 34 C146 28 150 66 138 108 C110 96 96 118 78 102 C62 118 44 100 28 108 Z" fill="#ffffff" stroke="#a9c6d4" stroke-width="4" stroke-linejoin="round"/>' +
+          '<path d="M52 44 C60 66 58 84 50 100" fill="none" stroke="#a9c6d4" stroke-width="3" opacity="0.5"/>' +
+          '</svg>';
+      }
+      function shuffleMissionCards(a) {
+        for (var i = a.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var t = a[i]; a[i] = a[j]; a[j] = t;
+        }
+        return a;
+      }
+      function buildMissionCard(frontHTML, label) {
+        return '<button type="button" class="mcard" aria-label="' + label + '">' +
+          '<span class="mcard-inner">' +
+          '<span class="mcard-face mcard-back" aria-hidden="true">？</span>' +
+          '<span class="mcard-face mcard-front">' + frontHTML + '</span>' +
+          '</span></button>';
+      }
+
+      /* ================= 連打ミッション（50回） =================
          入力は pointerdown に一本化し、スロットルやロック時間は一切入れない
          （高速連打でも取りこぼさないため）。タップとクリックの二重発火も起きない。 */
-      var MASH_TARGET = 100;
+      var MASH_TARGET = 50;
       var mashOverlay = document.getElementById("mash-overlay");
       var mashBox = document.getElementById("mash-box");
       var mashCountNum = document.getElementById("mash-count-num");
@@ -2320,24 +2442,11 @@
         if (!mashActive) return;
         mashCount++;
         if (mashCount >= MASH_TARGET) {
-          // クリア：ストックを最大まで全回復して小窓を閉じる
+          // クリア：小窓を閉じて共通の全回復処理へ
           mashActive = false;
           mashCount = 0;
           mashOverlay.classList.remove("open");
-          if (save.stock >= MAX_STOCK) {
-            // クリア時点で満タンになっていたら消費せず、その旨だけ伝える
-            showDupeName("ストックは満タンだよ！");
-            renderRefill();
-            return;
-          }
-          // クリア：ストック全回復＋無料回復の残り回数を1消費（従来の全回復と同じ処理）
-          save.stock = MAX_STOCK;
-          save.nextRegenAt = null;
-          save.stockRefillUsed = (save.stockRefillUsed || 0) + 1;
-          persist();
-          playTreasure();
-          renderAll();
-          showDupeName("ストック全回復！");
+          completeRefillMission();
           return;
         }
         renderMash();
@@ -2356,6 +2465,151 @@
           e.preventDefault();
           mashHit();
         }
+      });
+
+      /* ================= 神経衰弱ミッション（8枚・4ペア） =================
+         ティッシュ箱4色（青・ピンク・黄色・緑）×2枚。2枚めくって同じ色なら表向きで固定、
+         違う色なら少し見せてから裏に戻す。失敗制限なし。4ペア全部そろえたらクリア。 */
+      var MEM_COLORS = [
+        { name: "青いティッシュ箱", body: "#4a90d9", top: "#2f6cb3" },
+        { name: "ピンクのティッシュ箱", body: "#f0568c", top: "#e0447e" },
+        { name: "黄色いティッシュ箱", body: "#f5c33b", top: "#dda012" },
+        { name: "緑のティッシュ箱", body: "#4fb463", top: "#35924a" }
+      ];
+      var memoryOverlay = document.getElementById("memory-overlay");
+      var memoryGrid = document.getElementById("memory-grid");
+      var memoryStatus = document.getElementById("memory-status");
+      var memoryCloseBtn = document.getElementById("memory-close");
+      var memoryActive = false;
+      var memoryDeck = [];
+      var memoryFirst = null;
+      var memoryLock = false;
+      var memoryMatched = 0;
+      var memoryTimer = null;
+      function renderMemoryStatus() {
+        memoryStatus.textContent = "そろったペア：" + memoryMatched + " / 4";
+      }
+      function openMemory() {
+        memoryDeck = shuffleMissionCards([0, 0, 1, 1, 2, 2, 3, 3]);
+        memoryFirst = null;
+        memoryLock = false;
+        memoryMatched = 0;
+        memoryActive = true;
+        if (memoryTimer) { clearTimeout(memoryTimer); memoryTimer = null; }
+        var html = "";
+        for (var i = 0; i < memoryDeck.length; i++) {
+          html += buildMissionCard(missionBoxSVG(MEM_COLORS[memoryDeck[i]].body, MEM_COLORS[memoryDeck[i]].top), "カード");
+        }
+        memoryGrid.innerHTML = html;
+        renderMemoryStatus();
+        memoryOverlay.classList.add("open");
+      }
+      function closeMemory() {
+        // 途中で閉じたら進み具合はリセットされ、回復も消費もしない
+        memoryActive = false;
+        memoryFirst = null;
+        memoryLock = false;
+        if (memoryTimer) { clearTimeout(memoryTimer); memoryTimer = null; }
+        memoryOverlay.classList.remove("open");
+      }
+      memoryGrid.addEventListener("click", function (e) {
+        if (!memoryActive || memoryLock) return;
+        var card = e.target.closest ? e.target.closest(".mcard") : null;
+        if (!card || card.classList.contains("flipped")) return;
+        var cards = memoryGrid.querySelectorAll(".mcard");
+        var idx = Array.prototype.indexOf.call(cards, card);
+        if (idx < 0) return;
+        card.classList.add("flipped");
+        if (!memoryFirst) { memoryFirst = card; return; }
+        var first = memoryFirst;
+        memoryFirst = null;
+        var firstIdx = Array.prototype.indexOf.call(cards, first);
+        if (memoryDeck[idx] === memoryDeck[firstIdx]) {
+          // 同じ色：そのまま表向きで固定
+          card.classList.add("matched");
+          first.classList.add("matched");
+          memoryMatched++;
+          renderMemoryStatus();
+          if (memoryMatched >= 4) {
+            memoryActive = false;
+            memoryTimer = setTimeout(function () {
+              memoryTimer = null;
+              memoryOverlay.classList.remove("open");
+              completeRefillMission();
+            }, 650);
+          }
+        } else {
+          // 違う色：少し見せてから裏に戻す
+          memoryLock = true;
+          memoryTimer = setTimeout(function () {
+            memoryTimer = null;
+            card.classList.remove("flipped");
+            first.classList.remove("flipped");
+            memoryLock = false;
+          }, 800);
+        }
+      });
+      memoryCloseBtn.addEventListener("click", closeMemory);
+      memoryOverlay.addEventListener("pointerdown", function (e) {
+        if (e.target === memoryOverlay) closeMemory(); // 背景タップでも閉じられる
+      });
+
+      /* ================= 当たり探しミッション（15枚・当たり1枚） =================
+         裏返しのカード15枚の中に金のティッシュ箱が1枚だけ。はずれは白いティッシュで、
+         めくったカードは表向きのまま残る。当たりをめくったらクリア。 */
+      var lotteryOverlay = document.getElementById("lottery-overlay");
+      var lotteryGrid = document.getElementById("lottery-grid");
+      var lotteryStatus = document.getElementById("lottery-status");
+      var lotteryCloseBtn = document.getElementById("lottery-close");
+      var lotteryActive = false;
+      var lotteryWin = -1;
+      var lotteryOpened = 0;
+      var lotteryTimer = null;
+      function openLottery() {
+        lotteryWin = Math.floor(Math.random() * 15);
+        lotteryOpened = 0;
+        lotteryActive = true;
+        if (lotteryTimer) { clearTimeout(lotteryTimer); lotteryTimer = null; }
+        var html = "";
+        for (var i = 0; i < 15; i++) {
+          html += buildMissionCard(i === lotteryWin ? missionBoxSVG("#f2b824", "#d99a16") : missionTissueSVG(), "カード");
+        }
+        lotteryGrid.innerHTML = html;
+        lotteryStatus.textContent = "カードをめくってみよう！";
+        lotteryOverlay.classList.add("open");
+      }
+      function closeLottery() {
+        // 途中で閉じたら進み具合はリセットされ、回復も消費もしない
+        lotteryActive = false;
+        if (lotteryTimer) { clearTimeout(lotteryTimer); lotteryTimer = null; }
+        lotteryOverlay.classList.remove("open");
+      }
+      lotteryGrid.addEventListener("click", function (e) {
+        if (!lotteryActive) return;
+        var card = e.target.closest ? e.target.closest(".mcard") : null;
+        if (!card || card.classList.contains("flipped")) return;
+        var cards = lotteryGrid.querySelectorAll(".mcard");
+        var idx = Array.prototype.indexOf.call(cards, card);
+        if (idx < 0) return;
+        card.classList.add("flipped");
+        lotteryOpened++;
+        if (idx === lotteryWin) {
+          // 当たり：金のティッシュ箱をめくったらクリア
+          lotteryActive = false;
+          card.classList.add("win");
+          lotteryStatus.textContent = "🎉 当たり！金のティッシュ箱！";
+          lotteryTimer = setTimeout(function () {
+            lotteryTimer = null;
+            lotteryOverlay.classList.remove("open");
+            completeRefillMission();
+          }, 800);
+        } else {
+          lotteryStatus.textContent = "はずれ… めくった枚数：" + lotteryOpened + " / 15";
+        }
+      });
+      lotteryCloseBtn.addEventListener("click", closeLottery);
+      lotteryOverlay.addEventListener("pointerdown", function (e) {
+        if (e.target === lotteryOverlay) closeLottery(); // 背景タップでも閉じられる
       });
 
       /* ================= 画面表示 ================= */
