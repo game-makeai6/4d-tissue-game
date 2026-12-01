@@ -697,6 +697,47 @@
         text-shadow: 0 0 6px #8fd4ff, 0 0 3px #fff;
       }
 
+      /* ---------- 限定バッジ（猫の顔の形をした特別バッジ） ---------- */
+      .special-badge {
+        display: inline-flex; align-items: center; justify-content: center; flex: none; vertical-align: middle;
+        filter: drop-shadow(0 3px 5px rgba(185, 126, 14, 0.45));
+      }
+      .special-badge svg { display: block; }
+
+      /* ---------- バッジ選択の「限定バッジ」セクション見出し ---------- */
+      .badge-pick-section {
+        grid-column: 1 / -1;
+        display: flex; align-items: center; gap: 10px;
+        font-weight: 800; font-size: 0.88rem; color: var(--gold-deep);
+        margin-top: 2px;
+      }
+      .badge-pick-section::before, .badge-pick-section::after {
+        content: ""; flex: 1; height: 2px; border-radius: 999px;
+        background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      }
+
+      /* ---------- 限定バッジ獲得のお祝いモーダル ---------- */
+      .special-overlay { z-index: 70; }
+      .get-flag {
+        display: inline-block;
+        background: linear-gradient(135deg, #ffd94d, #f0ae14);
+        color: #5c3c05; font-weight: 800; font-size: 1.2rem; letter-spacing: 0.08em;
+        padding: 8px 22px; border-radius: 999px; margin-bottom: 14px;
+        box-shadow: 0 8px 22px rgba(233, 168, 32, 0.5);
+      }
+      .special-get-badge { display: flex; justify-content: center; margin: 2px auto 4px; }
+      @media (prefers-reduced-motion: no-preference) {
+        .special-overlay.open .special-get-badge { animation: special-get-bounce 0.9s cubic-bezier(0.2, 1.6, 0.4, 1) both; }
+        @keyframes special-get-bounce {
+          0% { transform: scale(0.3) rotate(-10deg); opacity: 0; }
+          55% { transform: scale(1.12) rotate(3deg); opacity: 1; }
+          75% { transform: scale(0.96) rotate(0deg); }
+          100% { transform: scale(1) rotate(0deg); }
+        }
+      }
+      .special-get-title { margin: 8px 0 2px; font-size: 1.5rem; font-weight: 800; line-height: 1.35; color: var(--gold-deep); }
+      .special-get-desc { font-size: 0.92rem; font-weight: 700; line-height: 1.7; color: var(--ink-soft); margin: 8px 0 2px; }
+
       /* ---------- 詳細シートのバッジ進捗 ---------- */
       .badge-zone { margin-top: 16px; padding-top: 14px; border-top: 2px dashed var(--card-line); }
       .badge-zone-title { font-weight: 800; font-size: 0.95rem; margin-bottom: 10px; }
@@ -1011,6 +1052,17 @@
       </div>
     </div>
 
+    <!-- ============ 限定バッジ獲得のお祝いモーダル（図鑑を開いたときに1回だけ） ============ -->
+    <div class="overlay special-overlay" id="special-overlay">
+      <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="special-get-title">
+        <div class="get-flag">🎉 ゲットしました！</div>
+        <div class="special-get-badge" id="special-get-badge"></div>
+        <h3 class="special-get-title" id="special-get-title">限定バッジ ゲット！</h3>
+        <p class="special-get-desc" id="special-get-desc"></p>
+        <button class="close-btn" id="special-close" type="button">やったー！</button>
+      </div>
+    </div>
+
     <script>
       "use strict";
 
@@ -1194,6 +1246,84 @@
                   '<span class="badge-spark" style="bottom:7%;right:9%;font-size:' + Math.max(8, Math.round(size * 0.16)) + 'px">✦</span>';
         }
         return html + "</span>";
+      }
+
+      /* ================= 限定バッジ（特別バッジ） =================
+         セレクション全制覇などの条件を満たすともらえる特別なバッジ。
+         通常の勲章（円形メダル）とは違い、テーマに沿った形のデザインにする。
+         獲得判定は所持数（save.counts）から毎回自動で導出するので、
+         既存セーブや引き継ぎコード復元後でも正しく判定される。
+         装備枠にはアイテムID（数値）の代わりに "special:<key>" という文字列キーで入る。
+         新しい限定バッジはここに1件足せば、獲得お祝い・バッジ設定画面の
+         「限定バッジ」セクション・装備表示まで一通り自動で対応する。 */
+      var SPECIAL_BADGES = [
+        { key: "cat", name: "猫セレクション制覇バッジ", items: [37, 38, 39, 40, 41], art: "cat",
+          note: "猫セレクションのアイテムを全部集めた証！名前の横の「編集」からバッジ設定を開くと、このバッジを名前の横に付けられるよ。" }
+      ];
+      function specialEquipKey(def) { return "special:" + def.key; }
+      function specialBadgeByEquipKey(key) {
+        if (typeof key !== "string") return null;
+        for (var i = 0; i < SPECIAL_BADGES.length; i++) {
+          if (specialEquipKey(SPECIAL_BADGES[i]) === key) return SPECIAL_BADGES[i];
+        }
+        return null;
+      }
+      /* 達成条件：対象アイテムをそれぞれ1個以上所持していること */
+      function specialBadgeEarned(def) {
+        if (!def || !save || !save.counts) return false;
+        for (var i = 0; i < def.items.length; i++) {
+          if ((save.counts[def.items[i]] || 0) < 1) return false;
+        }
+        return true;
+      }
+      /* 猫の顔に沿った形のバッジ：猫耳のある顔シルエット＋表情入りの金色バッジ。
+         通常バッジの円形メダルとはガラッと違う、金の猫フェイス型。 */
+      function catBadgeSVG(size) {
+        return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 100 100" aria-hidden="true">' +
+          '<defs><linearGradient id="catbadge-gold" x1="0" y1="0" x2="0" y2="1">' +
+          '<stop offset="0" stop-color="#ffe98a"/><stop offset="0.55" stop-color="#f7c948"/><stop offset="1" stop-color="#e09c0e"/>' +
+          '</linearGradient></defs>' +
+          /* 耳（顔シルエットの一部） */
+          '<path d="M31 38 L24 9 Q23.4 4.8 28 6.6 L51 19 Z" fill="url(#catbadge-gold)" stroke="#a8740a" stroke-width="3" stroke-linejoin="round"/>' +
+          '<path d="M69 38 L76 9 Q76.6 4.8 72 6.6 L49 19 Z" fill="url(#catbadge-gold)" stroke="#a8740a" stroke-width="3" stroke-linejoin="round"/>' +
+          '<path d="M31.5 31 L28.6 15.5 L42 22.5 Z" fill="#f6a8bf"/>' +
+          '<path d="M68.5 31 L71.4 15.5 L58 22.5 Z" fill="#f6a8bf"/>' +
+          /* 顔 */
+          '<circle cx="50" cy="57" r="35" fill="url(#catbadge-gold)" stroke="#a8740a" stroke-width="3"/>' +
+          /* 額のトラ柄 */
+          '<path d="M42 27 v7 M50 25 v8 M58 27 v7" stroke="#c07f10" stroke-width="3" stroke-linecap="round" opacity="0.65"/>' +
+          /* 額の宝石 */
+          '<path d="M50 36 l4.2 5.4 L50 47 l-4.2 -5.6 Z" fill="#f0568c" stroke="#c23368" stroke-width="1.4" stroke-linejoin="round"/>' +
+          /* 目（キラキラした大きな目） */
+          '<ellipse cx="36.5" cy="57" rx="4.6" ry="6" fill="#4a2c07"/>' +
+          '<ellipse cx="63.5" cy="57" rx="4.6" ry="6" fill="#4a2c07"/>' +
+          '<circle cx="38.2" cy="54.4" r="1.9" fill="#fff"/><circle cx="65.2" cy="54.4" r="1.9" fill="#fff"/>' +
+          '<circle cx="34.8" cy="59.6" r="1" fill="#fff" opacity="0.85"/><circle cx="61.8" cy="59.6" r="1" fill="#fff" opacity="0.85"/>' +
+          /* ほっぺ */
+          '<circle cx="27.5" cy="68" r="4.6" fill="#f28bab" opacity="0.6"/>' +
+          '<circle cx="72.5" cy="68" r="4.6" fill="#f28bab" opacity="0.6"/>' +
+          /* 鼻と口（ω） */
+          '<path d="M46.6 66.4 h6.8 l-3.4 3.8 z" fill="#e2708a" stroke="#c24e6e" stroke-width="1.2" stroke-linejoin="round"/>' +
+          '<path d="M50 70.2 q-2.4 3.4 -5.8 1.6 M50 70.2 q2.4 3.4 5.8 1.6" fill="none" stroke="#8a5a10" stroke-width="1.9" stroke-linecap="round"/>' +
+          /* ひげ */
+          '<path d="M13 60 L26 62.4 M14.5 70 L26.5 67.4 M87 60 L74 62.4 M85.5 70 L73.5 67.4" stroke="#a8740a" stroke-width="1.8" stroke-linecap="round" opacity="0.75"/>' +
+          /* 光沢 */
+          '<ellipse cx="35" cy="38" rx="13" ry="7" fill="#ffffff" opacity="0.38" transform="rotate(-24 35 38)"/>' +
+          '</svg>';
+      }
+      function specialBadgeSVG(def, size) {
+        if (def && def.art === "cat") return catBadgeSVG(size);
+        return catBadgeSVG(size);
+      }
+      function specialBadgeHTML(def, size) {
+        return '<span class="special-badge" style="width:' + size + "px;height:" + size + 'px" role="img" aria-label="' +
+          def.name + '">' + specialBadgeSVG(def, size) + "</span>";
+      }
+      /* 装備中バッジ（通常／限定 共通）の表示HTML */
+      function anyBadgeHTML(b, size) {
+        if (!b) return "";
+        if (b.special) return specialBadgeHTML(b.special, size);
+        return badgeHTML(b.tissue, b.tier, size);
       }
 
       /* 排出率: 星1 66% / 星2 20% / 星3 10% / 星4 2.5% / 星5 1% / レジェンダリー 0.5%
@@ -1933,7 +2063,7 @@
       }
       function defaultSave() {
         var n = rollNext();
-        return { stock: MAX_STOCK, nextRegenAt: null, counts: {}, total: 0, nextId: n.id, nextRarity: n.rarity, bgmOn: true, sfxOn: true, playerName: null, legendaryMovieSeen: false, yearbookMovieSeen: false, catMovieSeen: false, equippedBadgeId: null, equippedBadgeIds: [null, null, null], stockRefillDate: null, stockRefillUsed: 0, playerId: genPlayerId(), idSwapDone: true };
+        return { stock: MAX_STOCK, nextRegenAt: null, counts: {}, total: 0, nextId: n.id, nextRarity: n.rarity, bgmOn: true, sfxOn: true, playerName: null, legendaryMovieSeen: false, yearbookMovieSeen: false, catMovieSeen: false, equippedBadgeId: null, equippedBadgeIds: [null, null, null], stockRefillDate: null, stockRefillUsed: 0, playerId: genPlayerId(), idSwapDone: true, specialCelebrated: {} };
       }
       /* 装備バッジ枠（最大3個）を [id|null, id|null, id|null] に正規化する。
          旧セーブの equippedBadgeId（1個だけの形式）は1個目の枠に引き継ぐ。
@@ -1943,7 +2073,8 @@
         if (s && Array.isArray(s.equippedBadgeIds)) {
           for (var i = 0; i < 3; i++) {
             var v = s.equippedBadgeIds[i];
-            if (typeof v === "number" && arr.indexOf(v) === -1) arr[i] = v;
+            // 通常バッジはアイテムID（数値）、限定バッジは "special:<key>"（文字列）で入る
+            if ((typeof v === "number" || specialBadgeByEquipKey(v)) && arr.indexOf(v) === -1) arr[i] = v;
           }
         }
         if (s && typeof s.equippedBadgeId === "number" && arr.indexOf(s.equippedBadgeId) === -1 && arr[0] === null) {
@@ -1965,6 +2096,9 @@
             s.yearbookMovieSeen = s.yearbookMovieSeen === true;
             // No.41ムービー視聴済みフラグ（旧セーブには無いので false 扱い）
             s.catMovieSeen = s.catMovieSeen === true;
+            // 限定バッジ獲得お祝いの表示済みフラグ（限定バッジの key → true）。旧セーブには無いので空扱い。
+            // セーブ本体に含まれるため、3か所保存と引き継ぎコードのどちら経由でも引き継がれる
+            if (!s.specialCelebrated || typeof s.specialCelebrated !== "object" || Array.isArray(s.specialCelebrated)) s.specialCelebrated = {};
             // 装備中バッジのアイテムID（旧セーブには無いので null 扱い）。バッジ自体は累計獲得数から自動判定される
             if (typeof s.equippedBadgeId !== "number") s.equippedBadgeId = null;
             // 装備バッジ枠（最大3個）：旧セーブの1個は1個目の枠に引き継ぎ、equippedBadgeId は1個目の枠の控えとして同期しておく
@@ -2229,7 +2363,7 @@
       function showScreen(name) {
         Object.keys(screens).forEach(function (k) { screens[k].classList.toggle("active", k === name); });
         refillControls.classList.toggle("show", name === "game"); // 全回復ボタンはゲーム画面だけに出す
-        if (name === "zukan") { zukanPage = 1; renderZukan(); }
+        if (name === "zukan") { zukanPage = 1; renderZukan(); maybeCelebrateSpecialBadge(); }
         window.scrollTo(0, 0);
         updateRainbowOverlay();
         if (name === "game") maybeShowCutin();
@@ -2725,8 +2859,14 @@
       /* 装備枠の開放条件（累計引き抜き総数）：1個目は最初から、2個目は10000回、3個目は30000回 */
       var BADGE_SLOT_UNLOCKS = [0, 10000, 30000];
       function badgeSlotUnlocked(slot) { return (save.total || 0) >= BADGE_SLOT_UNLOCKS[slot]; }
-      /* 指定IDのバッジ情報（IDが実在し、今もその段階を持っている場合のみ有効） */
+      /* 指定IDのバッジ情報（IDが実在し、今もその段階を持っている場合のみ有効）。
+         限定バッジは "special:<key>" の文字列キーで指定され、{ special: 定義 } を返す
+         （tissue を持たないので、ランキング送信では従来どおり対象外になる） */
       function badgeById(id) {
+        if (typeof id === "string") {
+          var sdef = specialBadgeByEquipKey(id);
+          return (sdef && specialBadgeEarned(sdef)) ? { special: sdef } : null;
+        }
         if (typeof id !== "number") return null;
         for (var i = 0; i < TISSUES.length; i++) {
           if (TISSUES[i].id === id) {
@@ -2754,8 +2894,38 @@
       }
       function renderPlayerName() {
         playerNameText.textContent = hasName() ? save.playerName : "未設定";
-        equippedBadgeSlot.innerHTML = equippedBadges().map(function (b) { return badgeHTML(b.tissue, b.tier, 34); }).join("");
+        equippedBadgeSlot.innerHTML = equippedBadges().map(function (b) { return anyBadgeHTML(b, 34); }).join("");
       }
+      /* ================= 限定バッジ獲得のお祝い =================
+         限定バッジを獲得した後、初めて図鑑を開いたときに1回だけお祝いモーダルを出す。
+         表示済みフラグ（save.specialCelebrated）はセーブに保存され、引き継ぎコードにも含まれる。
+         すでに条件を満たしている既存プレイヤーにも、次に図鑑を開いたときに1回だけ表示される。 */
+      var specialOverlay = document.getElementById("special-overlay");
+      var specialGetBadge = document.getElementById("special-get-badge");
+      var specialGetTitle = document.getElementById("special-get-title");
+      var specialGetDesc = document.getElementById("special-get-desc");
+      function showSpecialCelebration(def) {
+        specialGetBadge.innerHTML = specialBadgeHTML(def, 150);
+        specialGetTitle.textContent = def.name + " ゲット！";
+        specialGetDesc.textContent = def.note;
+        specialOverlay.classList.add("open");
+      }
+      function maybeCelebrateSpecialBadge() {
+        if (!save.specialCelebrated || typeof save.specialCelebrated !== "object") save.specialCelebrated = {};
+        for (var i = 0; i < SPECIAL_BADGES.length; i++) {
+          var def = SPECIAL_BADGES[i];
+          if (specialBadgeEarned(def) && !save.specialCelebrated[def.key]) {
+            save.specialCelebrated[def.key] = true;
+            persist(); // 表示した瞬間にフラグを保存し、閉じ方によらず二度と出さない
+            showSpecialCelebration(def);
+            return; // 複数同時達成でも1回に1つだけ表示する
+          }
+        }
+      }
+      document.getElementById("special-close").addEventListener("click", function () {
+        specialOverlay.classList.remove("open");
+      });
+
       /* 編集モーダルのバッジ選択：枠タブで切り替えて、枠ごとに獲得済みバッジ＋「付けない」から選ぶ。
          未開放の枠は鍵表示になり、横の「？」ボタンで解放条件（累計引き抜き回数）を小さく説明する。
          同じバッジを複数枠に重複装備はできない（他の枠で使用中のものは選べない）。 */
@@ -2773,7 +2943,7 @@
             tab.className = "badge-slot-tab" + (activeBadgeSlot === slot ? " active" : "") + (unlocked ? "" : " locked");
             var cur = unlocked ? badgeById(pendingBadgeIds[slot]) : null;
             tab.innerHTML = '<span class="bst-label">' + (unlocked ? "" : "🔒 ") + (slot + 1) + "個目</span>" +
-              '<span class="bst-badge">' + (unlocked ? (cur ? badgeHTML(cur.tissue, cur.tier, 30) : '<span class="bst-empty">なし</span>') : '<span class="bst-empty">未開放</span>') + "</span>";
+              '<span class="bst-badge">' + (unlocked ? (cur ? anyBadgeHTML(cur, 30) : '<span class="bst-empty">なし</span>') : '<span class="bst-empty">未開放</span>') + "</span>";
             tab.setAttribute("aria-label", unlocked ? (slot + 1) + "個目のバッジ枠を編集する" : (slot + 1) + "個目のバッジ枠（未開放）");
             tab.addEventListener("click", function () { activeBadgeSlot = slot; openSlotHelp = -1; renderBadgePick(); });
             tabs.appendChild(tab);
@@ -2811,6 +2981,33 @@
         }
         /* 開放済みの枠：その枠の選択肢を出す */
         var slot = activeBadgeSlot;
+        /* 限定バッジ：バッジ一覧の最上部に専用セクションとして並べる（獲得済みのものだけ）。
+           SPECIAL_BADGES に足すだけで、ここに自動で並ぶ */
+        var earnedSpecials = SPECIAL_BADGES.filter(function (def) { return specialBadgeEarned(def); });
+        if (earnedSpecials.length > 0) {
+          var secHead = document.createElement("div");
+          secHead.className = "badge-pick-section";
+          secHead.textContent = "✨ 限定バッジ";
+          badgePickGrid.appendChild(secHead);
+          earnedSpecials.forEach(function (def) {
+            var key = specialEquipKey(def);
+            var usedSlotS = -1;
+            for (var ks = 0; ks < 3; ks++) { if (ks !== slot && pendingBadgeIds[ks] === key) usedSlotS = ks; }
+            var sb = document.createElement("button");
+            sb.type = "button";
+            sb.className = "badge-pick" + (pendingBadgeIds[slot] === key ? " selected" : "") + (usedSlotS >= 0 ? " used" : "");
+            if (usedSlotS >= 0) {
+              sb.disabled = true;
+              sb.setAttribute("aria-label", def.name + "（" + (usedSlotS + 1) + "個目の枠に装備中）");
+              sb.innerHTML = specialBadgeHTML(def, 52) + '<span class="bp-name">' + def.name + '</span><span class="bp-tier">' + (usedSlotS + 1) + "個目に装備中</span>";
+            } else {
+              sb.setAttribute("aria-label", def.name + "を付ける");
+              sb.innerHTML = specialBadgeHTML(def, 52) + '<span class="bp-name">' + def.name + '</span><span class="bp-tier">限定バッジ</span>';
+              sb.addEventListener("click", function () { pendingBadgeIds[slot] = key; renderBadgePick(); });
+            }
+            badgePickGrid.appendChild(sb);
+          });
+        }
         var noneBtn = document.createElement("button");
         noneBtn.type = "button";
         noneBtn.className = "badge-pick" + (pendingBadgeIds[slot] === null ? " selected" : "");
@@ -2838,7 +3035,7 @@
           }
           badgePickGrid.appendChild(b);
         });
-        if (ownedCount === 0) {
+        if (ownedCount === 0 && earnedSpecials.length === 0) {
           var note = document.createElement("p");
           note.className = "badge-pick-note";
           note.style.gridColumn = "1 / -1";
@@ -2855,7 +3052,7 @@
         nameError.textContent = "";
         pendingBadgeIds = [null, null, null];
         var savedIds = Array.isArray(save.equippedBadgeIds) ? save.equippedBadgeIds : [];
-        for (var pi = 0; pi < 3; pi++) pendingBadgeIds[pi] = typeof savedIds[pi] === "number" ? savedIds[pi] : null;
+        for (var pi = 0; pi < 3; pi++) pendingBadgeIds[pi] = (typeof savedIds[pi] === "number" || typeof savedIds[pi] === "string") ? savedIds[pi] : null;
         activeBadgeSlot = 0;
         openSlotHelp = -1;
         renderBadgePick();
@@ -3419,6 +3616,8 @@
             };
             var eqs = [];
             try { eqs = typeof window.equippedBadges === "function" ? window.equippedBadges() : []; } catch (e) { eqs = []; }
+            /* 限定バッジ（アイテムIDを持たない）はランキングには送らず、アイテムバッジだけを詰めて送る */
+            eqs = eqs.filter(function (bb) { return bb && bb.tissue; });
             var badgeFields = [["badgeItem", "badgeTier"], ["badgeItem2", "badgeTier2"], ["badgeItem3", "badgeTier3"]];
             for (var bi = 0; bi < 3; bi++) {
               var bb = eqs[bi];
