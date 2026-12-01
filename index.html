@@ -249,7 +249,7 @@
       .zukan-head h2 { margin: 0; font-size: 1.6rem; font-weight: 800; }
       .zukan-progress { font-size: 0.88rem; font-weight: 700; color: var(--ink-soft); margin-top: 4px; }
       .zukan-grid {
-        display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 16px;
+        display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 16px;
       }
       .zukan-cell {
         background: var(--card); border: 2px solid var(--card-line); border-radius: 18px;
@@ -633,8 +633,8 @@
       /* ---------- セレクション（猫セレクション等）の表示 ---------- */
       /* 一覧：ナンバーの上に小さく出すセレクション名 */
       .zukan-cell .sel-label {
-        font-size: 0.6rem; font-weight: 800; color: #bd8443;
-        letter-spacing: 0.04em; line-height: 1.2; white-space: nowrap;
+        font-size: 0.54rem; font-weight: 800; color: #bd8443;
+        letter-spacing: 0.02em; line-height: 1.2; white-space: nowrap;
       }
       @media (prefers-color-scheme: dark) { .zukan-cell .sel-label { color: #dda458; } }
       .zukan-cell.has-sel { position: relative; }
@@ -653,6 +653,15 @@
       }
       .zukan-cell .sel-ears::before { left: 0; }
       .zukan-cell .sel-ears::after { right: 0; transform: scaleX(-1); }
+      /* 一覧：セレクション枠の注射器モチーフ（ドパガキセレクション用。枠の色はレア度ごとのまま、上部の角に小さな注射器） */
+      .zukan-cell .sel-syringes { position: absolute; top: -9px; left: 10px; right: 10px; height: 15px; z-index: 3; pointer-events: none; }
+      .zukan-cell .sel-syringes::before, .zukan-cell .sel-syringes::after {
+        content: ""; position: absolute; top: 0; width: 15px; height: 15px;
+        background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg transform='rotate(38 12 12)'%3E%3Crect x='7.6' y='0.6' width='8.8' height='2.8' rx='1.4' fill='%239aa7b4'/%3E%3Crect x='11.1' y='3.2' width='1.8' height='3.2' fill='%239aa7b4'/%3E%3Crect x='6.8' y='6.2' width='10.4' height='2.4' rx='1.2' fill='%237d8ea0'/%3E%3Crect x='8.6' y='8.4' width='6.8' height='9.4' rx='1.6' fill='%23ffffff' stroke='%237d8ea0' stroke-width='1.3'/%3E%3Crect x='9.9' y='11.8' width='4.2' height='4.8' rx='0.8' fill='%2334d97b'/%3E%3Cpath d='M12 17.8 L12 23' stroke='%23aebccb' stroke-width='1.6' stroke-linecap='round'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
+        filter: drop-shadow(0 1px 1px rgba(30, 120, 60, 0.3));
+      }
+      .zukan-cell .sel-syringes::before { left: 0; transform: rotate(-8deg); }
+      .zukan-cell .sel-syringes::after { right: 0; transform: scaleX(-1) rotate(-8deg); }
       /* 詳細シート：アイテム名の上のセレクション名と、名前横のスタンプ */
       .sheet .sel-line {
         font-size: 0.8rem; font-weight: 800; color: #bd8443;
@@ -1268,15 +1277,26 @@
         { id: 53, name: "ディ◯ニーランド1日ペア券", rarity: 4,
           desc: "俺ペア券持ってんだけど、行くって言ってたやつが行けなくなってさ、、一緒に行かね？？" },
         { id: 54, name: "天皇陛下の写真集", rarity: 5,
-          desc: "陛下？陛下！！！そんなあられもない姿で、、！！天皇「不敬だぞ、、♡」" }
+          desc: "陛下？陛下！！！そんなあられもない姿で、、！！天皇「不敬だぞ、、♡」" },
+        { id: 55, name: "ドパガキのハンカチ", rarity: 2, selection: "dopa",
+          desc: "自分の未来を憂いた少年の涙が染み込んでいる。スワイプする手はきっと本人たちの意思ではないのだ。" },
+        { id: 56, name: "ホルマリン漬けティッシュ", rarity: 3, selection: "dopa",
+          desc: "300年も前からこの状態とされているティッシュ。300年前ってティッシュ工場あったの？？" },
+        { id: 57, name: "YouTubeプレミアム", rarity: 4, selection: "dopa",
+          desc: "ドパガキ御用達の最強コンテンツ。効率が違うんだよねぇと人生最低効率の人間は語る。" },
+        { id: 58, name: "ドパガキの骨髄", rarity: 5, selection: "dopa",
+          desc: "昨今急激に増加したドパガキの生態を調査するために摘出された骨髄。尊いドパガキの犠牲のもとにドパガキが救われて欲しい。" },
+        { id: 59, name: "エイリアンの脳みそ", rarity: 6, selection: "dopa",
+          desc: "アン◯ンマンみたいに取り替えれるから！と陽気なエイリアンがくれた脳みそ。地球人とはまるで構造が違う。" }
       ];
 
       /* ================= セレクション（コレクション枠組み） =================
          アイテムの selection キーが指す所属グループ。ゲーム上の効果はなく、
-         図鑑での表示（セレクション名・スタンプ・猫モチーフ枠）だけに使う。
+         図鑑での表示（セレクション名・スタンプ・モチーフ枠）だけに使う。
          新しいセレクションはここに1行足して、アイテムに selection を付ければよい。 */
       var SELECTIONS = {
-        cat: { name: "猫セレクション" }
+        cat: { name: "猫セレクション" },
+        dopa: { name: "ドパガキセレクション" }
       };
       function selectionOf(t) {
         return (t && t.selection && SELECTIONS[t.selection]) ? SELECTIONS[t.selection] : null;
@@ -1285,10 +1305,31 @@
         var s = selectionOf(t);
         return s ? "〜" + s.name + "〜" : "";
       }
-      /* セレクションのスタンプ（猫セレクション＝猫の顔）。一覧の右下と詳細の名前横に出す */
+      /* セレクションのスタンプ（猫セレクション＝猫の顔、ドパガキセレクション＝緑の液体入り注射器）。
+         一覧の右下と詳細の名前横に出す */
       function selectionStampSVG(t, size) {
         if (t && t.selection === "cat") return catFaceSVG(size);
+        if (t && t.selection === "dopa") return syringeSVG(size);
         return "";
+      }
+      /* 一覧セルの上部に出すモチーフ装飾のクラス（猫＝猫耳、ドパガキ＝注射器） */
+      function selectionMotifClass(t) {
+        if (t && t.selection === "dopa") return "sel-syringes";
+        return "sel-ears";
+      }
+      /* 緑の液体が入った注射器（斜め向き）。ドパガキセレクションのスタンプ */
+      function syringeSVG(size) {
+        return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 48 48" aria-hidden="true">' +
+          '<g transform="rotate(38 24 24)">' +
+          '<rect x="15" y="2" width="18" height="5.6" rx="2.8" fill="#9aa7b4"/>' +
+          '<rect x="22.2" y="7" width="3.6" height="6.6" fill="#9aa7b4"/>' +
+          '<rect x="13.4" y="12.8" width="21.2" height="4.8" rx="2.4" fill="#7d8ea0"/>' +
+          '<rect x="17" y="17.2" width="14" height="19.6" rx="3" fill="#ffffff" stroke="#7d8ea0" stroke-width="2"/>' +
+          '<rect x="19.6" y="24.6" width="8.8" height="9.6" rx="1.6" fill="#34d97b"/>' +
+          '<path d="M20.5 21 h7 M20.5 28 h7" stroke="#c3cedb" stroke-width="1.6" stroke-linecap="round"/>' +
+          '<path d="M21.8 36.8 h4.4 l-1 4 h-2.4 z" fill="#7d8ea0"/>' +
+          '<path d="M24 40.8 V46.4" stroke="#aebccb" stroke-width="2" stroke-linecap="round"/>' +
+          '</g></svg>';
       }
       function catFaceSVG(size) {
         return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 48 48" aria-hidden="true">' +
@@ -1367,7 +1408,9 @@
          「限定バッジ」セクション・装備表示まで一通り自動で対応する。 */
       var SPECIAL_BADGES = [
         { key: "cat", name: "猫セレクション制覇バッジ", items: [37, 38, 39, 40, 41], art: "cat",
-          note: "猫セレクションのアイテムを全部集めた証！名前の横の「編集」からバッジ設定を開くと、このバッジを名前の横に付けられるよ。" }
+          note: "猫セレクションのアイテムを全部集めた証！名前の横の「編集」からバッジ設定を開くと、このバッジを名前の横に付けられるよ。" },
+        { key: "dopa", name: "ドパガキセレクション制覇バッジ", items: [55, 56, 57, 58, 59], art: "dopa",
+          note: "ドパガキセレクションのアイテムを全部集めた証！名前の横の「編集」からバッジ設定を開くと、このバッジを名前の横に付けられるよ。" }
       ];
       function specialEquipKey(def) { return "special:" + def.key; }
       function specialBadgeByEquipKey(key) {
@@ -1438,7 +1481,57 @@
           '<text x="50" y="84" text-anchor="middle" font-family="\'Arial Rounded MT Bold\',\'Hiragino Maru Gothic ProN\',\'Hiragino Sans\',sans-serif" font-size="10" font-weight="800" letter-spacing="0.4" fill="#0d5a74" stroke="#ffffff" stroke-width="1.6" paint-order="stroke" stroke-linejoin="round">complete！</text>' +
           '</svg>';
       }
+      /* 脳みその形に沿ったシルエット型バッジ：丸っこくデフォルメしたピンクの脳みそ（しわ少なめ）に、
+         緑の液体が入った注射器が斜めに覆いかぶさるデザイン。
+         猫バッジと揃えて、縁取りは金の内枠＋その外側にクリスタルの外枠の二重構造にし、
+         下部のクリスタルの帯に重ねて「complete！」の文字を入れる（フォント・サイズも猫バッジと同一）。 */
+      function dopaBadgeSVG(size) {
+        var brain = 'M50 18 C56 13 66 15 69 22 C77 20 84 27 82 35 C89 40 89 51 83 56 C87 64 82 74 73 76 C70 84 58 87 51 81 C43 87 31 83 29 74 C20 72 15 62 20 54 C14 47 17 36 25 33 C25 24 34 17 42 20 C44 17 47 17 50 18 Z';
+        return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 100 100" aria-hidden="true">' +
+          '<defs>' +
+          '<linearGradient id="dopabadge-gold" x1="0" y1="0" x2="0" y2="1">' +
+          '<stop offset="0" stop-color="#ffe98a"/><stop offset="0.55" stop-color="#f7c948"/><stop offset="1" stop-color="#e09c0e"/>' +
+          '</linearGradient>' +
+          '<linearGradient id="dopabadge-crystal" x1="0" y1="0" x2="0" y2="1">' +
+          '<stop offset="0" stop-color="#ffffff"/><stop offset="0.55" stop-color="#d9f4fd"/><stop offset="1" stop-color="#a5dcf7"/>' +
+          '</linearGradient>' +
+          '<linearGradient id="dopabadge-brain" x1="0" y1="0" x2="0" y2="1">' +
+          '<stop offset="0" stop-color="#ffc2d9"/><stop offset="1" stop-color="#f78fb8"/>' +
+          '</linearGradient>' +
+          '</defs>' +
+          /* 外枠：クリスタルのアウトライン（脳のシルエットを一回り大きくした層） */
+          '<g transform="translate(50 50) scale(1.13) translate(-50 -50)">' +
+          '<path d="' + brain + '" fill="url(#dopabadge-crystal)" stroke="#8ecfeb" stroke-width="1.6" stroke-linejoin="round"/>' +
+          '</g>' +
+          /* 脳みそ本体（ピンク）＋金の内枠 */
+          '<path d="' + brain + '" fill="url(#dopabadge-brain)" stroke="url(#dopabadge-gold)" stroke-width="2.6" stroke-linejoin="round"/>' +
+          /* しわ（少なめ・ゆるい曲線だけ） */
+          '<g fill="none" stroke="#e06a9c" stroke-width="2" stroke-linecap="round" opacity="0.7">' +
+          '<path d="M35 39 q6 -5 12 -2"/>' +
+          '<path d="M59 32 q7 0 10 6"/>' +
+          '<path d="M30 58 q6 4 12 1"/>' +
+          '<path d="M57 64 q6 4 12 0"/>' +
+          '<path d="M49 27 q-3 11 -1 22"/>' +
+          '</g>' +
+          /* 緑の液体が入った注射器（脳に覆いかぶさるように斜めに配置） */
+          '<g transform="rotate(38 63 30)">' +
+          '<rect x="52" y="2" width="22" height="6.4" rx="3.2" fill="#9aa7b4"/>' +
+          '<rect x="61.4" y="8" width="4.4" height="7.6" fill="#9aa7b4"/>' +
+          '<rect x="50" y="14.8" width="26" height="5.6" rx="2.8" fill="#7d8ea0"/>' +
+          '<rect x="54.4" y="20" width="17.2" height="23" rx="3.4" fill="#ffffff" stroke="#7d8ea0" stroke-width="2"/>' +
+          '<rect x="57.6" y="28.4" width="10.8" height="11.6" rx="1.8" fill="#34d97b"/>' +
+          '<path d="M58.5 24.4 h9 M58.5 33 h9" stroke="#c3cedb" stroke-width="1.8" stroke-linecap="round"/>' +
+          '<path d="M60.4 43 h5.2 l-1.2 4.6 h-2.8 z" fill="#7d8ea0"/>' +
+          '<path d="M63 47.6 V55" stroke="#aebccb" stroke-width="2.2" stroke-linecap="round"/>' +
+          '</g>' +
+          /* 下部のクリスタルの帯 */
+          '<path d="M26.5 76 A35.03 35.03 0 0 0 73.5 76 C65 80.5 35 80.5 26.5 76 Z" fill="url(#dopabadge-crystal)" opacity="0.95"/>' +
+          /* complete！（帯に重ねて配置。猫バッジとフォント・サイズを統一） */
+          '<text x="50" y="84" text-anchor="middle" font-family="\'Arial Rounded MT Bold\',\'Hiragino Maru Gothic ProN\',\'Hiragino Sans\',sans-serif" font-size="10" font-weight="800" letter-spacing="0.4" fill="#0d5a74" stroke="#ffffff" stroke-width="1.6" paint-order="stroke" stroke-linejoin="round">complete！</text>' +
+          '</svg>';
+      }
       function specialBadgeSVG(def, size) {
+        if (def && def.art === "dopa") return dopaBadgeSVG(size);
         if (def && def.art === "cat") return catBadgeSVG(size);
         return catBadgeSVG(size);
       }
@@ -1454,7 +1547,8 @@
       }
 
       /* 排出率: 星1 66% / 星2 20% / 星3 10% / 星4 2.8% / 星5 1% / レジェンダリー 0.2%
-         同じレア度の中では均等に抽選。レジェンダリーは No.23「神の涙」と No.26「真っ白の卒業アルバム」が実アイテムとして出る */
+         同じレア度の中では均等に抽選。レジェンダリーは No.23「神の涙」・No.26「真っ白の卒業アルバム」・
+         No.41「猫様」・No.59「エイリアンの脳みそ」が実アイテムとして出る */
       function rollRarity() {
         var r = Math.random() * 100;
         if (r < 66) return 1;
@@ -2194,6 +2288,79 @@
             '<path d="M122 108 c-1.4 -3 -6.4 -1.8 -6.4 1.2 C115.6 112 122 115 122 115 C122 115 128.4 112 128.4 109.2 C128.4 106.2 123.4 105 122 108 Z" fill="#f0568c"/>' +
             '</svg>';
         }
+        if (t.id === 55) { // ドパガキのハンカチ：涙が染み込んだハンカチ＋大きな涙のしずくと小さな滴
+          var h55 = Math.round(w * 0.78);
+          return '<svg width="' + w + '" height="' + h55 + '" viewBox="0 0 160 125" aria-hidden="true">' +
+            '<path d="M34 26 L118 18 L126 100 L42 108 Z" fill="#fdf6ec" stroke="#d8b98a" stroke-width="4" stroke-linejoin="round"/>' +
+            '<path d="M46 38 L108 31 M49 95 L114 88" stroke="#ecd9ae" stroke-width="2.6" stroke-linecap="round" opacity="0.85"/>' +
+            '<ellipse cx="70" cy="60" rx="19" ry="15" fill="#dceefb" opacity="0.9"/>' +
+            '<path d="M70 40 C70 40 59 53 59 59.5 a11 11 0 0 0 22 0 C81 53 70 40 70 40 Z" fill="#5aa7dd"/>' +
+            '<path d="M65 58 a5.5 5.5 0 0 0 4 6" fill="none" stroke="#cfeaff" stroke-width="2.4" stroke-linecap="round"/>' +
+            '<path d="M100 68 C100 68 93 77 93 81.5 a7 7 0 0 0 14 0 C107 77 100 68 100 68 Z" fill="#8fc3e8"/>' +
+            '<path d="M50 82 C50 82 45 89 45 92.5 a5 5 0 0 0 10 0 C55 89 50 82 50 82 Z" fill="#8fc3e8"/>' +
+            '<path d="M106 34 q4 5 0 10 M114 40 q4 5 0 10" fill="none" stroke="#c9a86a" stroke-width="2.4" stroke-linecap="round" opacity="0.55"/>' +
+            '</svg>';
+        }
+        if (t.id === 56) { // ホルマリン漬けティッシュ：保存瓶の液体に浸かったティッシュ＋気泡とラベル
+          var h56 = Math.round(w * 0.78);
+          return '<svg width="' + w + '" height="' + h56 + '" viewBox="0 0 160 125" aria-hidden="true">' +
+            '<rect x="52" y="5" width="56" height="13" rx="4" fill="#9aa3ad" stroke="#5f686f" stroke-width="3.4"/>' +
+            '<path d="M44 22 L116 22 L112 105 Q111 114 102 114 L58 114 Q49 114 48 105 Z" fill="#eefaf3" stroke="#7fb8a4" stroke-width="4" stroke-linejoin="round"/>' +
+            '<path d="M46.5 42 L113.5 42 L112 105 Q111 114 102 114 L58 114 Q49 114 48 105 Z" fill="#a9dfc3" opacity="0.6"/>' +
+            '<path d="M62 92 C58 72 64 57 71 61 C72 49 82 43 87 51 C92 41 104 45 103 55 C110 51 112 68 108 92 C96 86 90 96 84 88 C78 96 68 88 62 92 Z" fill="#ffffff" stroke="#8fb8a6" stroke-width="3" stroke-linejoin="round"/>' +
+            '<circle cx="57" cy="84" r="3" fill="#ffffff" opacity="0.85"/><circle cx="105" cy="66" r="2.4" fill="#ffffff" opacity="0.85"/><circle cx="64" cy="50" r="2" fill="#ffffff" opacity="0.75"/>' +
+            '<rect x="63" y="99" width="34" height="11" rx="2" fill="#fffdf6" stroke="#b9a888" stroke-width="2"/>' +
+            '<path d="M69 104.5 h22" stroke="#b9a888" stroke-width="2.2" stroke-linecap="round"/>' +
+            '<path d="M126 30 l1.8 4.2 4.2 1.8 -4.2 1.8 -1.8 4.2 -1.8 -4.2 -4.2 -1.8 4.2 -1.8 Z" fill="#7fb8a4"/>' +
+            '</svg>';
+        }
+        if (t.id === 57) { // YouTubeプレミアム：金の縁取りのプレミアムカード＋赤い再生ボタンと王冠
+          var h57 = Math.round(w * 0.78);
+          return '<svg width="' + w + '" height="' + h57 + '" viewBox="0 0 160 125" aria-hidden="true">' +
+            '<rect x="18" y="24" width="124" height="78" rx="12" fill="#2b2b33" stroke="#b97e0e" stroke-width="4"/>' +
+            '<rect x="25" y="31" width="110" height="64" rx="8" fill="none" stroke="#f5c33b" stroke-width="1.6" opacity="0.55"/>' +
+            '<rect x="50" y="42" width="60" height="40" rx="10" fill="#e62117" stroke="#a30f08" stroke-width="3"/>' +
+            '<path d="M73 52 L93 62 L73 72 Z" fill="#ffffff" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>' +
+            '<path d="M104 38 l3.2 -6.6 4.8 5.2 4.8 -5.2 3.2 6.6 Z" fill="#f5c33b" stroke="#b97e0e" stroke-width="1.8" stroke-linejoin="round"/>' +
+            '<path d="M62 92 h36" stroke="#f5c33b" stroke-width="3" stroke-linecap="round" opacity="0.9"/>' +
+            '<path d="M32 34 l1.8 4.2 4.2 1.8 -4.2 1.8 -1.8 4.2 -1.8 -4.2 -4.2 -1.8 4.2 -1.8 Z" fill="#f5c33b"/>' +
+            '<path d="M128 82 l1.6 3.8 3.8 1.6 -3.8 1.6 -1.6 3.8 -1.6 -3.8 -3.8 -1.6 3.8 -1.6 Z" fill="#ffe98a"/>' +
+            '</svg>';
+        }
+        if (t.id === 58) { // ドパガキの骨髄：切り口からピンクの骨髄が見える骨＋キラキラ（星5らしく豪華に）
+          var h58 = Math.round(w * 0.78);
+          return '<svg width="' + w + '" height="' + h58 + '" viewBox="0 0 160 125" aria-hidden="true">' +
+            '<g transform="rotate(-18 80 62)">' +
+            '<path d="M45 38 C38 29 25 33 25 44 C25 50 29 54 34 56.5 L34 69.5 C29 72 25 76 25 82 C25 93 38 97 45 88 L115 88 C122 97 135 93 135 82 C135 76 131 72 126 69.5 L126 56.5 C131 54 135 50 135 44 C135 33 122 29 115 38 Z" fill="#fdf6e0" stroke="#c9a86a" stroke-width="4" stroke-linejoin="round"/>' +
+            '<ellipse cx="80" cy="63" rx="25" ry="13.5" fill="#f7a8b8" stroke="#d6708a" stroke-width="3"/>' +
+            '<circle cx="69" cy="59" r="3.2" fill="#e2708a"/><circle cx="88" cy="67" r="2.8" fill="#e2708a"/><circle cx="81" cy="57" r="2.1" fill="#e2708a"/><circle cx="93" cy="59" r="1.8" fill="#e2708a"/>' +
+            '<path d="M40 46 q4 3 8 1 M112 80 q4 3 8 1" fill="none" stroke="#dcc493" stroke-width="2.6" stroke-linecap="round"/>' +
+            '</g>' +
+            '<path d="M28 18 l2.2 5.2 5.2 2.2 -5.2 2.2 -2.2 5.2 -2.2 -5.2 -5.2 -2.2 5.2 -2.2 Z" fill="#f5c33b"/>' +
+            '<path d="M134 96 l1.8 4.2 4.2 1.8 -4.2 1.8 -1.8 4.2 -1.8 -4.2 -4.2 -1.8 4.2 -1.8 Z" fill="#f5a3c0"/>' +
+            '<circle cx="126" cy="26" r="2.8" fill="#f5c33b"/>' +
+            '</svg>';
+        }
+        if (t.id === 59) { // エイリアンの脳みそ：緑色の脳みそ＋大きなエイリアンの目と触角（レジェンダリー）
+          var h59 = Math.round(w * 0.78);
+          return '<svg width="' + w + '" height="' + h59 + '" viewBox="0 0 160 125" aria-hidden="true">' +
+            '<defs><linearGradient id="alienbrain" x1="0" y1="0" x2="0" y2="1">' +
+            '<stop offset="0" stop-color="#a5ecb0"/><stop offset="1" stop-color="#4cc96f"/>' +
+            '</linearGradient></defs>' +
+            '<path d="M81 21 q3 -8 10 -11" fill="none" stroke="#2e9e57" stroke-width="3.4" stroke-linecap="round"/>' +
+            '<circle cx="94" cy="9" r="4.6" fill="#c9f7d4" stroke="#2e9e57" stroke-width="2.4"/>' +
+            '<path d="M80 25 C88 17 102 20 106 29 C118 26 128 36 124 46 C133 52 132 65 124 70 C129 80 121 91 110 91 C106 100 92 103 85 96 C76 103 62 99 59 90 C48 90 40 80 44 71 C36 64 39 51 47 47 C45 36 55 27 65 30 C68 24 74 23 80 25 Z" fill="url(#alienbrain)" stroke="#2e8b57" stroke-width="4" stroke-linejoin="round"/>' +
+            '<g fill="none" stroke="#2e9e57" stroke-width="2.8" stroke-linecap="round" opacity="0.65">' +
+            '<path d="M56 44 q7 -5 13 -2 M102 40 q7 2 9 8 M52 76 q7 4 13 1 M100 82 q7 2 12 -3"/>' +
+            '</g>' +
+            '<ellipse cx="67" cy="60" rx="6" ry="9.5" fill="#1d2b1a" transform="rotate(-16 67 60)"/>' +
+            '<ellipse cx="95" cy="60" rx="6" ry="9.5" fill="#1d2b1a" transform="rotate(16 95 60)"/>' +
+            '<circle cx="64.8" cy="55.5" r="2" fill="#eaffef"/><circle cx="92.8" cy="55.5" r="2" fill="#eaffef"/>' +
+            '<path d="M28 30 l2.2 5.2 5.2 2.2 -5.2 2.2 -2.2 5.2 -2.2 -5.2 -5.2 -2.2 5.2 -2.2 Z" fill="#f5c33b"/>' +
+            '<path d="M132 84 l1.8 4.2 4.2 1.8 -4.2 1.8 -1.8 4.2 -1.8 -4.2 -4.2 -1.8 4.2 -1.8 Z" fill="#ffe98a"/>' +
+            '<circle cx="130" cy="30" r="2.6" fill="#a5ecb0"/>' +
+            '</svg>';
+        }
         // No.3 デスノートの切れ端（白い紙切れ）
         return '<svg width="' + w + '" height="' + Math.round(w * 0.78) + '" viewBox="0 0 160 125" aria-hidden="true">' +
           '<path d="M38 14 L112 8 L126 30 L118 52 L130 74 L120 112 L44 116 L30 92 L40 66 L28 44 Z" fill="#fdfdf8" stroke="#5a5a52" stroke-width="4" stroke-linejoin="round"/>' +
@@ -2307,7 +2474,7 @@
       }
       function defaultSave() {
         var n = rollNext();
-        return { stock: MAX_STOCK, nextRegenAt: null, counts: {}, total: 0, nextId: n.id, nextRarity: n.rarity, bgmOn: true, sfxOn: true, playerName: null, legendaryMovieSeen: false, yearbookMovieSeen: false, catMovieSeen: false, equippedBadgeId: null, equippedBadgeIds: [null, null, null], stockRefillDate: null, stockRefillUsed: 0, playerId: genPlayerId(), idSwapDone: true, specialCelebrated: {} };
+        return { stock: MAX_STOCK, nextRegenAt: null, counts: {}, total: 0, nextId: n.id, nextRarity: n.rarity, bgmOn: true, sfxOn: true, playerName: null, legendaryMovieSeen: false, yearbookMovieSeen: false, catMovieSeen: false, alienMovieSeen: false, equippedBadgeId: null, equippedBadgeIds: [null, null, null], stockRefillDate: null, stockRefillUsed: 0, playerId: genPlayerId(), idSwapDone: true, specialCelebrated: {} };
       }
       /* 装備バッジ枠（最大3個）を [id|null, id|null, id|null] に正規化する。
          旧セーブの equippedBadgeId（1個だけの形式）は1個目の枠に引き継ぐ。
@@ -2340,6 +2507,8 @@
             s.yearbookMovieSeen = s.yearbookMovieSeen === true;
             // No.41ムービー視聴済みフラグ（旧セーブには無いので false 扱い）
             s.catMovieSeen = s.catMovieSeen === true;
+            // No.59ムービー視聴済みフラグ（旧セーブには無いので false 扱い）
+            s.alienMovieSeen = s.alienMovieSeen === true;
             // 限定バッジ獲得お祝いの表示済みフラグ（限定バッジの key → true）。旧セーブには無いので空扱い。
             // セーブ本体に含まれるため、3か所保存と引き継ぎコードのどちら経由でも引き継がれる
             if (!s.specialCelebrated || typeof s.specialCelebrated !== "object" || Array.isArray(s.specialCelebrated)) s.specialCelebrated = {};
@@ -3103,6 +3272,13 @@
             setTimeout(function () {
               openLegendaryMovie(function () { openSheet(got, true); pulling = false; }, 41);
             }, 320);
+          } else if (got.id === 59 && !save.alienMovieSeen) {
+            // No.59も初ゲット時だけ、専用ムービーを全画面で自動再生する
+            save.alienMovieSeen = true;
+            persist();
+            setTimeout(function () {
+              openLegendaryMovie(function () { openSheet(got, true); pulling = false; }, 59);
+            }, 320);
           } else {
             // 新種のときだけ詳細を出す（少し間を置いて演出）。閉じた後に次のカットインへ
             setTimeout(function () { openSheet(got, true); pulling = false; }, 260);
@@ -3179,7 +3355,7 @@
         sheetDesc.classList.remove("unknown-desc");
         sheetCount.textContent = "累計 " + (save.counts[t.id] || 0) + " 枚 引き抜いた";
         renderSheetBadge(t);
-        // ムービー付きレジェンダリー（No.23・No.26・No.41）入手済みのときだけ、ムービーを見返す導線を出す
+        // ムービー付きレジェンダリー（No.23・No.26・No.41・No.59）入手済みのときだけ、ムービーを見返す導線を出す
         var canWatchMovie = !!MOVIES[t.id] && (save.counts[t.id] || 0) > 0;
         sheetMovieItemId = canWatchMovie ? t.id : null;
         sheetMovie.style.display = canWatchMovie ? "block" : "none";
@@ -3253,7 +3429,7 @@
           cell.className = "zukan-cell" + (count > 0 ? "" : " locked") + frameClass + (sel ? " has-sel" : "");
           cell.setAttribute("aria-label", count > 0 ? t.name + "の詳細" : "未発見のティッシュ");
           cell.innerHTML =
-            (sel && count > 0 ? '<span class="sel-ears" aria-hidden="true"></span>' : "") +
+            (sel && count > 0 ? '<span class="' + selectionMotifClass(t) + '" aria-hidden="true"></span>' : "") +
             (sel ? '<span class="sel-label">' + selectionLabelText(t) + "</span>" : "") +
             '<span class="no">No.' + t.id + "</span>" +
             (count > 0
@@ -3903,7 +4079,9 @@
         26: { src: "movies/blank-yearbook.mp4", title: "真っ白の卒業アルバム",
               caption: "卒業式のあと、開いたアルバムは真っ白だった。誰の寄せ書きもない、3年間の結末。" },
         41: { src: "movies/cat-sama.mp4", title: "猫様",
-              caption: "4次元に繋がるティッシュ箱の中から、茶色の猫ちゃんがサッと登場。着地するや否や、愛くるしい鳴き声でファンサービス！" }
+              caption: "4次元に繋がるティッシュ箱の中から、茶色の猫ちゃんがサッと登場。着地するや否や、愛くるしい鳴き声でファンサービス！" },
+        59: { src: "movies/alien-brain.mp4", title: "エイリアンの脳みそ",
+              caption: "地球人と交流を深めたエイリアンが、去り際の記念に脳みそをくれた。驚く地球人の目の前で、すぐさま新しい脳みそを入れ直すエイリアン。" }
       };
       var movieOverlay = document.getElementById("movie-overlay");
       var legendaryVideo = document.getElementById("legendary-video");
