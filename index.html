@@ -1385,39 +1385,57 @@
         }
         return true;
       }
-      /* 猫の顔に沿った形のバッジ：猫耳のある顔シルエット＋表情入りの金色バッジ。
-         通常バッジの円形メダルとはガラッと違う、金の猫フェイス型。 */
+      /* 猫の顔に沿った形のバッジ：猫耳のある顔シルエット型。
+         柄は三毛猫（白地に茶と黒の大きめパッチのみ、細かい模様なし）。
+         縁取りは金の内枠＋その外側に透明感のあるクリスタルの外枠の二重構造で、
+         下部のクリスタルの帯に重ねて「complete！」の文字を入れる。額の宝石付き。 */
       function catBadgeSVG(size) {
+        var earL = 'M33.5 31 L27 11 Q26.5 7 30.5 8.6 L52 18 Z';
+        var earR = 'M66.5 31 L73 11 Q73.5 7 69.5 8.6 L48 18 Z';
+        var face = '<circle cx="50" cy="50" r="31"/>';
         return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 100 100" aria-hidden="true">' +
-          '<defs><linearGradient id="catbadge-gold" x1="0" y1="0" x2="0" y2="1">' +
+          '<defs>' +
+          '<linearGradient id="catbadge-gold" x1="0" y1="0" x2="0" y2="1">' +
           '<stop offset="0" stop-color="#ffe98a"/><stop offset="0.55" stop-color="#f7c948"/><stop offset="1" stop-color="#e09c0e"/>' +
-          '</linearGradient></defs>' +
-          /* 耳（顔シルエットの一部） */
-          '<path d="M31 38 L24 9 Q23.4 4.8 28 6.6 L51 19 Z" fill="url(#catbadge-gold)" stroke="#a8740a" stroke-width="3" stroke-linejoin="round"/>' +
-          '<path d="M69 38 L76 9 Q76.6 4.8 72 6.6 L49 19 Z" fill="url(#catbadge-gold)" stroke="#a8740a" stroke-width="3" stroke-linejoin="round"/>' +
-          '<path d="M31.5 31 L28.6 15.5 L42 22.5 Z" fill="#f6a8bf"/>' +
-          '<path d="M68.5 31 L71.4 15.5 L58 22.5 Z" fill="#f6a8bf"/>' +
-          /* 顔 */
-          '<circle cx="50" cy="57" r="35" fill="url(#catbadge-gold)" stroke="#a8740a" stroke-width="3"/>' +
-          /* 額のトラ柄 */
-          '<path d="M42 27 v7 M50 25 v8 M58 27 v7" stroke="#c07f10" stroke-width="3" stroke-linecap="round" opacity="0.65"/>' +
-          /* 額の宝石 */
-          '<path d="M50 36 l4.2 5.4 L50 47 l-4.2 -5.6 Z" fill="#f0568c" stroke="#c23368" stroke-width="1.4" stroke-linejoin="round"/>' +
+          '</linearGradient>' +
+          '<linearGradient id="catbadge-crystal" x1="0" y1="0" x2="0" y2="1">' +
+          '<stop offset="0" stop-color="#ffffff"/><stop offset="0.55" stop-color="#d9f4fd"/><stop offset="1" stop-color="#a5dcf7"/>' +
+          '</linearGradient>' +
+          '</defs>' +
+          /* 外枠：クリスタルのアウトライン（シルエットを一回り大きくした層） */
+          '<g transform="translate(50 50) scale(1.13) translate(-50 -50)" fill="url(#catbadge-crystal)" stroke="#8ecfeb" stroke-width="1.6" stroke-linejoin="round">' +
+          '<path d="' + earL + '"/><path d="' + earR + '"/>' + face +
+          '</g>' +
+          /* 耳（左＝茶、右＝黒の三毛パッチ）＋金の内枠 */
+          '<path d="' + earL + '" fill="#b96f2e" stroke="url(#catbadge-gold)" stroke-width="2.6" stroke-linejoin="round"/>' +
+          '<path d="' + earR + '" fill="#33323a" stroke="url(#catbadge-gold)" stroke-width="2.6" stroke-linejoin="round"/>' +
+          /* 顔（白地） */
+          '<circle cx="50" cy="50" r="31" fill="#fffdf8"/>' +
+          /* 三毛のパッチ（大きめの色分けのみ） */
+          '<path d="M50 19 A31 31 0 0 0 19.6 56 C32 49 35.5 25 50 19 Z" fill="#b96f2e"/>' +
+          '<path d="M50 19 A31 31 0 0 1 80.4 56 C68 49 64.5 25 50 19 Z" fill="#33323a"/>' +
+          /* 顔の金の内枠（パッチの上に引き直して輪郭を締める） */
+          '<circle cx="50" cy="50" r="31" fill="none" stroke="url(#catbadge-gold)" stroke-width="2.6"/>' +
+          /* 内耳 */
+          '<path d="M34 26 L31 12.5 L43 19 Z" fill="#f6a8bf"/>' +
+          '<path d="M66 26 L69 12.5 L57 19 Z" fill="#f6a8bf"/>' +
+          /* 額の宝石（クリスタル） */
+          '<path d="M50 27.5 l4.6 6 L50 40.5 l-4.6 -6.5 Z" fill="#f0568c" stroke="#c23368" stroke-width="1.2" stroke-linejoin="round"/>' +
           /* 目（キラキラした大きな目） */
-          '<ellipse cx="36.5" cy="57" rx="4.6" ry="6" fill="#4a2c07"/>' +
-          '<ellipse cx="63.5" cy="57" rx="4.6" ry="6" fill="#4a2c07"/>' +
-          '<circle cx="38.2" cy="54.4" r="1.9" fill="#fff"/><circle cx="65.2" cy="54.4" r="1.9" fill="#fff"/>' +
-          '<circle cx="34.8" cy="59.6" r="1" fill="#fff" opacity="0.85"/><circle cx="61.8" cy="59.6" r="1" fill="#fff" opacity="0.85"/>' +
+          '<ellipse cx="38.5" cy="52" rx="3.9" ry="5.1" fill="#4a2c07"/>' +
+          '<ellipse cx="61.5" cy="52" rx="3.9" ry="5.1" fill="#4a2c07"/>' +
+          '<circle cx="39.9" cy="49.8" r="1.6" fill="#fff"/><circle cx="62.9" cy="49.8" r="1.6" fill="#fff"/>' +
+          '<circle cx="37.1" cy="54.2" r="0.85" fill="#fff" opacity="0.85"/><circle cx="60.1" cy="54.2" r="0.85" fill="#fff" opacity="0.85"/>' +
           /* ほっぺ */
-          '<circle cx="27.5" cy="68" r="4.6" fill="#f28bab" opacity="0.6"/>' +
-          '<circle cx="72.5" cy="68" r="4.6" fill="#f28bab" opacity="0.6"/>' +
+          '<circle cx="28" cy="62" r="3.9" fill="#f28bab" opacity="0.55"/>' +
+          '<circle cx="72" cy="62" r="3.9" fill="#f28bab" opacity="0.55"/>' +
           /* 鼻と口（ω） */
-          '<path d="M46.6 66.4 h6.8 l-3.4 3.8 z" fill="#e2708a" stroke="#c24e6e" stroke-width="1.2" stroke-linejoin="round"/>' +
-          '<path d="M50 70.2 q-2.4 3.4 -5.8 1.6 M50 70.2 q2.4 3.4 5.8 1.6" fill="none" stroke="#8a5a10" stroke-width="1.9" stroke-linecap="round"/>' +
-          /* ひげ */
-          '<path d="M13 60 L26 62.4 M14.5 70 L26.5 67.4 M87 60 L74 62.4 M85.5 70 L73.5 67.4" stroke="#a8740a" stroke-width="1.8" stroke-linecap="round" opacity="0.75"/>' +
-          /* 光沢 */
-          '<ellipse cx="35" cy="38" rx="13" ry="7" fill="#ffffff" opacity="0.38" transform="rotate(-24 35 38)"/>' +
+          '<path d="M47.2 60.6 h5.6 l-2.8 3.2 z" fill="#e2708a" stroke="#c24e6e" stroke-width="1" stroke-linejoin="round"/>' +
+          '<path d="M50 63.8 q-2 2.9 -4.9 1.4 M50 63.8 q2 2.9 4.9 1.4" fill="none" stroke="#8a5a10" stroke-width="1.6" stroke-linecap="round"/>' +
+          /* 下部のクリスタルの帯 */
+          '<path d="M26.5 76 A35.03 35.03 0 0 0 73.5 76 C65 80.5 35 80.5 26.5 76 Z" fill="url(#catbadge-crystal)" opacity="0.95"/>' +
+          /* complete！（帯に重ねて配置） */
+          '<text x="50" y="84" text-anchor="middle" font-family="\'Arial Rounded MT Bold\',\'Hiragino Maru Gothic ProN\',\'Hiragino Sans\',sans-serif" font-size="10" font-weight="800" letter-spacing="0.4" fill="#0d5a74" stroke="#ffffff" stroke-width="1.6" paint-order="stroke" stroke-linejoin="round">complete！</text>' +
           '</svg>';
       }
       function specialBadgeSVG(def, size) {
