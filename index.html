@@ -1216,7 +1216,23 @@
         { id: 45, name: "渡せずに終わったラブレター", rarity: 3,
           desc: "渡そうと思ったあの日、君があいつと手を繋いで帰るのを見てしまったんだ、、もう、恋なんてしない" },
         { id: 46, name: "呪いの闇落ちラブレター", rarity: 5,
-          desc: "恋心が籠ったラブレターだったもの。大好きだった想いが反転憎しみに変わり、手紙も黒く染まってしまった。許さない" }
+          desc: "恋心が籠ったラブレターだったもの。大好きだった想いが反転憎しみに変わり、手紙も黒く染まってしまった。許さない" },
+        { id: 47, name: "ナプキン", rarity: 1,
+          desc: "飲食店でよくみるティッシュもどき。鼻をかむのにはひじょーーに適していない" },
+        { id: 48, name: "4月のカレンダー", rarity: 2,
+          desc: "11月になってから、キッチンのカレンダーが4月なことに気がついた。恐怖を感じる。" },
+        { id: 49, name: "ラーメン屋のポスター", rarity: 2,
+          desc: "2枚ある。本日ラーメン半額！と今までご愛顧いただきありがとうございました。商才がなかったみたいだ。" },
+        { id: 50, name: "ムーミーマン", rarity: 2,
+          desc: "生きる特大爆弾を抱えたお母さんの味方。その時が来ても漏れなく安心！！" },
+        { id: 51, name: "水道水", rarity: 3,
+          desc: "ついに液体まで出てくるようになってしまった。ティッシュずらして出てくるのやめろ" },
+        { id: 52, name: "デパ地下土産屋の紙袋", rarity: 3,
+          desc: "袋ごときに、、という値段だが、手ぶらで持ち帰るわけにはいかないため毎回渋々買わせられる。" },
+        { id: 53, name: "ディ◯ニーランド1日ペア券", rarity: 4,
+          desc: "俺ペア券持ってんだけど、行くって言ってたやつが行けなくなってさ、、一緒に行かね？？" },
+        { id: 54, name: "天皇陛下の写真集", rarity: 5,
+          desc: "陛下？陛下！！！そんなあられもない姿で、、！！天皇「不敬だぞ、、♡」" }
       ];
 
       /* ================= セレクション（コレクション枠組み） =================
@@ -2005,6 +2021,123 @@
             '<path d="M40 20 l1.8 4.2 4.2 1.8 -4.2 1.8 -1.8 4.2 -1.8 -4.2 -4.2 -1.8 4.2 -1.8 Z" fill="#9d6bff"/>' +
             '<path d="M122 108 l1.6 3.8 3.8 1.6 -3.8 1.6 -1.6 3.8 -1.6 -3.8 -3.8 -1.6 3.8 -1.6 Z" fill="#9d6bff" opacity="0.8"/>' +
             '<circle cx="118" cy="22" r="2.6" fill="#7a4fa3"/><circle cx="46" cy="114" r="2.2" fill="#7a4fa3"/>' +
+            '</svg>';
+        }
+        if (t.id === 47) { // ナプキン：三角に折られた紙ナプキン＋フォークのシルエット
+          var h47 = Math.round(w * 0.78);
+          return '<svg width="' + w + '" height="' + h47 + '" viewBox="0 0 160 125" aria-hidden="true">' +
+            '<path d="M34 100 L44 30 L126 22 L118 96 Z" fill="#fdfdfa" stroke="#b9b3a4" stroke-width="4" stroke-linejoin="round"/>' +
+            '<path d="M44 30 L92 62 L118 96 L66 100 Z" fill="#f4f1e8" stroke="#b9b3a4" stroke-width="3.4" stroke-linejoin="round"/>' +
+            '<path d="M44 30 L92 62" fill="none" stroke="#cfc9ba" stroke-width="3"/>' +
+            '<path d="M104 40 v22 M98 40 v10 q0 5 6 5 q6 0 6 -5 V40 M104 62 v22" fill="none" stroke="#9a9484" stroke-width="3" stroke-linecap="round"/>' +
+            '<path d="M52 104 q7 -5 14 0 q7 5 14 0 q7 -5 14 0 q7 5 14 0" fill="none" stroke="#cfc9ba" stroke-width="2.6" stroke-linecap="round"/>' +
+            '</svg>';
+        }
+        if (t.id === 48) { // 4月のカレンダー：めくられていない壁掛けカレンダー（大きな「4」＋日付グリッドと赤丸）
+          var h48 = Math.round(w * 0.78);
+          return '<svg width="' + w + '" height="' + h48 + '" viewBox="0 0 160 125" aria-hidden="true">' +
+            '<rect x="36" y="18" width="88" height="96" rx="5" fill="#fffdf6" stroke="#8d8578" stroke-width="4"/>' +
+            '<rect x="36" y="18" width="88" height="18" rx="5" fill="#e0447e" stroke="#b02a54" stroke-width="3"/>' +
+            '<circle cx="52" cy="14" r="4.4" fill="#ffffff" stroke="#5f686f" stroke-width="2.8"/><circle cx="108" cy="14" r="4.4" fill="#ffffff" stroke="#5f686f" stroke-width="2.8"/>' +
+            '<text x="62" y="76" text-anchor="middle" font-size="34" font-weight="800" fill="#c0392b">4</text>' +
+            '<path d="M84 52 H114 M84 64 H114 M46 88 H114 M46 100 H100" stroke="#c9c3b8" stroke-width="3" stroke-linecap="round"/>' +
+            '<circle cx="96" cy="88" r="7" fill="none" stroke="#c0392b" stroke-width="2.6"/>' +
+            '<path d="M130 96 q5 6 0 12" fill="none" stroke="#a8a29a" stroke-width="2.6" stroke-linecap="round" opacity="0.7"/>' +
+            '</svg>';
+        }
+        if (t.id === 49) { // ラーメン屋のポスター：2枚並んだポスター（半額の告知と閉店のお知らせ）
+          var h49 = Math.round(w * 0.78);
+          return '<svg width="' + w + '" height="' + h49 + '" viewBox="0 0 160 125" aria-hidden="true">' +
+            '<rect x="14" y="18" width="62" height="88" rx="4" fill="#fff3d6" stroke="#d8a012" stroke-width="3.6"/>' +
+            '<path d="M22 30 H68" stroke="#c0392b" stroke-width="4.4" stroke-linecap="round"/>' +
+            '<path d="M24 62 a21 13 0 0 0 42 0 Z" fill="#ffffff" stroke="#8a5a2b" stroke-width="3" stroke-linejoin="round"/>' +
+            '<path d="M26 58 q6 -6 12 0 q6 6 12 0 q6 -6 12 0" fill="none" stroke="#e9a820" stroke-width="3" stroke-linecap="round"/>' +
+            '<circle cx="45" cy="50" r="6" fill="#f5c33b" stroke="#b97e0e" stroke-width="2.2"/>' +
+            '<path d="M28 84 H62 M34 94 H56" stroke="#c9a86a" stroke-width="3" stroke-linecap="round"/>' +
+            '<rect x="84" y="18" width="62" height="88" rx="4" fill="#f0eee9" stroke="#8d8578" stroke-width="3.6"/>' +
+            '<path d="M94 34 H136 M94 48 H136 M94 62 H126" stroke="#a8a29a" stroke-width="3.4" stroke-linecap="round"/>' +
+            '<path d="M98 84 q8 -7 16 0 q8 7 16 0" fill="none" stroke="#8d8578" stroke-width="2.8" stroke-linecap="round"/>' +
+            '<path d="M138 22 l1.6 3.8 3.8 1.6 -3.8 1.6 -1.6 3.8 -1.6 -3.8 -3.8 -1.6 3.8 -1.6 Z" fill="#b9b3a4"/>' +
+            '</svg>';
+        }
+        if (t.id === 50) { // ムーミーマン：羽つき吸水パッド＋吸収コアと安心のキラキラ
+          var h50 = Math.round(w * 0.78);
+          return '<svg width="' + w + '" height="' + h50 + '" viewBox="0 0 160 125" aria-hidden="true">' +
+            '<path d="M22 58 C10 52 8 68 20 72 L34 74 L34 62 Z" fill="#eef6fb" stroke="#8fc3e8" stroke-width="3.2" stroke-linejoin="round"/>' +
+            '<path d="M138 58 C150 52 152 68 140 72 L126 74 L126 62 Z" fill="#eef6fb" stroke="#8fc3e8" stroke-width="3.2" stroke-linejoin="round"/>' +
+            '<path d="M56 14 C44 14 38 26 38 44 L38 78 C38 98 46 112 58 112 L102 112 C114 112 122 98 122 78 L122 44 C122 26 116 14 104 14 Z" fill="#ffffff" stroke="#8fc3e8" stroke-width="4" stroke-linejoin="round"/>' +
+            '<path d="M64 26 C58 26 55 34 55 46 L55 76 C55 90 59 100 65 100 L95 100 C101 100 105 90 105 76 L105 46 C105 34 102 26 96 26 Z" fill="#dff1fd" stroke="#5aa7dd" stroke-width="2.8" stroke-linejoin="round"/>' +
+            '<path d="M66 44 q7 -6 14 0 q7 6 14 0 M66 62 q7 -6 14 0 q7 6 14 0 M66 80 q7 -6 14 0 q7 6 14 0" fill="none" stroke="#8fc3e8" stroke-width="2.6" stroke-linecap="round"/>' +
+            '<path d="M30 22 l2 4.8 4.8 2 -4.8 2 -2 4.8 -2 -4.8 -4.8 -2 4.8 -2 Z" fill="#f5a3c0"/>' +
+            '<path d="M130 92 l1.8 4.2 4.2 1.8 -4.2 1.8 -1.8 4.2 -1.8 -4.2 -4.2 -1.8 4.2 -1.8 Z" fill="#5aa7dd"/>' +
+            '</svg>';
+        }
+        if (t.id === 51) { // 水道水：コップに注がれる水＋波紋と水滴
+          var h51 = Math.round(w * 0.78);
+          return '<svg width="' + w + '" height="' + h51 + '" viewBox="0 0 160 125" aria-hidden="true">' +
+            '<path d="M62 8 h36 M80 8 v14" stroke="#7d94a6" stroke-width="5" stroke-linecap="round"/>' +
+            '<path d="M74 22 C74 34 86 34 86 22" fill="none" stroke="#7d94a6" stroke-width="4"/>' +
+            '<path d="M77 30 C77 44 83 44 83 30" fill="none" stroke="#5aa7dd" stroke-width="4" stroke-linecap="round"/>' +
+            '<path d="M50 52 L110 52 L104 112 L56 112 Z" fill="#eaf7ff" stroke="#5aa7dd" stroke-width="4" stroke-linejoin="round" opacity="0.95"/>' +
+            '<path d="M53 68 q9 -7 18 0 q9 7 18 0 q9 -7 18 0 L104 112 L56 112 Z" fill="#5aa7dd" opacity="0.75"/>' +
+            '<ellipse cx="80" cy="68" rx="16" ry="4" fill="none" stroke="#cfeaff" stroke-width="2.6"/>' +
+            '<circle cx="66" cy="88" r="3" fill="#cfeaff"/><circle cx="92" cy="96" r="2.4" fill="#cfeaff"/><circle cx="80" cy="80" r="2" fill="#cfeaff"/>' +
+            '<path d="M126 74 C126 74 118 84 118 89 a8 8 0 0 0 16 0 C134 84 126 74 126 74 Z" fill="#5aa7dd"/>' +
+            '<path d="M36 96 C36 96 30 104 30 108 a6 6 0 0 0 12 0 C42 104 36 96 36 96 Z" fill="#8fc3e8"/>' +
+            '</svg>';
+        }
+        if (t.id === 52) { // デパ地下土産屋の紙袋：高級感のある紙袋＋持ち手とリボン、金のライン
+          var h52 = Math.round(w * 0.78);
+          return '<svg width="' + w + '" height="' + h52 + '" viewBox="0 0 160 125" aria-hidden="true">' +
+            '<path d="M62 38 C62 16 98 16 98 38" fill="none" stroke="#8a5a2b" stroke-width="4.4" stroke-linecap="round"/>' +
+            '<path d="M40 36 L120 36 L126 112 L34 112 Z" fill="#fdf8ee" stroke="#b08a4f" stroke-width="4" stroke-linejoin="round"/>' +
+            '<path d="M40 36 L120 36 L121 50 L39 50 Z" fill="#7a2e3f" stroke="#5c1f2d" stroke-width="3" stroke-linejoin="round"/>' +
+            '<circle cx="62" cy="38" r="3.6" fill="#f5c33b" stroke="#b97e0e" stroke-width="2.2"/><circle cx="98" cy="38" r="3.6" fill="#f5c33b" stroke="#b97e0e" stroke-width="2.2"/>' +
+            '<path d="M80 62 C72 50 58 56 62 66 C65 73 76 70 80 64 C84 70 95 73 98 66 C102 56 88 50 80 62 Z" fill="#e0447e" stroke="#b02a54" stroke-width="2.4" stroke-linejoin="round"/>' +
+            '<path d="M80 64 L74 82 M80 64 L86 82" stroke="#e0447e" stroke-width="3" stroke-linecap="round"/>' +
+            '<path d="M52 100 H108" stroke="#d8b98a" stroke-width="3" stroke-linecap="round"/>' +
+            '<path d="M128 62 l1.8 4.2 4.2 1.8 -4.2 1.8 -1.8 4.2 -1.8 -4.2 -4.2 -1.8 4.2 -1.8 Z" fill="#f5c33b"/>' +
+            '</svg>';
+        }
+        if (t.id === 53) { // ディ◯ニーランド1日ペア券：重なった2枚のチケット＋お城のシルエットと星
+          var h53 = Math.round(w * 0.78);
+          return '<svg width="' + w + '" height="' + h53 + '" viewBox="0 0 160 125" aria-hidden="true">' +
+            '<g transform="rotate(7 92 66)"><path d="M52 38 a9 9 0 0 0 0 18 a9 9 0 0 0 0 18 L132 74 a9 9 0 0 0 0 -18 a9 9 0 0 0 0 -18 Z" fill="#ffe3ee" stroke="#e88bab" stroke-width="3.6" stroke-linejoin="round"/></g>' +
+            '<g transform="rotate(-5 72 62)"><path d="M28 34 a9 9 0 0 0 0 18 a9 9 0 0 0 0 18 L108 70 a9 9 0 0 0 0 -18 a9 9 0 0 0 0 -18 Z" fill="#e3f2ff" stroke="#5aa7dd" stroke-width="3.6" stroke-linejoin="round"/>' +
+            '<path d="M88 36 V68" stroke="#5aa7dd" stroke-width="2.6" stroke-dasharray="5 5"/>' +
+            '<path d="M48 62 V48 L52 48 V44 L56 48 L60 44 V48 L64 48 V62 Z" fill="#5aa7dd"/>' +
+            '<path d="M56 44 V36 M56 36 l6 2.4 -6 2.4" fill="none" stroke="#e0447e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>' +
+            '<path d="M40 86 q5 -4 10 0" fill="none" stroke="#5aa7dd" stroke-width="2.4" stroke-linecap="round"/>' +
+            '</g>' +
+            '<path d="M118 22 l2.2 5.2 5.2 2.2 -5.2 2.2 -2.2 5.2 -2.2 -5.2 -5.2 -2.2 5.2 -2.2 Z" fill="#f5c33b"/>' +
+            '<path d="M132 92 l1.8 4.2 4.2 1.8 -4.2 1.8 -1.8 4.2 -1.8 -4.2 -4.2 -1.8 4.2 -1.8 Z" fill="#f5a3c0"/>' +
+            '<circle cx="34" cy="100" r="2.8" fill="#f5c33b"/>' +
+            '</svg>';
+        }
+        if (t.id === 54) { // 天皇陛下の写真集：重厚なハードカバーの写真集＋金の花紋とキラキラ
+          var h54 = Math.round(w * 0.78);
+          return '<svg width="' + w + '" height="' + h54 + '" viewBox="0 0 160 125" aria-hidden="true">' +
+            '<defs><linearGradient id="photobook" x1="0" y1="0" x2="1" y2="1">' +
+            '<stop offset="0" stop-color="#3d4a6b"/><stop offset="1" stop-color="#232c47"/>' +
+            '</linearGradient></defs>' +
+            '<rect x="42" y="10" width="78" height="106" rx="6" fill="url(#photobook)" stroke="#141b30" stroke-width="4"/>' +
+            '<path d="M56 10 V116" stroke="#f5c33b" stroke-width="2.6" opacity="0.8"/>' +
+            '<rect x="64" y="18" width="48" height="90" rx="3" fill="none" stroke="#f5c33b" stroke-width="2" opacity="0.75"/>' +
+            '<g fill="#f5c33b" stroke="#b97e0e" stroke-width="1.2">' +
+            '<ellipse cx="88" cy="44" rx="5" ry="9"/>' +
+            '<ellipse cx="88" cy="44" rx="5" ry="9" transform="rotate(45 88 56)"/>' +
+            '<ellipse cx="88" cy="44" rx="5" ry="9" transform="rotate(90 88 56)"/>' +
+            '<ellipse cx="88" cy="44" rx="5" ry="9" transform="rotate(135 88 56)"/>' +
+            '<ellipse cx="88" cy="44" rx="5" ry="9" transform="rotate(180 88 56)"/>' +
+            '<ellipse cx="88" cy="44" rx="5" ry="9" transform="rotate(225 88 56)"/>' +
+            '<ellipse cx="88" cy="44" rx="5" ry="9" transform="rotate(270 88 56)"/>' +
+            '<ellipse cx="88" cy="44" rx="5" ry="9" transform="rotate(315 88 56)"/>' +
+            '</g>' +
+            '<circle cx="88" cy="56" r="5.4" fill="#ffe98a" stroke="#b97e0e" stroke-width="1.6"/>' +
+            '<path d="M72 88 H104 M78 98 H98" stroke="#f5c33b" stroke-width="3" stroke-linecap="round" opacity="0.85"/>' +
+            '<path d="M30 26 l2.2 5.2 5.2 2.2 -5.2 2.2 -2.2 5.2 -2.2 -5.2 -5.2 -2.2 5.2 -2.2 Z" fill="#f5c33b"/>' +
+            '<path d="M128 84 l1.8 4.2 4.2 1.8 -4.2 1.8 -1.8 4.2 -1.8 -4.2 -4.2 -1.8 4.2 -1.8 Z" fill="#ffe98a"/>' +
+            '<path d="M122 108 c-1.4 -3 -6.4 -1.8 -6.4 1.2 C115.6 112 122 115 122 115 C122 115 128.4 112 128.4 109.2 C128.4 106.2 123.4 105 122 108 Z" fill="#f0568c"/>' +
             '</svg>';
         }
         // No.3 デスノートの切れ端（白い紙切れ）
