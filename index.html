@@ -4216,7 +4216,16 @@
         } else { fallback(); }
       }
       document.getElementById("btn-code-issue").addEventListener("click", function () {
-        codeOut.value = "YT1:" + btoa(JSON.stringify(save));
+        /* btoa は Latin-1 の範囲外の文字（日本語のプレイヤーネーム等）で例外を投げるため、
+           UTF-8 バイト列に変換してから Base64 化する。復元側はこの形式を先に試す実装になっている */
+        var issuedCode;
+        try {
+          issuedCode = "YT1:" + btoa(unescape(encodeURIComponent(JSON.stringify(save))));
+        } catch (e) {
+          backupMsg.textContent = "コードの発行に失敗しちゃった…もう一度試してみてね。";
+          return;
+        }
+        codeOut.value = issuedCode;
         codeOut.style.display = "block";
         codeCopyBtn.style.display = "block";
         /* 発行と同時に自動でクリップボードへコピーする */
