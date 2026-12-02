@@ -119,7 +119,7 @@
         color: var(--pink-deep); background: var(--pink-soft);
         padding: 6px 14px; border-radius: 999px; margin-bottom: 18px;
       }
-      /* タイトル上部：左にお知らせボタン（将来その横にボタンを追加できるよう行のレイアウトは維持）。
+      /* タイトル上部：左にお知らせボタン、その右隣にプレイヤー名チップ（タップで編集画面へ）。
          中央の「コレクションゲーム」バッジは文字を削除し、スペースだけ残す */
       .title-top-row {
         position: relative; width: 100%; margin-bottom: 18px;
@@ -158,6 +158,13 @@
         white-space: nowrap;
       }
       .title-box-art { margin: 30px 0 6px; }
+      /* 箱ティッシュのイラスト：タイトル2行目「箱ティッシュ」（6文字）の幅に左右を合わせる。
+         2行目のフォントサイズ clamp(2.1rem, 11vw, 3.3rem) × 6文字分を幅にし、縦横比はそのまま拡大 */
+      .title-box-art svg {
+        width: clamp(12.6rem, 66vw, 19.8rem);
+        height: auto;
+        display: block;
+      }
       .title-menu { display: flex; flex-direction: column; gap: 10px; width: min(250px, 100%); margin-top: 22px; }
       .btn-big {
         display: flex; align-items: center; justify-content: center; gap: 7px;
@@ -171,22 +178,18 @@
       .btn-zukan { background: var(--card); color: var(--ink); border: 3px solid var(--card-line); box-shadow: var(--shadow); }
       .title-stats { margin-top: 30px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
       .title-total { font-size: 0.85rem; font-weight: 700; color: var(--ink-soft); }
+      /* プレイヤー名チップ：タイトル左上のお知らせボタン（46px）の右隣に置き、縦幅をボタンにそろえた
+         コンパクトな表示。タップすると名前変更＋バッジ装備の編集画面が直接開く */
       .player-name-btn {
-        display: inline-flex; align-items: center; gap: 8px;
+        position: absolute; left: 56px; top: 50%; transform: translateY(-50%);
+        height: 46px; max-width: calc(100% - 56px);
+        display: inline-flex; align-items: center; gap: 6px;
         background: var(--card); border: 2px solid var(--card-line); border-radius: 999px;
-        padding: 8px 16px; font-weight: 800; font-size: 1rem; color: var(--ink);
-        box-shadow: var(--shadow); max-width: 100%;
+        padding: 0 12px; font-weight: 800; font-size: 0.85rem; color: var(--ink);
+        box-shadow: var(--shadow); white-space: nowrap;
       }
-      .player-name-btn:active { transform: scale(0.96); }
-      .player-name-btn .pname { color: var(--pink-deep); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 180px; }
-      .player-name-btn .edit-mark { font-size: 0.72rem; font-weight: 800; color: var(--ink-soft); white-space: nowrap; }
-      .player-row { display: flex; align-items: center; justify-content: center; gap: 8px; max-width: 100%; }
-      .player-edit-btn {
-        background: var(--pink); color: #fff; font-weight: 800; font-size: 0.88rem;
-        border-radius: 999px; padding: 9px 20px; min-height: 44px;
-        box-shadow: var(--shadow); white-space: nowrap; flex: none;
-      }
-      .player-edit-btn:active { transform: scale(0.95); }
+      .player-name-btn:active { transform: translateY(-50%) scale(0.96); }
+      .player-name-btn .pname { color: var(--pink-deep); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 110px; min-width: 0; }
       .equipped-badge-slot { display: inline-flex; align-items: center; gap: 4px; flex: none; }
       .equipped-badge-slot:empty { display: none; }
 
@@ -1035,13 +1038,14 @@
       <section class="screen active" id="screen-title">
         <div class="title-top-row">
           <button class="notice-btn" id="btn-notice" type="button" aria-label="お知らせを開く">✉️</button>
+          <button class="player-name-btn" id="btn-player-name" type="button" aria-label="プレイヤーネームとバッジを編集する">プレイヤー：<span class="pname" id="player-name-text">未設定</span><span class="equipped-badge-slot" id="equipped-badge-slot"></span></button>
           <div class="title-badge title-badge-spacer" aria-hidden="true">&nbsp;</div>
         </div>
         <h1 class="game-title">4次元<br /><span class="accent line2">箱ティッシュ</span></h1>
         <p class="game-subtitle">〜ティッシュ取ってたら億万長者になってた件〜</p>
 
         <div class="title-box-art" aria-hidden="true">
-          <svg width="170" height="96" viewBox="0 0 170 96">
+          <svg viewBox="0 0 170 96">
             <path d="M62 34 C58 16 70 6 78 14 C82 4 96 4 98 16 C108 8 118 18 112 34 Z" fill="#ffffff" stroke="#e8b7c8" stroke-width="2"/>
             <rect x="18" y="34" width="134" height="52" rx="10" fill="#f0568c"/>
             <rect x="18" y="34" width="134" height="14" rx="7" fill="#d63a72"/>
@@ -1057,10 +1061,6 @@
         </div>
 
         <div class="title-stats">
-          <div class="player-row">
-            <button class="player-name-btn" id="btn-player-name" type="button" aria-label="プレイヤーネームとバッジを編集する">プレイヤー：<span class="pname" id="player-name-text">未設定</span><span class="equipped-badge-slot" id="equipped-badge-slot"></span></button>
-            <button class="player-edit-btn" id="btn-player-edit" type="button">編集</button>
-          </div>
           <span class="stock-pill" data-stock-pill>ストック <span class="num" data-stock-num>50</span> / 50</span>
           <span class="title-total">累計 <span data-total-num>0</span> 枚 引き抜いた</span>
         </div>
@@ -1594,9 +1594,9 @@
          「限定バッジ」セクション・装備表示まで一通り自動で対応する。 */
       var SPECIAL_BADGES = [
         { key: "cat", name: "猫セレクション制覇バッジ", items: [37, 38, 39, 40, 41], art: "cat",
-          note: "猫セレクションのアイテムを全部集めた証！名前の横の「編集」からバッジ設定を開くと、このバッジを名前の横に付けられるよ。" },
+          note: "猫セレクションのアイテムを全部集めた証！画面左上の名前をタップしてバッジ設定を開くと、このバッジを名前の横に付けられるよ。" },
         { key: "dopa", name: "ドパガキセレクション制覇バッジ", items: [55, 56, 57, 58, 59], art: "dopa",
-          note: "ドパガキセレクションのアイテムを全部集めた証！名前の横の「編集」からバッジ設定を開くと、このバッジを名前の横に付けられるよ。" }
+          note: "ドパガキセレクションのアイテムを全部集めた証！画面左上の名前をタップしてバッジ設定を開くと、このバッジを名前の横に付けられるよ。" }
       ];
       function specialEquipKey(def) { return "special:" + def.key; }
       function specialBadgeByEquipKey(key) {
@@ -4111,7 +4111,6 @@
         if (e.key === "Enter") { e.preventDefault(); submitName(); }
       });
       document.getElementById("btn-player-name").addEventListener("click", function () { openNameSetup(hasName()); });
-      document.getElementById("btn-player-edit").addEventListener("click", function () { openNameSetup(hasName()); });
 
       /* ================= リセット ================= */
       var resetBtn = document.getElementById("btn-reset");
