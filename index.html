@@ -707,6 +707,28 @@
         background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 24' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%2352e583'/%3E%3Cstop offset='1' stop-color='%2320b154'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg fill='url(%23g)'%3E%3Crect x='0' y='0' width='100' height='4'/%3E%3Crect x='8' y='2' width='5' height='9' rx='2.5'/%3E%3Crect x='30' y='2' width='4.2' height='6' rx='2.1'/%3E%3Crect x='52' y='2' width='5.6' height='11' rx='2.8'/%3E%3Crect x='74' y='2' width='4.4' height='7' rx='2.2'/%3E%3Crect x='90' y='2' width='5' height='10' rx='2.5'/%3E%3Cpath d='M32.1 11.5 C33.6 13.6 34.3 14.9 34.3 16.2 A2.2 2.2 0 1 1 29.9 16.2 C29.9 14.9 30.6 13.6 32.1 11.5 Z'/%3E%3Cpath d='M76.2 12.3 C77.4 14 78 15 78 16.1 A1.8 1.8 0 1 1 74.4 16.1 C74.4 15 75 14 76.2 12.3 Z'/%3E%3C/g%3E%3Cellipse cx='53.7' cy='7.5' rx='1' ry='3.2' fill='%23ffffff' opacity='0.35'/%3E%3C/svg%3E") center top / 100% 100% no-repeat;
         filter: drop-shadow(0 1px 1px rgba(20, 110, 50, 0.3));
       }
+      /* 一覧：セレクション枠の宝剣モチーフ（宝剣セレクション用。枠の色はレア度ごとのまま＝★5の虹色。
+         枠の四隅と左右の中央に宝石を散りばめ、枠の上に剣1本（切っ先は左向き）、
+         枠の下に剣1本（切っ先は右向き＝上の剣と逆方向）を配置する） */
+      .zukan-cell .sel-swordframe {
+        position: absolute; inset: 0; z-index: 3; pointer-events: none; border-radius: 18px;
+        background:
+          radial-gradient(circle at 11px 11px, #ffffff 0 1.3px, #ff6b81 2px 4.4px, transparent 5.6px),
+          radial-gradient(circle at calc(100% - 11px) 11px, #ffffff 0 1.3px, #66d9e8 2px 4.4px, transparent 5.6px),
+          radial-gradient(circle at 11px calc(100% - 11px), #ffffff 0 1.3px, #8ce99a 2px 4.4px, transparent 5.6px),
+          radial-gradient(circle at calc(100% - 11px) calc(100% - 11px), #ffffff 0 1.3px, #b197fc 2px 4.4px, transparent 5.6px),
+          radial-gradient(circle at 11px 50%, #ffffff 0 1.3px, #f5c33b 2px 4.4px, transparent 5.6px),
+          radial-gradient(circle at calc(100% - 11px) 50%, #ffffff 0 1.3px, #ffa94d 2px 4.4px, transparent 5.6px);
+      }
+      .zukan-cell .sel-swordframe::before, .zukan-cell .sel-swordframe::after {
+        content: ""; position: absolute; left: 50%; width: 86px; height: 19px;
+        background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 86 19'%3E%3Cpath d='M3 9.5 L50 5.6 L50 13.4 Z' fill='%23eef3f8' stroke='%238a97a5' stroke-width='1.3' stroke-linejoin='round'/%3E%3Cpath d='M7 9.5 H47' stroke='%23b9c9d8' stroke-width='1.1'/%3E%3Ccircle cx='41' cy='9.5' r='1.9' fill='%235bc8e8' stroke='%232f7ea6' stroke-width='0.8'/%3E%3Crect x='50' y='1.5' width='4.6' height='16' rx='2.3' fill='%23f5c33b' stroke='%23b97e0e' stroke-width='1.2'/%3E%3Crect x='54.6' y='7' width='17' height='5' rx='2.2' fill='%236b4423' stroke='%234a2c12' stroke-width='1.1'/%3E%3Cpath d='M59.5 7.2 V11.8 M64.5 7.2 V11.8 M69.5 7.2 V11.8' stroke='%234a2c12' stroke-width='1.1'/%3E%3Ccircle cx='76.8' cy='9.5' r='4.6' fill='%23f5c33b' stroke='%23b97e0e' stroke-width='1.2'/%3E%3Ccircle cx='76.8' cy='9.5' r='2.1' fill='%23e33'/%3E%3C/svg%3E") center / contain no-repeat;
+        filter: drop-shadow(0 1px 1px rgba(120, 90, 20, 0.35));
+      }
+      /* 上の剣：切っ先は左向き */
+      .zukan-cell .sel-swordframe::before { top: -11px; transform: translateX(-50%); }
+      /* 下の剣：左右反転して切っ先は右向き（上の剣と逆方向） */
+      .zukan-cell .sel-swordframe::after { bottom: -11px; transform: translateX(-50%) scaleX(-1); }
       /* 詳細シート：アイテム名の上のセレクション名と、名前横のスタンプ */
       .sheet .sel-line {
         font-size: 0.8rem; font-weight: 800; color: #bd8443;
@@ -813,6 +835,35 @@
         filter: drop-shadow(0 3px 5px rgba(185, 126, 14, 0.45));
       }
       .special-badge svg { display: block; }
+
+      /* ---------- 宝剣セレクション制覇バッジ：ゴッドバッジ同様の後光アニメーション ---------- */
+      .special-badge.sword-badge { position: relative; }
+      .special-badge.sword-badge svg { position: relative; z-index: 1; }
+      .sword-halo {
+        position: absolute; inset: -34%; border-radius: 50%; pointer-events: none; z-index: 0;
+        background: radial-gradient(circle, rgba(255, 238, 175, 0.95) 0%, rgba(255, 214, 110, 0.5) 34%, rgba(255, 190, 220, 0.24) 56%, transparent 72%);
+      }
+      .sword-rays {
+        position: absolute; inset: -24%; border-radius: 50%; pointer-events: none; z-index: 0;
+        background: repeating-conic-gradient(from 0deg, rgba(255, 224, 130, 0.5) 0deg 7deg, transparent 7deg 18deg);
+        -webkit-mask-image: radial-gradient(circle, #000 26%, transparent 68%);
+        mask-image: radial-gradient(circle, #000 26%, transparent 68%);
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .sword-halo { animation: sword-halo-breathe 3.4s ease-in-out infinite; }
+        .sword-rays { animation: sword-rays-spin 26s linear infinite, sword-rays-flicker 4.2s ease-in-out infinite; }
+        @keyframes sword-halo-breathe {
+          0%, 100% { transform: scale(0.93); opacity: 0.72; }
+          50% { transform: scale(1.09); opacity: 1; }
+        }
+        @keyframes sword-rays-spin { to { transform: rotate(360deg); } }
+        @keyframes sword-rays-flicker {
+          0%, 100% { opacity: 0.5; }
+          30% { opacity: 0.95; }
+          55% { opacity: 0.68; }
+          80% { opacity: 1; }
+        }
+      }
 
       /* ---------- バッジ選択の「限定バッジ」セクション見出し ---------- */
       .badge-pick-section {
@@ -1487,7 +1538,21 @@
         { id: 68, name: "二郎系ののれん", rarity: 4,
           desc: "マシマシカラメカタメオオメマシマシカラメマシオオメ、、触れると呪詛のような言葉が脳に直接流れ込んでくる。" },
         { id: 69, name: "角が汚れたプリント", rarity: 5,
-          desc: "チョーク触った手を舐めてプリントめくりする先生が渡してきたプリント。チョークの粉とよだれのコントラストが美しい" }
+          desc: "チョーク触った手を舐めてプリントめくりする先生が渡してきたプリント。チョークの粉とよだれのコントラストが美しい" },
+        { id: 70, name: "月影のレイピア", rarity: 5, selection: "sword", weekday: 1,
+          desc: "月の光のように静かな輝きを放つ宝剣。刀身にあしらわれたムーンストーンが美しく煌めいている。（月曜日限定）" },
+        { id: 71, name: "烈火のグレートソード", rarity: 5, selection: "sword", weekday: 2,
+          desc: "燃え上がる炎のように強烈な輝きを放つ宝剣。刀身にあしらわれたガーネットが美しく煌めいている。（火曜日限定）" },
+        { id: 72, name: "千山万水", rarity: 5, selection: "sword", weekday: 3,
+          desc: "流れる水のように澄んだ輝きを放つ宝剣。刀身にあしらわれた翡翠が美しく煌めいている。（水曜日限定）" },
+        { id: 73, name: "大樹の双剣", rarity: 5, selection: "sword", weekday: 4,
+          desc: "そびえ立つ大木のように重厚な輝きを放つ宝剣。刀身にあしらわれたタンザナイトが美しく煌めいている。（木曜日限定）" },
+        { id: 74, name: "大太刀•金銀爛漫", rarity: 5, selection: "sword", weekday: 5,
+          desc: "絢爛な黄金のように華やかな輝きを放つ宝剣。刀身にあしらわれたエメラルドが美しく煌めいている。（金曜日限定）" },
+        { id: 75, name: "惑星喰らい", rarity: 5, selection: "sword", weekday: 6,
+          desc: "謎に包まれた宇宙のようにミステリアスな輝きを放つ宝剣。刀身にあしらわれた黒曜石が美しく煌めいている。（土曜日限定）" },
+        { id: 76, name: "陽光のシャムシール", rarity: 5, selection: "sword", weekday: 0,
+          desc: "全てを照らす日光のように神々しい輝きを放つ宝剣。刀身にあしらわれたダイヤモンドが美しく煌めいている。（日曜日限定）" }
       ];
 
       /* ================= セレクション（コレクション枠組み） =================
@@ -1496,7 +1561,8 @@
          新しいセレクションはここに1行足して、アイテムに selection を付ければよい。 */
       var SELECTIONS = {
         cat: { name: "猫セレクション" },
-        dopa: { name: "ドパガキセレクション" }
+        dopa: { name: "ドパガキセレクション" },
+        sword: { name: "宝剣セレクション" }
       };
       function selectionOf(t) {
         return (t && t.selection && SELECTIONS[t.selection]) ? SELECTIONS[t.selection] : null;
@@ -1510,12 +1576,34 @@
       function selectionStampSVG(t, size) {
         if (t && t.selection === "cat") return catFaceSVG(size);
         if (t && t.selection === "dopa") return syringeSVG(size);
+        if (t && t.selection === "sword") return swordInRockSVG(size);
         return "";
       }
-      /* 一覧セルの上部に出すモチーフ装飾のクラス（猫＝猫耳、ドパガキ＝枠から滴る緑の液体） */
+      /* 一覧セルに出すモチーフ装飾のクラス（猫＝猫耳、ドパガキ＝枠から滴る緑の液体、宝剣＝宝石ちりばめ枠＋上下に逆向きの剣） */
       function selectionMotifClass(t) {
         if (t && t.selection === "dopa") return "sel-drips";
+        if (t && t.selection === "sword") return "sel-swordframe";
         return "sel-ears";
+      }
+      /* 岩に刺さった豪華な剣。宝剣セレクションのスタンプ */
+      function swordInRockSVG(size) {
+        return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 48 48" aria-hidden="true">' +
+          '<defs><linearGradient id="swrock-blade" x1="0" y1="0" x2="0" y2="1">' +
+          '<stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#c3d3e2"/>' +
+          '</linearGradient>' +
+          '<linearGradient id="swrock-gold" x1="0" y1="0" x2="0" y2="1">' +
+          '<stop offset="0" stop-color="#ffe98a"/><stop offset="1" stop-color="#dfa113"/>' +
+          '</linearGradient></defs>' +
+          '<circle cx="24" cy="4.6" r="3" fill="#e33" stroke="url(#swrock-gold)" stroke-width="1.6"/>' +
+          '<rect x="22.2" y="7.4" width="3.6" height="7.6" rx="1.6" fill="#6b4423" stroke="#4a2c12" stroke-width="1.2"/>' +
+          '<rect x="14.6" y="14.6" width="18.8" height="4" rx="2" fill="url(#swrock-gold)" stroke="#b97e0e" stroke-width="1.4"/>' +
+          '<circle cx="24" cy="16.6" r="1.9" fill="#5bc8e8" stroke="#2f7ea6" stroke-width="0.9"/>' +
+          '<path d="M21.4 18.6 L26.6 18.6 L25.2 31 L24 34 L22.8 31 Z" fill="url(#swrock-blade)" stroke="#8a97a5" stroke-width="1.4" stroke-linejoin="round"/>' +
+          '<path d="M7 42 L12.5 31.5 L20 28.6 L28 28.6 L35.5 31.5 L41 42 Z" fill="#93a1af" stroke="#5f6b78" stroke-width="2" stroke-linejoin="round"/>' +
+          '<path d="M15 36.5 L21 33.5 M29 34.5 L34 37" stroke="#5f6b78" stroke-width="1.6" stroke-linecap="round" opacity="0.7"/>' +
+          '<path d="M10 24 l1.4 3.2 3.2 1.4 -3.2 1.4 -1.4 3.2 -1.4 -3.2 -3.2 -1.4 3.2 -1.4 Z" fill="#f5c33b"/>' +
+          '<path d="M38.5 20 l1.1 2.6 2.6 1.1 -2.6 1.1 -1.1 2.6 -1.1 -2.6 -2.6 -1.1 2.6 -1.1 Z" fill="#f5c33b"/>' +
+          '</svg>';
       }
       /* 緑の液体が入った注射器（斜め向き）。ドパガキセレクションのスタンプ */
       function syringeSVG(size) {
@@ -1629,7 +1717,9 @@
         { key: "cat", name: "猫セレクション制覇バッジ", items: [37, 38, 39, 40, 41], art: "cat",
           note: "猫セレクションのアイテムを全部集めた証！画面左上の名前をタップしてバッジ設定を開くと、このバッジを名前の横に付けられるよ。" },
         { key: "dopa", name: "ドパガキセレクション制覇バッジ", items: [55, 56, 57, 58, 59], art: "dopa",
-          note: "ドパガキセレクションのアイテムを全部集めた証！画面左上の名前をタップしてバッジ設定を開くと、このバッジを名前の横に付けられるよ。" }
+          note: "ドパガキセレクションのアイテムを全部集めた証！画面左上の名前をタップしてバッジ設定を開くと、このバッジを名前の横に付けられるよ。" },
+        { key: "sword", name: "宝剣セレクション制覇バッジ", items: [70, 71, 72, 73, 74, 75, 76], art: "sword",
+          note: "宝剣セレクションのアイテムを全部集めた証！画面左上の名前をタップしてバッジ設定を開くと、このバッジを名前の横に付けられるよ。" }
       ];
       function specialEquipKey(def) { return "special:" + def.key; }
       function specialBadgeByEquipKey(key) {
@@ -1749,14 +1839,68 @@
           '<text x="50" y="84" text-anchor="middle" font-family="\'Arial Rounded MT Bold\',\'Hiragino Maru Gothic ProN\',\'Hiragino Sans\',sans-serif" font-size="10" font-weight="800" letter-spacing="0.4" fill="#0d5a74" stroke="#ffffff" stroke-width="1.6" paint-order="stroke" stroke-linejoin="round">complete！</text>' +
           '</svg>';
       }
+      /* 宝剣セレクション制覇バッジ：7本の宝剣が扇型に並んだシルエット型バッジ（持ち手＝柄が上、刃は下の中心に集まる）。
+         枠は虹色グラデーションにし、その外側にクリスタルの外枠を重ねる二重構造は既存の限定バッジと揃える。
+         下部のクリスタルの帯＋「complete！」の文字（フォント・サイズは猫／ドパガキバッジと同一）。
+         後光アニメーションは specialBadgeHTML 側で付ける .sword-halo / .sword-rays（ゴッドバッジと同系統）が担う。
+         扇の剣は左から月・火・水・木・金・土・日の順で、各剣の刃と宝石の色を再現する。 */
+      function swordBadgeSVG(size) {
+        var silhouette = 'M16 80 L16 52 C16 28 32 11 50 11 C68 11 84 28 84 52 L84 80 C68 87 32 87 16 80 Z';
+        var blades = ["#f4f8ff", "#e8452c", "#a5dcf7", "#a9e6a1", "#f5c33b", "#ffffff", "#ff9a3c"];
+        var gems = ["#a5dcf7", "#d21f3c", "#b7e26b", "#5b7fe0", "#2fae6a", "#222222", "#ffffff"];
+        var angles = [-48, -32, -16, 0, 16, 32, 48];
+        var swords = "";
+        for (var i = 0; i < 7; i++) {
+          swords += '<g transform="rotate(' + angles[i] + ' 50 72)">' +
+            '<path d="M47.4 31 L52.6 31 L51.1 57 L50 65 L48.9 57 Z" fill="' + blades[i] + '" stroke="#20242e" stroke-width="0.9" stroke-linejoin="round"/>' +
+            '<rect x="43.2" y="27.6" width="13.6" height="3.2" rx="1.6" fill="url(#swordbadge-gold)" stroke="#b97e0e" stroke-width="0.9"/>' +
+            '<rect x="48.5" y="20.4" width="3" height="7.2" rx="1.4" fill="#6b4423" stroke="#4a2c12" stroke-width="0.8"/>' +
+            '<circle cx="50" cy="17.8" r="2.7" fill="' + gems[i] + '" stroke="url(#swordbadge-gold)" stroke-width="1.3"/>' +
+            '</g>';
+        }
+        return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 100 100" aria-hidden="true">' +
+          '<defs>' +
+          '<linearGradient id="swordbadge-gold" x1="0" y1="0" x2="0" y2="1">' +
+          '<stop offset="0" stop-color="#ffe98a"/><stop offset="0.55" stop-color="#f7c948"/><stop offset="1" stop-color="#e09c0e"/>' +
+          '</linearGradient>' +
+          '<linearGradient id="swordbadge-crystal" x1="0" y1="0" x2="0" y2="1">' +
+          '<stop offset="0" stop-color="#ffffff"/><stop offset="0.55" stop-color="#d9f4fd"/><stop offset="1" stop-color="#a5dcf7"/>' +
+          '</linearGradient>' +
+          '<linearGradient id="swordbadge-rainbow" x1="0" y1="0" x2="1" y2="1">' +
+          '<stop offset="0" stop-color="#ff6b81"/><stop offset="0.2" stop-color="#ffa94d"/><stop offset="0.4" stop-color="#ffe066"/><stop offset="0.6" stop-color="#8ce99a"/><stop offset="0.8" stop-color="#66d9e8"/><stop offset="1" stop-color="#b197fc"/>' +
+          '</linearGradient>' +
+          '<linearGradient id="swordbadge-sky" x1="0" y1="0" x2="0" y2="1">' +
+          '<stop offset="0" stop-color="#3a2a5e"/><stop offset="1" stop-color="#171029"/>' +
+          '</linearGradient>' +
+          '</defs>' +
+          /* 外枠：クリスタルのアウトライン（シルエットを一回り大きくした層） */
+          '<g transform="translate(50 50) scale(1.13) translate(-50 -50)">' +
+          '<path d="' + silhouette + '" fill="url(#swordbadge-crystal)" stroke="#8ecfeb" stroke-width="1.6" stroke-linejoin="round"/>' +
+          '</g>' +
+          /* 本体：夜空色の地＋虹色の内枠 */
+          '<path d="' + silhouette + '" fill="url(#swordbadge-sky)" stroke="url(#swordbadge-rainbow)" stroke-width="2.8" stroke-linejoin="round"/>' +
+          /* 星屑 */
+          '<g fill="#ffe98a"><circle cx="27" cy="30" r="1.1"/><circle cx="74" cy="24" r="1.3"/><circle cx="66" cy="42" r="0.9"/><circle cx="31" cy="48" r="0.9"/></g>' +
+          /* 扇型に並ぶ7本の宝剣（持ち手が上） */
+          swords +
+          /* 下部のクリスタルの帯 */
+          '<path d="M26.5 76 A35.03 35.03 0 0 0 73.5 76 C65 80.5 35 80.5 26.5 76 Z" fill="url(#swordbadge-crystal)" opacity="0.95"/>' +
+          /* complete！（帯に重ねて配置。猫／ドパガキバッジとフォント・サイズを統一） */
+          '<text x="50" y="84" text-anchor="middle" font-family="\'Arial Rounded MT Bold\',\'Hiragino Maru Gothic ProN\',\'Hiragino Sans\',sans-serif" font-size="10" font-weight="800" letter-spacing="0.4" fill="#0d5a74" stroke="#ffffff" stroke-width="1.6" paint-order="stroke" stroke-linejoin="round">complete！</text>' +
+          '</svg>';
+      }
       function specialBadgeSVG(def, size) {
         if (def && def.art === "dopa") return dopaBadgeSVG(size);
+        if (def && def.art === "sword") return swordBadgeSVG(size);
         if (def && def.art === "cat") return catBadgeSVG(size);
         return catBadgeSVG(size);
       }
       function specialBadgeHTML(def, size) {
-        return '<span class="special-badge" style="width:' + size + "px;height:" + size + 'px" role="img" aria-label="' +
-          def.name + '">' + specialBadgeSVG(def, size) + "</span>";
+        var isSword = def && def.art === "sword";
+        return '<span class="special-badge' + (isSword ? " sword-badge" : "") + '" style="width:' + size + "px;height:" + size + 'px" role="img" aria-label="' +
+          def.name + '">' +
+          (isSword ? '<span class="sword-halo"></span><span class="sword-rays"></span>' : "") +
+          specialBadgeSVG(def, size) + "</span>";
       }
       /* 装備中バッジ（通常／限定 共通）の表示HTML */
       function anyBadgeHTML(b, size) {
@@ -1777,9 +1921,16 @@
         if (r < 99.8) return 5;
         return 6;
       }
+      /* 曜日限定アイテム（weekday を持つ宝剣）は、端末のローカル日時の曜日が
+         対応する曜日のときだけ排出プールに入る。それ以外は通常通り全アイテムが対象。
+         曜日は Date.getDay() の値（0=日曜〜6=土曜）でアイテム側に持たせている */
+      function isAvailableToday(t) {
+        if (!t || typeof t.weekday !== "number") return true;
+        return t.weekday === new Date().getDay();
+      }
       function rollNext() {
         var rar = rollRarity();
-        var pool = TISSUES.filter(function (t) { return t.rarity === rar; });
+        var pool = TISSUES.filter(function (t) { return t.rarity === rar && isAvailableToday(t); });
         if (pool.length === 0) { rar = 1; pool = TISSUES.filter(function (t) { return t.rarity === 1; }); }
         return { rarity: rar, id: pool[Math.floor(Math.random() * pool.length)].id };
       }
@@ -2735,6 +2886,141 @@
             '<path d="M112 42 C110 48 110 52 112 56 C114 52 114 48 112 42 Z" fill="#7db3e0" opacity="0.7"/>' +
             '<path d="M28 96 l1.8 4.4 4.4 1.8 -4.4 1.8 -1.8 4.4 -1.8 -4.4 -4.4 -1.8 4.4 -1.8 Z" fill="#f5c33b"/>' +
             '<path d="M132 100 l1.4 3.4 3.4 1.4 -3.4 1.4 -1.4 3.4 -1.4 -3.4 -3.4 -1.4 3.4 -1.4 Z" fill="#f5c33b"/>' +
+            '</svg>';
+        }
+        if (t.id === 70) { // 月影のレイピア：黄色のオーラを纏った白いレイピア＋水色の宝石（月曜限定）
+          var h70 = Math.round(w * 0.78);
+          return '<svg width="' + w + '" height="' + h70 + '" viewBox="0 0 160 125" aria-hidden="true">' +
+            '<ellipse cx="80" cy="62" rx="64" ry="50" fill="#ffe066" opacity="0.38"/>' +
+            '<ellipse cx="80" cy="62" rx="44" ry="34" fill="#ffd94d" opacity="0.35"/>' +
+            '<path d="M56 92 L124 13 L128 17 L60 96 Z" fill="#ffffff" stroke="#aebccb" stroke-width="2.6" stroke-linejoin="round"/>' +
+            '<path d="M62 90 L120 22" stroke="#d7e3ee" stroke-width="1.6"/>' +
+            '<circle cx="52" cy="97" r="13.5" fill="none" stroke="#e9a820" stroke-width="3.6"/>' +
+            '<path d="M40 89 A13.5 13.5 0 0 0 64 105" fill="none" stroke="#b97e0e" stroke-width="2.2"/>' +
+            '<path d="M52 97 L39 110" stroke="#6b4423" stroke-width="7" stroke-linecap="round"/>' +
+            '<circle cx="35" cy="113" r="5" fill="#f5c33b" stroke="#b97e0e" stroke-width="2"/>' +
+            '<path d="M52 90 l4.4 6.4 -4.4 6.4 -4.4 -6.4 Z" fill="#7fd4f7" stroke="#2f7ea6" stroke-width="1.6" stroke-linejoin="round"/>' +
+            '<path d="M30 26 l2 4.8 4.8 2 -4.8 2 -2 4.8 -2 -4.8 -4.8 -2 4.8 -2 Z" fill="#fff3b0"/>' +
+            '<path d="M132 84 l1.7 4 4 1.7 -4 1.7 -1.7 4 -1.7 -4 -4 -1.7 4 -1.7 Z" fill="#fff3b0"/>' +
+            '<circle cx="118" cy="104" r="2.6" fill="#ffe066"/>' +
+            '</svg>';
+        }
+        if (t.id === 71) { // 烈火のグレートソード：オレンジのオーラを纏った赤い両手大剣＋赤い宝石（火曜限定）
+          var h71 = Math.round(w * 0.78);
+          return '<svg width="' + w + '" height="' + h71 + '" viewBox="0 0 160 125" aria-hidden="true">' +
+            '<defs><linearGradient id="greatblade" x1="0" y1="0" x2="0" y2="1">' +
+            '<stop offset="0" stop-color="#ff8a5c"/><stop offset="0.55" stop-color="#e83a1e"/><stop offset="1" stop-color="#c1121f"/>' +
+            '</linearGradient></defs>' +
+            '<ellipse cx="80" cy="62" rx="64" ry="50" fill="#ff9a3c" opacity="0.4"/>' +
+            '<ellipse cx="80" cy="62" rx="44" ry="34" fill="#ff7b00" opacity="0.32"/>' +
+            '<path d="M98 4 L112 20 L96 76 L68 82 L78 24 Z" fill="url(#greatblade)" stroke="#8f1414" stroke-width="3.4" stroke-linejoin="round"/>' +
+            '<path d="M93 18 L84 70" stroke="#ffb59d" stroke-width="3" opacity="0.75"/>' +
+            '<g transform="rotate(-7 80 84)">' +
+            '<rect x="46" y="79" width="68" height="10" rx="5" fill="#4a4a55" stroke="#23232b" stroke-width="2.6"/>' +
+            '<circle cx="48" cy="84" r="5.4" fill="#f5c33b" stroke="#b97e0e" stroke-width="2"/>' +
+            '<circle cx="112" cy="84" r="5.4" fill="#f5c33b" stroke="#b97e0e" stroke-width="2"/>' +
+            '<rect x="74" y="89" width="12" height="25" rx="4" fill="#6b2418" stroke="#40150d" stroke-width="2.4"/>' +
+            '<path d="M74 96 h12 M74 103 h12" stroke="#40150d" stroke-width="2"/>' +
+            '</g>' +
+            '<circle cx="79" cy="118" r="6.4" fill="#f5c33b" stroke="#b97e0e" stroke-width="2.4"/>' +
+            '<path d="M80 77 l5 6.4 -5 6.4 -5 -6.4 Z" fill="#ff2d55" stroke="#8f0f2e" stroke-width="1.6" stroke-linejoin="round"/>' +
+            '<path d="M34 66 C30 56 38 52 36 44 C44 50 46 58 42 66 C40 70 36 70 34 66 Z" fill="#ff9a3c"/>' +
+            '<path d="M124 52 C121 44 128 40 126 33 C133 38 135 45 131 52 C129 55 126 55 124 52 Z" fill="#ffb03a"/>' +
+            '<path d="M40 100 l1.8 4.2 4.2 1.8 -4.2 1.8 -1.8 4.2 -1.8 -4.2 -4.2 -1.8 4.2 -1.8 Z" fill="#ffd94d"/>' +
+            '</svg>';
+        }
+        if (t.id === 72) { // 千山万水：青色のオーラを纏った薄い水色の日本刀＋黄緑の宝石（水曜限定）
+          var h72 = Math.round(w * 0.78);
+          return '<svg width="' + w + '" height="' + h72 + '" viewBox="0 0 160 125" aria-hidden="true">' +
+            '<ellipse cx="80" cy="62" rx="64" ry="50" fill="#4dabf7" opacity="0.36"/>' +
+            '<ellipse cx="80" cy="62" rx="44" ry="34" fill="#74c0fc" opacity="0.32"/>' +
+            '<path d="M40 102 C64 62 98 34 130 18 L134 24 C102 44 70 72 48 106 Z" fill="#cdeffd" stroke="#5aa7dd" stroke-width="3" stroke-linejoin="round"/>' +
+            '<path d="M48 100 C70 66 100 40 126 25" fill="none" stroke="#ffffff" stroke-width="2.2" opacity="0.85"/>' +
+            '<ellipse cx="38" cy="104" rx="11" ry="5.4" fill="#b08954" stroke="#8a5a2b" stroke-width="2.4" transform="rotate(-48 38 104)"/>' +
+            '<path d="M34 106 L20 118" stroke="#2e3a67" stroke-width="9" stroke-linecap="round"/>' +
+            '<path d="M28 108 l4 4 M24 112 l4 4" stroke="#dfe6f2" stroke-width="1.8"/>' +
+            '<path d="M84 52 l4.6 6.6 -4.6 6.6 -4.6 -6.6 Z" fill="#b7e26b" stroke="#6da544" stroke-width="1.6" stroke-linejoin="round"/>' +
+            '<path d="M30 70 C44 60 58 76 74 66 C88 58 100 70 116 60" fill="none" stroke="#74c0fc" stroke-width="3" stroke-linecap="round" opacity="0.8"/>' +
+            '<path d="M124 92 C124 92 117 101 117 106 a7 7 0 0 0 14 0 C131 101 124 92 124 92 Z" fill="#4dabf7" opacity="0.85"/>' +
+            '<path d="M36 22 l1.8 4.4 4.4 1.8 -4.4 1.8 -1.8 4.4 -1.8 -4.4 -4.4 -1.8 4.4 -1.8 Z" fill="#d3f4ff"/>' +
+            '</svg>';
+        }
+        if (t.id === 73) { // 大樹の双剣：緑色のオーラを纏った薄い緑の双剣＋青色の宝石（木曜限定）
+          var h73 = Math.round(w * 0.78);
+          return '<svg width="' + w + '" height="' + h73 + '" viewBox="0 0 160 125" aria-hidden="true">' +
+            '<ellipse cx="80" cy="62" rx="64" ry="50" fill="#69db7c" opacity="0.38"/>' +
+            '<ellipse cx="80" cy="62" rx="44" ry="34" fill="#51cf66" opacity="0.3"/>' +
+            '<path d="M52 88 L110 14 L115 18 L60 94 Z" fill="#c9f2c0" stroke="#5da85f" stroke-width="2.8" stroke-linejoin="round"/>' +
+            '<path d="M108 88 L50 14 L45 18 L100 94 Z" fill="#d9f7d0" stroke="#5da85f" stroke-width="2.8" stroke-linejoin="round"/>' +
+            '<rect x="42" y="86" width="20" height="6.4" rx="3" fill="#f5c33b" stroke="#b97e0e" stroke-width="2" transform="rotate(52 52 89)"/>' +
+            '<rect x="98" y="86" width="20" height="6.4" rx="3" fill="#f5c33b" stroke="#b97e0e" stroke-width="2" transform="rotate(-52 108 89)"/>' +
+            '<path d="M46 96 L34 110" stroke="#5a4020" stroke-width="7" stroke-linecap="round"/>' +
+            '<path d="M114 96 L126 110" stroke="#5a4020" stroke-width="7" stroke-linecap="round"/>' +
+            '<circle cx="31" cy="113" r="4.6" fill="#8a5a2b" stroke="#5a3413" stroke-width="1.8"/>' +
+            '<circle cx="129" cy="113" r="4.6" fill="#8a5a2b" stroke="#5a3413" stroke-width="1.8"/>' +
+            '<circle cx="55" cy="90" r="4" fill="#4dabf7" stroke="#1c6fb8" stroke-width="1.6"/>' +
+            '<circle cx="105" cy="90" r="4" fill="#4dabf7" stroke="#1c6fb8" stroke-width="1.6"/>' +
+            '<path d="M24 40 C30 32 40 32 44 38 C38 44 28 46 24 40 Z" fill="#51cf66"/>' +
+            '<path d="M136 40 C130 32 120 32 116 38 C122 44 132 46 136 40 Z" fill="#51cf66"/>' +
+            '<path d="M80 108 l1.8 4.2 4.2 1.8 -4.2 1.8 -1.8 4.2 -1.8 -4.2 -4.2 -1.8 4.2 -1.8 Z" fill="#d9f7d0"/>' +
+            '</svg>';
+        }
+        if (t.id === 74) { // 大太刀•金銀爛漫：銀色のオーラを纏った金色の長い日本刀＋緑色の宝石（金曜限定）
+          var h74 = Math.round(w * 0.78);
+          return '<svg width="' + w + '" height="' + h74 + '" viewBox="0 0 160 125" aria-hidden="true">' +
+            '<defs><linearGradient id="odachiblade" x1="0" y1="0" x2="1" y2="0">' +
+            '<stop offset="0" stop-color="#dfa113"/><stop offset="0.5" stop-color="#ffe98a"/><stop offset="1" stop-color="#f5c33b"/>' +
+            '</linearGradient></defs>' +
+            '<ellipse cx="80" cy="62" rx="66" ry="50" fill="#dfe5ec" opacity="0.65"/>' +
+            '<ellipse cx="80" cy="62" rx="46" ry="34" fill="#f4f7fa" opacity="0.6"/>' +
+            '<path d="M20 94 C60 64 106 40 148 22 L151 30 C108 50 64 76 28 100 Z" fill="url(#odachiblade)" stroke="#b97e0e" stroke-width="3" stroke-linejoin="round"/>' +
+            '<path d="M30 94 C66 68 108 46 142 30" fill="none" stroke="#fff6cf" stroke-width="2.2" opacity="0.9"/>' +
+            '<ellipse cx="20" cy="97" rx="11" ry="5.6" fill="#e8ecf2" stroke="#8a97a5" stroke-width="2.4" transform="rotate(-38 20 97)"/>' +
+            '<path d="M16 100 L6 112" stroke="#7a1f2b" stroke-width="9" stroke-linecap="round"/>' +
+            '<path d="M84 50 l4.8 6.8 -4.8 6.8 -4.8 -6.8 Z" fill="#2fae6a" stroke="#14784a" stroke-width="1.6" stroke-linejoin="round"/>' +
+            '<path d="M44 18 l2 4.8 4.8 2 -4.8 2 -2 4.8 -2 -4.8 -4.8 -2 4.8 -2 Z" fill="#ffffff" stroke="#aebccb" stroke-width="1.2" stroke-linejoin="round"/>' +
+            '<path d="M128 92 l1.8 4.2 4.2 1.8 -4.2 1.8 -1.8 4.2 -1.8 -4.2 -4.2 -1.8 4.2 -1.8 Z" fill="#ffffff" stroke="#aebccb" stroke-width="1.1" stroke-linejoin="round"/>' +
+            '<circle cx="104" cy="96" r="2.6" fill="#e8ecf2"/>' +
+            '<circle cx="58" cy="106" r="2.2" fill="#dfe5ec"/>' +
+            '</svg>';
+        }
+        if (t.id === 75) { // 惑星喰らい：黒いオーラを纏った白の大剣（長方形の刀身）＋土星リングの鍔＋黒の宝石（土曜限定）
+          var h75 = Math.round(w * 0.78);
+          return '<svg width="' + w + '" height="' + h75 + '" viewBox="0 0 160 125" aria-hidden="true">' +
+            '<ellipse cx="80" cy="62" rx="65" ry="51" fill="#241b33" opacity="0.55"/>' +
+            '<ellipse cx="80" cy="62" rx="45" ry="35" fill="#3a2a55" opacity="0.5"/>' +
+            '<g fill="#ffffff"><circle cx="34" cy="34" r="1.8"/><circle cx="126" cy="26" r="1.5"/><circle cx="118" cy="102" r="1.8"/><circle cx="42" cy="96" r="1.4"/><circle cx="98" cy="112" r="1.3"/></g>' +
+            '<path d="M84 8 L108 12 L94 76 L68 74 Z" fill="#ffffff" stroke="#8a97a5" stroke-width="3.2" stroke-linejoin="round"/>' +
+            '<path d="M88 16 L82 68" stroke="#d7e3ee" stroke-width="2.6"/>' +
+            '<path d="M90 30 l5.4 7.4 -5.4 7.4 -5.4 -7.4 Z" fill="#17141f" stroke="#4a4458" stroke-width="1.6" stroke-linejoin="round"/>' +
+            '<ellipse cx="80" cy="82" rx="27" ry="8.4" fill="none" stroke="#f5c33b" stroke-width="4" transform="rotate(-11 80 82)"/>' +
+            '<circle cx="80" cy="82" r="7.4" fill="#f5c33b" stroke="#b97e0e" stroke-width="2.4"/>' +
+            '<path d="M78 90 L70 109" stroke="#2b2140" stroke-width="9" stroke-linecap="round"/>' +
+            '<circle cx="68" cy="113" r="5" fill="#17141f" stroke="#4a4458" stroke-width="2"/>' +
+            '<path d="M30 62 l1.7 4 4 1.7 -4 1.7 -1.7 4 -1.7 -4 -4 -1.7 4 -1.7 Z" fill="#c3a6ff"/>' +
+            '<path d="M132 58 l1.5 3.5 3.5 1.5 -3.5 1.5 -1.5 3.5 -1.5 -3.5 -3.5 -1.5 3.5 -1.5 Z" fill="#c3a6ff"/>' +
+            '</svg>';
+        }
+        if (t.id === 76) { // 陽光のシャムシール：白いオーラを纏ったオレンジ色の湾曲剣＋透明な宝石（日曜限定）
+          var h76 = Math.round(w * 0.78);
+          return '<svg width="' + w + '" height="' + h76 + '" viewBox="0 0 160 125" aria-hidden="true">' +
+            '<defs><linearGradient id="shamblade" x1="0" y1="0" x2="1" y2="0">' +
+            '<stop offset="0" stop-color="#ffb03a"/><stop offset="1" stop-color="#f07600"/>' +
+            '</linearGradient></defs>' +
+            '<ellipse cx="80" cy="62" rx="65" ry="51" fill="#ffedb0" opacity="0.8"/>' +
+            '<ellipse cx="80" cy="62" rx="45" ry="35" fill="#fff6cf" opacity="0.85"/>' +
+            '<g stroke="#f5c33b" stroke-width="3" stroke-linecap="round" opacity="0.85">' +
+            '<path d="M80 4 V14 M38 12 L44 20 M122 12 L116 20 M18 40 L27 44 M142 40 L133 44"/>' +
+            '</g>' +
+            '<path d="M42 100 C64 60 100 36 134 28 C104 50 74 74 52 104 Z" fill="url(#shamblade)" stroke="#b85c00" stroke-width="3" stroke-linejoin="round"/>' +
+            '<path d="M54 96 C74 64 102 44 126 34" fill="none" stroke="#ffd9a0" stroke-width="2.2" opacity="0.9"/>' +
+            '<path d="M30 92 C36 88 44 90 46 96 C40 102 32 100 30 92 Z" fill="#f5c33b" stroke="#b97e0e" stroke-width="2.2" stroke-linejoin="round"/>' +
+            '<path d="M38 100 L24 114" stroke="#5a3413" stroke-width="9" stroke-linecap="round"/>' +
+            '<circle cx="21" cy="117" r="4.8" fill="#f5c33b" stroke="#b97e0e" stroke-width="2"/>' +
+            '<path d="M58 78 l5.6 8 -5.6 8 -5.6 -8 Z" fill="#ffffff" stroke="#9fd8e8" stroke-width="1.8" stroke-linejoin="round" opacity="0.95"/>' +
+            '<path d="M58 81.5 V90.5 M54.5 86 H61.5" stroke="#9fd8e8" stroke-width="1.2"/>' +
+            '<path d="M112 96 l1.8 4.2 4.2 1.8 -4.2 1.8 -1.8 4.2 -1.8 -4.2 -4.2 -1.8 4.2 -1.8 Z" fill="#f5c33b"/>' +
+            '<path d="M36 30 l1.6 3.8 3.8 1.6 -3.8 1.6 -1.6 3.8 -1.6 -3.8 -3.8 -1.6 3.8 -1.6 Z" fill="#ffe98a"/>' +
             '</svg>';
         }
         // No.3 デスノートの切れ端（白い紙切れ）
