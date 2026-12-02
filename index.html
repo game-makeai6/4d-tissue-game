@@ -708,17 +708,20 @@
         filter: drop-shadow(0 1px 1px rgba(20, 110, 50, 0.3));
       }
       /* 一覧：セレクション枠の宝剣モチーフ（宝剣セレクション用。枠の色はレア度ごとのまま＝★5の虹色。
-         枠の四隅と左右の中央に宝石を散りばめ、枠の上に剣1本（切っ先は左向き）、
-         枠の下に剣1本（切っ先は右向き＝上の剣と逆方向）を配置する） */
+         枠の縁に小さめの宝石を散りばめ、枠の上に剣1本（切っ先は左向き）、
+         枠の下に剣1本（切っ先は右向き＝上の剣と逆方向）を配置する。
+         宝石の置き場所はセルの中身と被らない所に限定する：上の2つは上の剣より下・「No.」の行の左右、
+         左右の2つはアイコンの横（セレクション名の行より上）、左下は隅、
+         右下の1つは右下スタンプの真上（スタンプとは間隔を空ける）） */
       .zukan-cell .sel-swordframe {
         position: absolute; inset: 0; z-index: 3; pointer-events: none; border-radius: 18px;
         background:
-          radial-gradient(circle at 11px 11px, #ffffff 0 1.3px, #ff6b81 2px 4.4px, transparent 5.6px),
-          radial-gradient(circle at calc(100% - 11px) 11px, #ffffff 0 1.3px, #66d9e8 2px 4.4px, transparent 5.6px),
-          radial-gradient(circle at 11px calc(100% - 11px), #ffffff 0 1.3px, #8ce99a 2px 4.4px, transparent 5.6px),
-          radial-gradient(circle at calc(100% - 11px) calc(100% - 11px), #ffffff 0 1.3px, #b197fc 2px 4.4px, transparent 5.6px),
-          radial-gradient(circle at 11px 50%, #ffffff 0 1.3px, #f5c33b 2px 4.4px, transparent 5.6px),
-          radial-gradient(circle at calc(100% - 11px) 50%, #ffffff 0 1.3px, #ffa94d 2px 4.4px, transparent 5.6px);
+          radial-gradient(circle at 10px 15px, #ffffff 0 1.1px, #ff6b81 1.7px 3.7px, transparent 4.7px),
+          radial-gradient(circle at calc(100% - 10px) 15px, #ffffff 0 1.1px, #66d9e8 1.7px 3.7px, transparent 4.7px),
+          radial-gradient(circle at 10px calc(100% - 10px), #ffffff 0 1.1px, #8ce99a 1.7px 3.7px, transparent 4.7px),
+          radial-gradient(circle at calc(100% - 10px) calc(100% - 44px), #ffffff 0 1.1px, #b197fc 1.7px 3.7px, transparent 4.7px),
+          radial-gradient(circle at 10px 36%, #ffffff 0 1.1px, #f5c33b 1.7px 3.7px, transparent 4.7px),
+          radial-gradient(circle at calc(100% - 10px) 36%, #ffffff 0 1.1px, #ffa94d 1.7px 3.7px, transparent 4.7px);
       }
       .zukan-cell .sel-swordframe::before, .zukan-cell .sel-swordframe::after {
         content: ""; position: absolute; left: 50%; width: 86px; height: 19px;
@@ -2929,7 +2932,7 @@
             '<path d="M40 100 l1.8 4.2 4.2 1.8 -4.2 1.8 -1.8 4.2 -1.8 -4.2 -4.2 -1.8 4.2 -1.8 Z" fill="#ffd94d"/>' +
             '</svg>';
         }
-        if (t.id === 72) { // 千山万水：青色のオーラを纏った薄い水色の日本刀＋黄緑の宝石（水曜限定）
+        if (t.id === 72) { // 千山万水：青色のオーラを纏った薄い水色の日本刀＋黄緑の宝石＋刀の横に紺の鞘（水曜限定）
           var h72 = Math.round(w * 0.78);
           return '<svg width="' + w + '" height="' + h72 + '" viewBox="0 0 160 125" aria-hidden="true">' +
             '<ellipse cx="80" cy="62" rx="64" ry="50" fill="#4dabf7" opacity="0.36"/>' +
@@ -2939,6 +2942,9 @@
             '<ellipse cx="38" cy="104" rx="11" ry="5.4" fill="#b08954" stroke="#8a5a2b" stroke-width="2.4" transform="rotate(-48 38 104)"/>' +
             '<path d="M34 106 L20 118" stroke="#2e3a67" stroke-width="9" stroke-linecap="round"/>' +
             '<path d="M28 108 l4 4 M24 112 l4 4" stroke="#dfe6f2" stroke-width="1.8"/>' +
+            '<path d="M50 112 C74 72 108 44 140 29 L145 36 C112 52 80 80 58 120 Z" fill="#2c3a63" stroke="#1b2547" stroke-width="2.4" stroke-linejoin="round"/>' +
+            '<path d="M57 110 C79 75 109 50 136 36" fill="none" stroke="#7fb2e8" stroke-width="1.8" opacity="0.65"/>' +
+            '<ellipse cx="53" cy="114" rx="6.5" ry="3.4" fill="#f5c33b" stroke="#b97e0e" stroke-width="1.4" transform="rotate(-38 53 114)"/>' +
             '<path d="M84 52 l4.6 6.6 -4.6 6.6 -4.6 -6.6 Z" fill="#b7e26b" stroke="#6da544" stroke-width="1.6" stroke-linejoin="round"/>' +
             '<path d="M30 70 C44 60 58 76 74 66 C88 58 100 70 116 60" fill="none" stroke="#74c0fc" stroke-width="3" stroke-linecap="round" opacity="0.8"/>' +
             '<path d="M124 92 C124 92 117 101 117 106 a7 7 0 0 0 14 0 C131 101 124 92 124 92 Z" fill="#4dabf7" opacity="0.85"/>' +
@@ -2965,23 +2971,27 @@
             '<path d="M80 108 l1.8 4.2 4.2 1.8 -4.2 1.8 -1.8 4.2 -1.8 -4.2 -4.2 -1.8 4.2 -1.8 Z" fill="#d9f7d0"/>' +
             '</svg>';
         }
-        if (t.id === 74) { // 大太刀•金銀爛漫：銀色のオーラを纏った金色の長い日本刀＋緑色の宝石（金曜限定）
+        if (t.id === 74) { // 大太刀•金銀爛漫：金色のオーラを纏った金色の長い日本刀＋緑色の宝石＋刀の横に黒漆の鞘（金曜限定）
           var h74 = Math.round(w * 0.78);
           return '<svg width="' + w + '" height="' + h74 + '" viewBox="0 0 160 125" aria-hidden="true">' +
             '<defs><linearGradient id="odachiblade" x1="0" y1="0" x2="1" y2="0">' +
             '<stop offset="0" stop-color="#dfa113"/><stop offset="0.5" stop-color="#ffe98a"/><stop offset="1" stop-color="#f5c33b"/>' +
             '</linearGradient></defs>' +
-            '<ellipse cx="80" cy="62" rx="66" ry="50" fill="#dfe5ec" opacity="0.65"/>' +
-            '<ellipse cx="80" cy="62" rx="46" ry="34" fill="#f4f7fa" opacity="0.6"/>' +
+            '<ellipse cx="80" cy="62" rx="66" ry="50" fill="#ffc93c" opacity="0.45"/>' +
+            '<ellipse cx="80" cy="62" rx="46" ry="34" fill="#ffe066" opacity="0.4"/>' +
+            '<path d="M29 105 C67 75 112 53 153 34 L157 41 C114 62 70 88 37 115 Z" fill="#2b2230" stroke="#171019" stroke-width="2.4" stroke-linejoin="round"/>' +
+            '<path d="M36 103 C72 76 112 56 148 39" fill="none" stroke="#ffe98a" stroke-width="1.8" opacity="0.5"/>' +
+            '<ellipse cx="33" cy="110" rx="6.5" ry="3.4" fill="#f5c33b" stroke="#b97e0e" stroke-width="1.4" transform="rotate(-35 33 110)"/>' +
+            '<path d="M153 34 L157 41" stroke="#e8ecf2" stroke-width="3" stroke-linecap="round"/>' +
             '<path d="M20 94 C60 64 106 40 148 22 L151 30 C108 50 64 76 28 100 Z" fill="url(#odachiblade)" stroke="#b97e0e" stroke-width="3" stroke-linejoin="round"/>' +
             '<path d="M30 94 C66 68 108 46 142 30" fill="none" stroke="#fff6cf" stroke-width="2.2" opacity="0.9"/>' +
             '<ellipse cx="20" cy="97" rx="11" ry="5.6" fill="#e8ecf2" stroke="#8a97a5" stroke-width="2.4" transform="rotate(-38 20 97)"/>' +
             '<path d="M16 100 L6 112" stroke="#7a1f2b" stroke-width="9" stroke-linecap="round"/>' +
             '<path d="M84 50 l4.8 6.8 -4.8 6.8 -4.8 -6.8 Z" fill="#2fae6a" stroke="#14784a" stroke-width="1.6" stroke-linejoin="round"/>' +
-            '<path d="M44 18 l2 4.8 4.8 2 -4.8 2 -2 4.8 -2 -4.8 -4.8 -2 4.8 -2 Z" fill="#ffffff" stroke="#aebccb" stroke-width="1.2" stroke-linejoin="round"/>' +
-            '<path d="M128 92 l1.8 4.2 4.2 1.8 -4.2 1.8 -1.8 4.2 -1.8 -4.2 -4.2 -1.8 4.2 -1.8 Z" fill="#ffffff" stroke="#aebccb" stroke-width="1.1" stroke-linejoin="round"/>' +
-            '<circle cx="104" cy="96" r="2.6" fill="#e8ecf2"/>' +
-            '<circle cx="58" cy="106" r="2.2" fill="#dfe5ec"/>' +
+            '<path d="M44 18 l2 4.8 4.8 2 -4.8 2 -2 4.8 -2 -4.8 -4.8 -2 4.8 -2 Z" fill="#ffe98a" stroke="#d99a10" stroke-width="1.2" stroke-linejoin="round"/>' +
+            '<path d="M128 92 l1.8 4.2 4.2 1.8 -4.2 1.8 -1.8 4.2 -1.8 -4.2 -4.2 -1.8 4.2 -1.8 Z" fill="#ffe98a" stroke="#d99a10" stroke-width="1.1" stroke-linejoin="round"/>' +
+            '<circle cx="104" cy="96" r="2.6" fill="#ffe066"/>' +
+            '<circle cx="58" cy="106" r="2.2" fill="#ffd94d"/>' +
             '</svg>';
         }
         if (t.id === 75) { // 惑星喰らい：黒いオーラを纏った白の大剣（長方形の刀身）＋土星リングの鍔＋黒の宝石（土曜限定）
