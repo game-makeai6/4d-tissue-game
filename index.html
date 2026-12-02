@@ -861,6 +861,18 @@
         background: linear-gradient(90deg, #e05260, #e9a820, #3fae6a, #3d9bd6, #9a5fd0);
         -webkit-background-clip: text; background-clip: text; color: transparent;
       }
+      /* ---------- 新規入手シート（NEW!）専用：コンパクトなバッジ表示 ----------
+         ゲーム画面で新アイテムを引いたときだけ付く .compact 修飾。
+         メダルを小さくし、ティア名をメダルの横に並べ、余白・ゲージ・案内文も詰めて
+         スクロールしなくても下の「やったー！」ボタンに届く高さにする。
+         バッジ情報（所持バッジ・ゲージ・あと何個か）は省略せず、サイズだけ小さくする。
+         図鑑の詳細シートはこのクラスが付かないので従来サイズのまま。 */
+      .badge-zone.compact { margin-top: 10px; padding-top: 9px; }
+      .badge-zone.compact .badge-zone-title { font-size: 0.8rem; margin-bottom: 6px; }
+      .badge-zone.compact #sheet-badge-medal { display: inline-block; vertical-align: middle; }
+      .badge-zone.compact .badge-tier-name { display: inline-block; vertical-align: middle; font-size: 0.88rem; margin-top: 0; margin-left: 8px; text-align: left; }
+      .badge-zone.compact .badge-gauge { height: 8px; margin-top: 7px; }
+      .badge-zone.compact .badge-next { font-size: 0.78rem; margin-top: 4px; line-height: 1.5; }
 
       /* ---------- ゴッドバッジ（第5ティア）：徽章型＋虹色の縁＋クリスタル質感のアイコン＋ゆらめく後光 ---------- */
       .badge-god {
@@ -3677,13 +3689,14 @@
       var sheetBadgeFill = document.getElementById("sheet-badge-fill");
       var sheetBadgeNext = document.getElementById("sheet-badge-next");
 
-      /* 詳細シートのバッジ欄：現在のバッジ、次のバッジまでのゲージと「あと◯個」を出す */
-      function renderSheetBadge(t) {
+      /* 詳細シートのバッジ欄：現在のバッジ、次のバッジまでのゲージと「あと◯個」を出す。
+         compact=true（新規入手シートのときだけ）はメダルを小さく出す（情報は省略しない） */
+      function renderSheetBadge(t, compact) {
         var count = save.counts[t.id] || 0;
         var th = badgeThresholds(t);
         var tier = badgeTier(t, count);
         sheetBadge.style.display = "block";
-        sheetBadgeMedal.innerHTML = badgeHTML(t, tier, 92);
+        sheetBadgeMedal.innerHTML = badgeHTML(t, tier, compact ? 48 : 92);
         sheetBadgeName.className = "badge-tier-name tier-name-" + tier;
         if (tier >= BADGE_NAMES.length) {
           sheetBadgeName.textContent = "現在のバッジ：" + BADGE_NAMES[tier - 1];
@@ -3718,7 +3731,9 @@
         sheetDesc.textContent = t.desc;
         sheetDesc.classList.remove("unknown-desc");
         sheetCount.textContent = "累計 " + (save.counts[t.id] || 0) + " 枚 引き抜いた";
-        renderSheetBadge(t);
+        // 新規入手シートのときだけバッジ欄をコンパクト表示にする（図鑑詳細は通常サイズ）
+        sheetBadge.classList.toggle("compact", !!isNew);
+        renderSheetBadge(t, isNew);
         // ムービー付きレジェンダリー（No.23・No.26・No.41・No.59）入手済みのときだけ、ムービーを見返す導線を出す
         var canWatchMovie = !!MOVIES[t.id] && (save.counts[t.id] || 0) > 0;
         sheetMovieItemId = canWatchMovie ? t.id : null;
@@ -3739,6 +3754,7 @@
         sheetDesc.textContent = "まだ引き抜いたことのないティッシュ。引き抜き続ければいつか出会えるはず…！";
         sheetDesc.classList.add("unknown-desc");
         sheetCount.textContent = "";
+        sheetBadge.classList.remove("compact");
         sheetBadge.style.display = "none";
         sheetMovie.style.display = "none";
         sheetMovieItemId = null;
