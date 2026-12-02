@@ -815,6 +815,81 @@
       .badge-tier-name.tier-name-2 { color: #7d8598; }
       .badge-tier-name.tier-name-3 { color: #c98f0a; }
       .badge-tier-name.tier-name-4 { color: #3d9bd6; }
+      .badge-tier-name.tier-name-5 {
+        background: linear-gradient(90deg, #e05260, #e9a820, #3fae6a, #3d9bd6, #9a5fd0);
+        -webkit-background-clip: text; background-clip: text; color: transparent;
+      }
+
+      /* ---------- ゴッドバッジ（第5ティア）：徽章型＋虹色の縁＋クリスタル質感のアイコン＋ゆらめく後光 ---------- */
+      .badge-god {
+        position: relative; display: inline-flex; align-items: center; justify-content: center;
+        flex: none; vertical-align: middle;
+      }
+      .badge-god-halo {
+        position: absolute; inset: -36%; border-radius: 50%; pointer-events: none; z-index: 0;
+        background: radial-gradient(circle, rgba(255, 238, 175, 0.95) 0%, rgba(255, 214, 110, 0.55) 34%, rgba(255, 190, 220, 0.26) 56%, transparent 72%);
+      }
+      .badge-god-rays {
+        position: absolute; inset: -24%; border-radius: 50%; pointer-events: none; z-index: 0;
+        background: repeating-conic-gradient(from 0deg, rgba(255, 224, 130, 0.5) 0deg 7deg, transparent 7deg 18deg);
+        -webkit-mask-image: radial-gradient(circle, #000 26%, transparent 68%);
+        mask-image: radial-gradient(circle, #000 26%, transparent 68%);
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .badge-god-halo { animation: god-halo-breathe 3.4s ease-in-out infinite; }
+        .badge-god-rays { animation: god-rays-spin 26s linear infinite, god-rays-flicker 4.2s ease-in-out infinite; }
+        .badge-god .badge-spark { animation: god-spark-twinkle 1.8s ease-in-out infinite alternate; }
+        @keyframes god-halo-breathe {
+          0%, 100% { transform: scale(0.93); opacity: 0.72; }
+          50% { transform: scale(1.09); opacity: 1; }
+        }
+        @keyframes god-rays-spin { to { transform: rotate(360deg); } }
+        @keyframes god-rays-flicker {
+          0%, 100% { opacity: 0.5; }
+          30% { opacity: 0.95; }
+          55% { opacity: 0.68; }
+          80% { opacity: 1; }
+        }
+        @keyframes god-spark-twinkle {
+          from { opacity: 0.35; transform: scale(0.7) rotate(0deg); }
+          to { opacity: 1; transform: scale(1.2) rotate(25deg); }
+        }
+      }
+      .badge-god-frame {
+        position: relative; z-index: 1; width: 100%; height: 100%;
+        clip-path: polygon(50% 0%, 93% 13%, 93% 54%, 50% 100%, 7% 54%, 7% 13%);
+        background: conic-gradient(from 210deg, #ff8fa3, #ffc46b, #fff3a0, #9fe8a9, #8fd0ff, #c3a6ff, #ff9fd6, #ff8fa3);
+        display: flex; align-items: center; justify-content: center;
+        filter: drop-shadow(0 3px 6px rgba(190, 140, 20, 0.45));
+      }
+      .badge-god-inner {
+        position: relative; width: 83%; height: 87%; overflow: hidden;
+        clip-path: polygon(50% 0%, 93% 13%, 93% 54%, 50% 100%, 7% 54%, 7% 13%);
+        background: linear-gradient(160deg, #fff8ee, #fdeef4 30%, #e8f6ff 62%, #f3eaff);
+        display: flex; align-items: center; justify-content: center;
+      }
+      .badge-god-icon {
+        display: flex; align-items: center; justify-content: center;
+        /* クリスタルの淡さを残しつつ、アイコン本来の線と色がはっきり分かる濃さに。
+           小さいサイズでも輪郭が埋もれないよう、彩度はほぼ元のまま・コントラストを少し強め、
+           薄い影で淡い内側の地から輪郭を浮かせる。 */
+        filter: saturate(0.92) brightness(1.02) contrast(1.1) drop-shadow(0 1px 1.5px rgba(122, 62, 96, 0.38));
+      }
+      .badge-god-crystal {
+        position: absolute; inset: 0; pointer-events: none;
+        /* 虹色の色重ねは薄いベール程度に抑える（以前は不透明度0.36〜0.42でアイコンが沈んでいた）。 */
+        background: linear-gradient(135deg, rgba(255, 130, 160, 0.17), rgba(255, 205, 100, 0.14) 25%, rgba(160, 240, 180, 0.14) 50%, rgba(130, 190, 255, 0.17) 75%, rgba(200, 150, 255, 0.17));
+        mix-blend-mode: color;
+      }
+      .badge-god-shine {
+        position: absolute; inset: 0; pointer-events: none;
+        background: linear-gradient(115deg, transparent 32%, rgba(255, 255, 255, 0.9) 48%, transparent 64%);
+        background-size: 260% 260%; background-position: 120% 0;
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .badge-god-shine { animation: god-shine-sweep 2.2s ease-in-out infinite; }
+        @keyframes god-shine-sweep { 0% { background-position: 120% 0; } 55%, 100% { background-position: -50% 0; } }
+      }
       .badge-gauge { height: 12px; border-radius: 999px; background: var(--pink-soft); overflow: hidden; margin-top: 10px; }
       .badge-gauge > div { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--pink), var(--gold)); transition: width 0.3s ease; }
       .badge-next { font-size: 0.85rem; font-weight: 700; color: var(--ink-soft); margin-top: 7px; line-height: 1.6; }
@@ -1387,16 +1462,17 @@
 
       /* ================= バッジ（勲章） =================
          同じアイテムの累計獲得数が、レア度ごとのしきい値に達すると自動で付与される。
-         段階は ブロンズ → シルバー → ゴールド → ダイヤモンド の4段階。
-         しきい値はレア度キーごとに [ブロンズ, シルバー, ゴールド, ダイヤモンド] の順。 */
-      var BADGE_NAMES = ["ブロンズ", "シルバー", "ゴールド", "ダイヤモンド"];
+         段階は ブロンズ → シルバー → ゴールド → ダイヤモンド → ゴッドバッジ の5段階。
+         しきい値はレア度キーごとに [ブロンズ, シルバー, ゴールド, ダイヤモンド, ゴッドバッジ] の順。
+         ティアは所持数から毎回算出するので、ノルマ改訂後も既存セーブはそのまま再計算される。 */
+      var BADGE_NAMES = ["ブロンズ", "シルバー", "ゴールド", "ダイヤモンド", "ゴッドバッジ"];
       var BADGE_THRESHOLDS = {
-        1: [1, 100, 300, 1000],
-        2: [1, 10, 25, 50],
-        3: [1, 8, 15, 40],
-        4: [1, 5, 10, 30],
-        5: [1, 3, 5, 15],
-        6: [1, 2, 3, 5]
+        1: [1, 100, 300, 800, 2000],
+        2: [1, 10, 25, 50, 125],
+        3: [1, 8, 15, 30, 80],
+        4: [1, 5, 10, 20, 50],
+        5: [1, 3, 5, 10, 25],
+        6: [1, 2, 3, 4, 5]
       };
       function badgeThresholds(t) { return BADGE_THRESHOLDS[t.rarity] || BADGE_THRESHOLDS[1]; }
       function badgeTier(t, count) {
@@ -1406,8 +1482,23 @@
         return tier;
       }
       /* バッジの見た目：アイテムのアイコンを中心に置き、段階が上がるほど枠が豪華になる。
-         ゴールド以上は光沢（シャイン）、ダイヤモンドはキラキラ付き。 */
+         ゴールド以上は光沢（シャイン）、ダイヤモンドはキラキラ付き。
+         ゴッドバッジ（ティア5）は円形メダルではなく徽章（盾型）シルエットにし、
+         虹色グラデーションの縁取り＋薄い虹色クリスタル質感のアイコン＋
+         常にゆらめく後光（明滅する放射光と呼吸する光の輪）で別格の見た目にする。 */
       function badgeHTML(t, tier, size) {
+        if (tier >= 5) {
+          var gIconW = Math.round(size * 0.5);
+          return '<span class="badge-god" style="width:' + size + "px;height:" + size + 'px" role="img" aria-label="' +
+            t.name + "の" + BADGE_NAMES[4] + 'バッジ">' +
+            '<span class="badge-god-halo"></span><span class="badge-god-rays"></span>' +
+            '<span class="badge-god-frame"><span class="badge-god-inner">' +
+            '<span class="badge-god-icon">' + iconSVG(t, gIconW) + "</span>" +
+            '<span class="badge-god-crystal"></span><span class="badge-god-shine"></span>' +
+            '<span class="badge-spark" style="top:11%;left:15%;font-size:' + Math.max(10, Math.round(size * 0.22)) + 'px">✦</span>' +
+            '<span class="badge-spark" style="bottom:15%;right:14%;font-size:' + Math.max(8, Math.round(size * 0.16)) + 'px">✦</span>' +
+            "</span></span></span>";
+        }
         var core = Math.round(size * 0.7);
         var iconW = Math.round(size * 0.52);
         var html = '<span class="badge-medal tier-' + tier + '" style="width:' + size + "px;height:" + size + 'px" role="img" aria-label="' +
@@ -3501,10 +3592,10 @@
         sheetBadge.style.display = "block";
         sheetBadgeMedal.innerHTML = badgeHTML(t, tier, 92);
         sheetBadgeName.className = "badge-tier-name tier-name-" + tier;
-        if (tier >= 4) {
-          sheetBadgeName.textContent = "現在のバッジ：ダイヤモンド";
+        if (tier >= BADGE_NAMES.length) {
+          sheetBadgeName.textContent = "現在のバッジ：" + BADGE_NAMES[tier - 1];
           sheetBadgeFill.style.width = "100%";
-          sheetBadgeNext.textContent = "最高ランク「ダイヤモンド」到達！これ以上はない、まさに伝説級コレクター！";
+          sheetBadgeNext.textContent = "最高ランク「" + BADGE_NAMES[tier - 1] + "」到達！神の領域に至った、まさに神級コレクター！";
           return;
         }
         var nextT = th[tier]; // tier=0 のときはブロンズのしきい値、以降は次の段階のしきい値
