@@ -122,7 +122,8 @@
       /* タイトル上部：左にお知らせボタン、その右隣にプレイヤー名チップ（タップで編集画面へ）。
          中央の「コレクションゲーム」バッジは文字を削除し、スペースだけ残す */
       .title-top-row {
-        position: relative; width: 100%; margin-bottom: 18px;
+        /* 下マージン = 従来の18px + サブタイトル1行分の余白（窮屈さ解消のため） */
+        position: relative; width: 100%; margin-bottom: calc(18px + 1.5em);
         display: flex; align-items: center; justify-content: center;
       }
       .title-top-row .title-badge { margin-bottom: 0; }
@@ -157,7 +158,14 @@
         color: var(--ink-soft);
         white-space: nowrap;
       }
-      .title-box-art { margin: 30px 0 6px; }
+      /* タイトル画面の箱ティッシュ：イラスト全体が「引き抜く」ボタン */
+      .title-box-art {
+        margin: 30px 0 6px; padding: 0; min-height: 0;
+        border-radius: 18px;
+        transition: transform 0.08s ease;
+      }
+      .title-box-art:active { transform: scale(0.96); }
+      .title-box-art:focus-visible { outline: 3px solid var(--pink); outline-offset: 4px; }
       /* 箱ティッシュのイラスト：タイトル2行目「箱ティッシュ」（6文字）の幅に左右を合わせる。
          2行目のフォントサイズ clamp(2.1rem, 11vw, 3.3rem) × 6文字分を幅にし、縦横比はそのまま拡大 */
       .title-box-art svg {
@@ -165,7 +173,23 @@
         height: auto;
         display: block;
       }
-      .title-menu { display: flex; flex-direction: column; gap: 10px; width: min(250px, 100%); margin-top: 22px; }
+      /* ===== タイトル：ティッシュがシュッと抜けるアニメーション（後で外す場合はこのブロックと
+         JSの titlePull 関連を削除し、クリックで即 showScreen("game") に戻すだけ） ===== */
+      .title-box-art .title-tissue { transform-box: fill-box; transform-origin: 50% 100%; }
+      @media (prefers-reduced-motion: no-preference) {
+        .title-box-art.pulling .title-tissue { animation: title-tissue-pull 0.45s ease-in forwards; }
+        @keyframes title-tissue-pull {
+          0% { transform: translateY(0) scaleY(1); opacity: 1; }
+          30% { transform: translateY(-7px) scaleY(1.07); opacity: 1; }
+          100% { transform: translateY(-72px) scaleY(1.14); opacity: 0; }
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .title-box-art.pulling .title-tissue { animation: title-tissue-fade 0.15s linear forwards; }
+        @keyframes title-tissue-fade { to { opacity: 0; } }
+      }
+      /* ===== /タイトル引き抜きアニメーション ===== */
+      .title-menu { display: flex; flex-direction: column; gap: 10px; width: min(250px, 100%); margin-top: 12px; }
       .btn-big {
         display: flex; align-items: center; justify-content: center; gap: 7px;
         font-size: 0.88rem; font-weight: 800;
@@ -173,8 +197,6 @@
         transition: transform 0.08s ease;
       }
       .btn-big:active { transform: scale(0.96); }
-      .btn-pull { background: var(--pink); color: #fff; box-shadow: 0 5px 0 var(--pink-deep), var(--shadow); }
-      .btn-pull:active { box-shadow: 0 2px 0 var(--pink-deep); }
       .btn-zukan { background: var(--card); color: var(--ink); border: 3px solid var(--card-line); box-shadow: var(--shadow); }
       .title-stats { margin-top: 30px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
       .title-total { font-size: 0.85rem; font-weight: 700; color: var(--ink-soft); }
@@ -1044,18 +1066,17 @@
         <h1 class="game-title">4次元<br /><span class="accent line2">箱ティッシュ</span></h1>
         <p class="game-subtitle">〜ティッシュ取ってたら億万長者になってた件〜</p>
 
-        <div class="title-box-art" aria-hidden="true">
-          <svg viewBox="0 0 170 96">
-            <path d="M62 34 C58 16 70 6 78 14 C82 4 96 4 98 16 C108 8 118 18 112 34 Z" fill="#ffffff" stroke="#e8b7c8" stroke-width="2"/>
+        <button class="title-box-art" id="btn-title-pull" type="button" aria-label="引き抜く！（ゲームをはじめる）">
+          <svg viewBox="0 0 170 96" aria-hidden="true">
+            <path class="title-tissue" d="M62 34 C58 16 70 6 78 14 C82 4 96 4 98 16 C108 8 118 18 112 34 Z" fill="#ffffff" stroke="#e8b7c8" stroke-width="2"/>
             <rect x="18" y="34" width="134" height="52" rx="10" fill="#f0568c"/>
             <rect x="18" y="34" width="134" height="14" rx="7" fill="#d63a72"/>
             <ellipse cx="85" cy="41" rx="30" ry="5" fill="#7c1d3f"/>
-            <text x="85" y="72" text-anchor="middle" font-size="13" font-weight="800" fill="#ffffff" letter-spacing="3">4次元</text>
+            <text x="85" y="72" text-anchor="middle" font-size="13" font-weight="800" fill="#ffffff" letter-spacing="3">引き抜く！</text>
           </svg>
-        </div>
+        </button>
 
         <div class="title-menu">
-          <button class="btn-big btn-pull" id="btn-to-game" type="button">🧻 引き抜く</button>
           <button class="btn-big btn-zukan" id="btn-to-zukan" type="button">📖 図鑑</button>
           <button class="btn-big btn-zukan" id="btn-to-ranking" type="button">🏆 ランキング</button>
         </div>
@@ -3859,7 +3880,22 @@
       });
 
       /* ================= 画面遷移 ================= */
-      document.getElementById("btn-to-game").addEventListener("click", function () { showScreen("game"); });
+      /* タイトル画面：箱ティッシュのイラスト自体が「引き抜く」ボタン。
+         押すと上のティッシュがシュッと抜けるアニメーションを再生してからゲーム画面へ遷移する。
+         ※アニメーションを外す場合は、.pulling の付与と setTimeout を消して即 showScreen("game") に戻すだけ */
+      var titlePullBusy = false;
+      document.getElementById("btn-title-pull").addEventListener("click", function () {
+        if (titlePullBusy) return;
+        titlePullBusy = true;
+        var art = document.getElementById("btn-title-pull");
+        art.classList.add("pulling");
+        var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        setTimeout(function () {
+          showScreen("game");
+          art.classList.remove("pulling");
+          titlePullBusy = false;
+        }, reduceMotion ? 60 : 430);
+      });
       document.getElementById("btn-to-zukan").addEventListener("click", function () { showScreen("zukan"); });
       document.getElementById("btn-game-back").addEventListener("click", function () { showScreen("title"); });
       document.getElementById("btn-zukan-back").addEventListener("click", function () { showScreen("title"); });
