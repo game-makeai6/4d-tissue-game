@@ -880,8 +880,8 @@
         background: linear-gradient(160deg, #fff8ee, #fdeef4 30%, #e8f6ff 62%, #f3eaff);
         display: flex; align-items: center; justify-content: center;
       }
-      /* アイコンはフレームの clip-path の外（兄弟要素）に置き、盾のアウトラインから少しはみ出させる。
-         クリスタルとシャインのオーバーレイはこのラッパーの中でアイコンの上に重ねる。 */
+      /* アイコンはフレームの clip-path の外（兄弟要素）に置き、端が盾のアウトラインに
+         ちょうど触れるくらいの大きさにする。矩形のオーバーレイは重ねない。 */
       .badge-god-iconwrap {
         position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
         z-index: 3; pointer-events: none;
@@ -898,21 +898,6 @@
           drop-shadow(0 1px 0 rgba(216, 164, 20, 0.95)) drop-shadow(0 -1px 0 rgba(216, 164, 20, 0.95))
           drop-shadow(0 0 2px rgba(216, 164, 20, 0.7))
           drop-shadow(0 1px 1.5px rgba(122, 62, 96, 0.38));
-      }
-      .badge-god-crystal {
-        position: absolute; inset: 0; pointer-events: none;
-        /* 虹色の色重ねは薄いベール程度に抑える（以前は不透明度0.36〜0.42でアイコンが沈んでいた）。 */
-        background: linear-gradient(135deg, rgba(255, 130, 160, 0.17), rgba(255, 205, 100, 0.14) 25%, rgba(160, 240, 180, 0.14) 50%, rgba(130, 190, 255, 0.17) 75%, rgba(200, 150, 255, 0.17));
-        mix-blend-mode: color;
-      }
-      .badge-god-shine {
-        position: absolute; inset: 0; pointer-events: none;
-        background: linear-gradient(115deg, transparent 32%, rgba(255, 255, 255, 0.9) 48%, transparent 64%);
-        background-size: 260% 260%; background-position: 120% 0;
-      }
-      @media (prefers-reduced-motion: no-preference) {
-        .badge-god-shine { animation: god-shine-sweep 2.2s ease-in-out infinite; }
-        @keyframes god-shine-sweep { 0% { background-position: 120% 0; } 55%, 100% { background-position: -50% 0; } }
       }
       .badge-gauge { height: 12px; border-radius: 999px; background: var(--pink-soft); overflow: hidden; margin-top: 10px; }
       .badge-gauge > div { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--pink), var(--gold)); transition: width 0.3s ease; }
@@ -1509,11 +1494,11 @@
          ゴールド以上は光沢（シャイン）、ダイヤモンドはキラキラ付き。
          ゴッドバッジ（ティア5）は円形メダルではなく徽章（盾型）シルエットにし、
          虹色グラデーションの縁取り（内側と外側に濃い虹色の細ライン付き）＋
-         盾から少しはみ出す大きさの、金色の輪郭線付き・薄い虹色クリスタル質感のアイコン＋
+         端が盾のアウトラインにちょうど触れるくらいの大きさの、金色の輪郭線付きアイコン＋
          常にゆらめく後光（明滅する放射光と呼吸する光の輪）で別格の見た目にする。 */
       function badgeHTML(t, tier, size) {
         if (tier >= 5) {
-          var gIconW = Math.round(size * 0.92);
+          var gIconW = Math.round(size * 0.82);
           var gIconH = Math.round(gIconW * 0.78);
           return '<span class="badge-god" style="width:' + size + "px;height:" + size + 'px" role="img" aria-label="' +
             t.name + "の" + BADGE_NAMES[4] + 'バッジ">' +
@@ -1521,8 +1506,7 @@
             '<span class="badge-god-outer"></span>' +
             '<span class="badge-god-frame"><span class="badge-god-ring"></span><span class="badge-god-inner"></span></span>' +
             '<span class="badge-god-iconwrap" style="width:' + gIconW + "px;height:" + gIconH + 'px">' +
-            '<span class="badge-god-icon">' + iconSVG(t, gIconW) + "</span>" +
-            '<span class="badge-god-crystal"></span><span class="badge-god-shine"></span></span>' +
+            '<span class="badge-god-icon">' + iconSVG(t, gIconW) + "</span></span>" +
             '<span class="badge-spark" style="top:12%;left:17%;font-size:' + Math.max(10, Math.round(size * 0.22)) + 'px">✦</span>' +
             '<span class="badge-spark" style="bottom:16%;right:16%;font-size:' + Math.max(8, Math.round(size * 0.16)) + 'px">✦</span>' +
             "</span>";
