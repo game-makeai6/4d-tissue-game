@@ -1149,9 +1149,9 @@
           <h3 class="backup-title">💾 データの引き継ぎコード</h3>
           <p class="backup-note">記録はこの端末に保存されているよ。万が一ブラウザの保存が消えてしまっても、このコードがあれば復元できるから、たまに発行してメモ帳などに残しておくのがおすすめ。</p>
           <button class="backup-btn" id="btn-code-issue" type="button">引き継ぎコードを発行する</button>
-          <textarea class="code-box" id="code-out" rows="3" readonly placeholder="ここにコードが表示されるよ" style="display:none;" aria-label="発行された引き継ぎコード"></textarea>
+          <textarea class="code-box" id="code-out" rows="3" readonly placeholder="ここにコードが表示されるよ" style="display:none;" aria-label="発行された引き継ぎコード" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
           <button class="backup-btn sub" id="btn-code-copy" type="button" style="display:none;">コードをコピーする</button>
-          <textarea class="code-box" id="code-in" rows="3" placeholder="復元したいコードをここに貼り付け" aria-label="復元用コードの貼り付け欄"></textarea>
+          <textarea class="code-box" id="code-in" rows="3" placeholder="復元したいコードをここに貼り付け" aria-label="復元用コードの貼り付け欄" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
           <button class="backup-btn sub" id="btn-code-restore" type="button">このコードで復元する</button>
           <p class="backup-msg" id="backup-msg" role="status"></p>
         </div>
@@ -4215,12 +4215,41 @@
           navigator.clipboard.writeText(text).then(onDone, fallback);
         } else { fallback(); }
       }
+      /* 引き継ぎコードの符号化。
+         旧形式 YT1 は Base64 で、大文字・小文字が区別されるため、貼り付け時に端末の
+         自動変換で先頭の「YT」が小文字化しただけで復元できなくなっていた。
+         新形式 YT2 は UTF-8 バイト列を16進数（0-9・a-f のみ）で表すため、
+         コード全体が大文字化・小文字化されてもそのまま復元できる。
+         復元側は YT1 / YT2 の両形式に対応し、先頭の英字の大文字・小文字も区別しない */
+      function encodeTransferCode(obj) {
+        var bytes = unescape(encodeURIComponent(JSON.stringify(obj)));
+        var hex = "";
+        for (var i = 0; i < bytes.length; i++) {
+          var h = bytes.charCodeAt(i).toString(16);
+          if (h.length < 2) h = "0" + h;
+          hex += h;
+        }
+        return "YT2:" + hex;
+      }
+      function decodeHexTransferCode(payload) {
+        var hex = String(payload).toLowerCase();
+        if (!hex || hex.length % 2 !== 0 || /[^0-9a-f]/.test(hex)) return null;
+        var bytes = "";
+        for (var i = 0; i < hex.length; i += 2) {
+          bytes += String.fromCharCode(parseInt(hex.substr(i, 2), 16));
+        }
+        try { return parseSave(decodeURIComponent(escape(bytes))); } catch (e) { return null; }
+      }
+      function decodeBase64TransferCode(payload) {
+        var restored = null;
+        try { restored = parseSave(decodeURIComponent(escape(atob(payload)))); } catch (e) { restored = null; }
+        if (!restored) { try { restored = parseSave(atob(payload)); } catch (e) { restored = null; } }
+        return restored;
+      }
       document.getElementById("btn-code-issue").addEventListener("click", function () {
-        /* btoa は Latin-1 の範囲外の文字（日本語のプレイヤーネーム等）で例外を投げるため、
-           UTF-8 バイト列に変換してから Base64 化する。復元側はこの形式を先に試す実装になっている */
         var issuedCode;
         try {
-          issuedCode = "YT1:" + btoa(unescape(encodeURIComponent(JSON.stringify(save))));
+          issuedCode = encodeTransferCode(save);
         } catch (e) {
           backupMsg.textContent = "コードの発行に失敗しちゃった…もう一度試してみてね。";
           return;
@@ -4255,9 +4284,15 @@
       restoreBtn.addEventListener("click", function () {
         var code = codeIn.value.replace(/\s+/g, "");
         var restored = null;
-        if (code.indexOf("YT1:") === 0) {
-          try { restored = parseSave(decodeURIComponent(escape(atob(code.slice(4))))); } catch (e) { restored = null; }
-          if (!restored) { try { restored = parseSave(atob(code.slice(4))); } catch (e) { restored = null; } }
+        /* 先頭の「YT1:」「YT2:」は大文字・小文字を区別せずに判定する。
+           貼り付け時に先頭だけ小文字化（yt1: / yt2:）されても復元できるようにするため。
+           YT2 の本体は16進数なので、本体が大文字化・小文字化されていても復元できる */
+        var prefix = code.slice(0, 4).toUpperCase();
+        var payload = code.slice(4);
+        if (prefix === "YT2:") {
+          restored = decodeHexTransferCode(payload);
+        } else if (prefix === "YT1:") {
+          restored = decodeBase64TransferCode(payload);
         }
         if (!restored) {
           disarmRestore();
