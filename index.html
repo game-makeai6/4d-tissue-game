@@ -855,25 +855,49 @@
           to { opacity: 1; transform: scale(1.2) rotate(25deg); }
         }
       }
+      /* 濃い虹色ライン（外側）：フレームより一回り大きい盾を後ろに敷き、縁の外側に濃い虹色の細ラインを出す */
+      .badge-god-outer {
+        position: absolute; inset: -5%; z-index: 1; pointer-events: none;
+        clip-path: polygon(50% 0%, 93% 13%, 93% 54%, 50% 100%, 7% 54%, 7% 13%);
+        background: conic-gradient(from 210deg, #ff1744, #ff7b00, #ffd600, #00c853, #0091ea, #7c4dff, #f500a5, #ff1744);
+      }
       .badge-god-frame {
-        position: relative; z-index: 1; width: 100%; height: 100%;
+        position: relative; z-index: 2; width: 100%; height: 100%;
         clip-path: polygon(50% 0%, 93% 13%, 93% 54%, 50% 100%, 7% 54%, 7% 13%);
         background: conic-gradient(from 210deg, #ff8fa3, #ffc46b, #fff3a0, #9fe8a9, #8fd0ff, #c3a6ff, #ff9fd6, #ff8fa3);
         display: flex; align-items: center; justify-content: center;
         filter: drop-shadow(0 3px 6px rgba(190, 140, 20, 0.45));
       }
+      /* 濃い虹色ライン（内側）：フレームと内側の地の間に濃い虹色の盾を挟み、縁の内側にも細ラインを出す */
+      .badge-god-ring {
+        position: absolute; inset: 4.2%; z-index: 0; pointer-events: none;
+        clip-path: polygon(50% 0%, 93% 13%, 93% 54%, 50% 100%, 7% 54%, 7% 13%);
+        background: conic-gradient(from 210deg, #ff1744, #ff7b00, #ffd600, #00c853, #0091ea, #7c4dff, #f500a5, #ff1744);
+      }
       .badge-god-inner {
-        position: relative; width: 83%; height: 87%; overflow: hidden;
+        position: relative; z-index: 1; width: 83%; height: 87%; overflow: hidden;
         clip-path: polygon(50% 0%, 93% 13%, 93% 54%, 50% 100%, 7% 54%, 7% 13%);
         background: linear-gradient(160deg, #fff8ee, #fdeef4 30%, #e8f6ff 62%, #f3eaff);
+        display: flex; align-items: center; justify-content: center;
+      }
+      /* アイコンはフレームの clip-path の外（兄弟要素）に置き、盾のアウトラインから少しはみ出させる。
+         クリスタルとシャインのオーバーレイはこのラッパーの中でアイコンの上に重ねる。 */
+      .badge-god-iconwrap {
+        position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+        z-index: 3; pointer-events: none;
         display: flex; align-items: center; justify-content: center;
       }
       .badge-god-icon {
         display: flex; align-items: center; justify-content: center;
         /* クリスタルの淡さを残しつつ、アイコン本来の線と色がはっきり分かる濃さに。
            小さいサイズでも輪郭が埋もれないよう、彩度はほぼ元のまま・コントラストを少し強め、
-           薄い影で淡い内側の地から輪郭を浮かせる。 */
-        filter: saturate(0.92) brightness(1.02) contrast(1.1) drop-shadow(0 1px 1.5px rgba(122, 62, 96, 0.38));
+           薄い影で淡い内側の地から輪郭を浮かせる。
+           さらに四方への金色ドロップシャドウで、アイコン自体に金色の輪郭線を引く。 */
+        filter: saturate(0.92) brightness(1.02) contrast(1.1)
+          drop-shadow(1px 0 0 rgba(216, 164, 20, 0.95)) drop-shadow(-1px 0 0 rgba(216, 164, 20, 0.95))
+          drop-shadow(0 1px 0 rgba(216, 164, 20, 0.95)) drop-shadow(0 -1px 0 rgba(216, 164, 20, 0.95))
+          drop-shadow(0 0 2px rgba(216, 164, 20, 0.7))
+          drop-shadow(0 1px 1.5px rgba(122, 62, 96, 0.38));
       }
       .badge-god-crystal {
         position: absolute; inset: 0; pointer-events: none;
@@ -1484,20 +1508,24 @@
       /* バッジの見た目：アイテムのアイコンを中心に置き、段階が上がるほど枠が豪華になる。
          ゴールド以上は光沢（シャイン）、ダイヤモンドはキラキラ付き。
          ゴッドバッジ（ティア5）は円形メダルではなく徽章（盾型）シルエットにし、
-         虹色グラデーションの縁取り＋薄い虹色クリスタル質感のアイコン＋
+         虹色グラデーションの縁取り（内側と外側に濃い虹色の細ライン付き）＋
+         盾から少しはみ出す大きさの、金色の輪郭線付き・薄い虹色クリスタル質感のアイコン＋
          常にゆらめく後光（明滅する放射光と呼吸する光の輪）で別格の見た目にする。 */
       function badgeHTML(t, tier, size) {
         if (tier >= 5) {
-          var gIconW = Math.round(size * 0.5);
+          var gIconW = Math.round(size * 0.92);
+          var gIconH = Math.round(gIconW * 0.78);
           return '<span class="badge-god" style="width:' + size + "px;height:" + size + 'px" role="img" aria-label="' +
             t.name + "の" + BADGE_NAMES[4] + 'バッジ">' +
             '<span class="badge-god-halo"></span><span class="badge-god-rays"></span>' +
-            '<span class="badge-god-frame"><span class="badge-god-inner">' +
+            '<span class="badge-god-outer"></span>' +
+            '<span class="badge-god-frame"><span class="badge-god-ring"></span><span class="badge-god-inner"></span></span>' +
+            '<span class="badge-god-iconwrap" style="width:' + gIconW + "px;height:" + gIconH + 'px">' +
             '<span class="badge-god-icon">' + iconSVG(t, gIconW) + "</span>" +
-            '<span class="badge-god-crystal"></span><span class="badge-god-shine"></span>' +
-            '<span class="badge-spark" style="top:11%;left:15%;font-size:' + Math.max(10, Math.round(size * 0.22)) + 'px">✦</span>' +
-            '<span class="badge-spark" style="bottom:15%;right:14%;font-size:' + Math.max(8, Math.round(size * 0.16)) + 'px">✦</span>' +
-            "</span></span></span>";
+            '<span class="badge-god-crystal"></span><span class="badge-god-shine"></span></span>' +
+            '<span class="badge-spark" style="top:12%;left:17%;font-size:' + Math.max(10, Math.round(size * 0.22)) + 'px">✦</span>' +
+            '<span class="badge-spark" style="bottom:16%;right:16%;font-size:' + Math.max(8, Math.round(size * 0.16)) + 'px">✦</span>' +
+            "</span>";
         }
         var core = Math.round(size * 0.7);
         var iconW = Math.round(size * 0.52);
@@ -4694,7 +4722,8 @@
                   if (sdef) { badgesHTML += window.specialBadgeHTML(sdef, 30); return; }
                 } catch (e) { /* 限定バッジを引けなければ通常バッジ表示へ落とす */ }
               }
-              if (typeof slot.item === "number" && typeof slot.tier === "number" && slot.tier >= 1 && slot.tier <= 4) {
+              var maxTier = (typeof window.BADGE_NAMES !== "undefined" && window.BADGE_NAMES && window.BADGE_NAMES.length) ? window.BADGE_NAMES.length : 5;
+              if (typeof slot.item === "number" && typeof slot.tier === "number" && slot.tier >= 1 && slot.tier <= maxTier) {
                 var bt = tissueByItemId(slot.item);
                 if (bt && typeof window.badgeHTML === "function") {
                   try { badgesHTML += window.badgeHTML(bt, slot.tier, 30); } catch (e) { /* この1個だけ諦める */ }
