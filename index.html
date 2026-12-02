@@ -5,6 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="data:," />
+    <link rel="apple-touch-icon" href="icon-180.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <meta name="apple-mobile-web-app-title" content="4次元箱ティッシュ" />
     <title>4次元箱ティッシュ</title>
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9547113861924347" crossorigin="anonymous"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -891,7 +895,7 @@
         background: var(--pink-soft); border-radius: 12px; padding: 10px 12px; font-size: 0.92rem;
       }
     </style>
-  <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" type="image/png" href="favicon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="4次元箱ティッシュ"></head>
+  </head>
   <body>
     <div class="app">
 
@@ -1268,7 +1272,7 @@
         { id: 49, name: "ラーメン屋のポスター", rarity: 2,
           desc: "2枚ある。本日ラーメン半額！と今までご愛顧いただきありがとうございました。商才がなかったみたいだ。" },
         { id: 50, name: "ムーミーマン", rarity: 2,
-          desc: "生きる特大爆弾を抱えたお母さんの味方。その時が来ても漏れなく安心！！" },
+          desc: "生きる特大爆弾を抱えたお母さんの味方。赤ちゃんのジェット噴射にも耐える耐久性が魅力。" },
         { id: 51, name: "水道水", rarity: 3,
           desc: "ついに液体まで出てくるようになってしまった。ティッシュずらして出てくるのやめろ" },
         { id: 52, name: "デパ地下土産屋の紙袋", rarity: 3,
@@ -2207,16 +2211,21 @@
             '<path d="M138 22 l1.6 3.8 3.8 1.6 -3.8 1.6 -1.6 3.8 -1.6 -3.8 -3.8 -1.6 3.8 -1.6 Z" fill="#b9b3a4"/>' +
             '</svg>';
         }
-        if (t.id === 50) { // ムーミーマン：羽つき吸水パッド＋吸収コアと安心のキラキラ
+        if (t.id === 50) { // ムーミーマン：パンツ型おむつ＋赤ちゃん印（赤ちゃんの顔マーク）
           var h50 = Math.round(w * 0.78);
           return '<svg width="' + w + '" height="' + h50 + '" viewBox="0 0 160 125" aria-hidden="true">' +
-            '<path d="M22 58 C10 52 8 68 20 72 L34 74 L34 62 Z" fill="#eef6fb" stroke="#8fc3e8" stroke-width="3.2" stroke-linejoin="round"/>' +
-            '<path d="M138 58 C150 52 152 68 140 72 L126 74 L126 62 Z" fill="#eef6fb" stroke="#8fc3e8" stroke-width="3.2" stroke-linejoin="round"/>' +
-            '<path d="M56 14 C44 14 38 26 38 44 L38 78 C38 98 46 112 58 112 L102 112 C114 112 122 98 122 78 L122 44 C122 26 116 14 104 14 Z" fill="#ffffff" stroke="#8fc3e8" stroke-width="4" stroke-linejoin="round"/>' +
-            '<path d="M64 26 C58 26 55 34 55 46 L55 76 C55 90 59 100 65 100 L95 100 C101 100 105 90 105 76 L105 46 C105 34 102 26 96 26 Z" fill="#dff1fd" stroke="#5aa7dd" stroke-width="2.8" stroke-linejoin="round"/>' +
-            '<path d="M66 44 q7 -6 14 0 q7 6 14 0 M66 62 q7 -6 14 0 q7 6 14 0 M66 80 q7 -6 14 0 q7 6 14 0" fill="none" stroke="#8fc3e8" stroke-width="2.6" stroke-linecap="round"/>' +
-            '<path d="M30 22 l2 4.8 4.8 2 -4.8 2 -2 4.8 -2 -4.8 -4.8 -2 4.8 -2 Z" fill="#f5a3c0"/>' +
-            '<path d="M130 92 l1.8 4.2 4.2 1.8 -4.2 1.8 -1.8 4.2 -1.8 -4.2 -4.2 -1.8 4.2 -1.8 Z" fill="#5aa7dd"/>' +
+            '<path d="M38 34 L122 34 L127 76 C128 90 118 99 105 97 L93 74 C89 65 71 65 67 74 L55 97 C42 99 32 90 33 76 Z" fill="#ffffff" stroke="#8fc3e8" stroke-width="4" stroke-linejoin="round"/>' +
+            '<rect x="36" y="16" width="88" height="20" rx="7" fill="#dff1fd" stroke="#5aa7dd" stroke-width="3.4"/>' +
+            '<path d="M50 21 v10 M64 21 v10 M78 21 v10 M92 21 v10 M106 21 v10" stroke="#8fc3e8" stroke-width="2.4" stroke-linecap="round"/>' +
+            '<path d="M40 84 q6 6 14 5 M120 84 q-6 6 -14 5" fill="none" stroke="#8fc3e8" stroke-width="2.6" stroke-linecap="round"/>' +
+            '<circle cx="80" cy="58" r="19" fill="#fff6e8" stroke="#f0b26b" stroke-width="2.6" stroke-dasharray="4.5 3.5"/>' +
+            '<circle cx="80" cy="59" r="13.5" fill="#ffe3c2" stroke="#e8a06a" stroke-width="2.4"/>' +
+            '<path d="M80 45.5 C78 41 73 40 71 43 M80 45.5 C82 41 87 40 89 43" fill="none" stroke="#8a5a2b" stroke-width="2.2" stroke-linecap="round"/>' +
+            '<circle cx="74.8" cy="58" r="1.7" fill="#5b4632"/><circle cx="85.2" cy="58" r="1.7" fill="#5b4632"/>' +
+            '<path d="M76.5 64.5 q3.5 3 7 0" fill="none" stroke="#5b4632" stroke-width="2" stroke-linecap="round"/>' +
+            '<circle cx="70.5" cy="63" r="2.6" fill="#f5a3c0" opacity="0.8"/><circle cx="89.5" cy="63" r="2.6" fill="#f5a3c0" opacity="0.8"/>' +
+            '<path d="M28 100 l1.8 4.2 4.2 1.8 -4.2 1.8 -1.8 4.2 -1.8 -4.2 -4.2 -1.8 4.2 -1.8 Z" fill="#f5a3c0"/>' +
+            '<path d="M132 44 l1.6 3.8 3.8 1.6 -3.8 1.6 -1.6 3.8 -1.6 -3.8 -3.8 -1.6 3.8 -1.6 Z" fill="#5aa7dd"/>' +
             '</svg>';
         }
         if (t.id === 51) { // 水道水：コップに注がれる水＋波紋と水滴
