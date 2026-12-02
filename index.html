@@ -119,6 +119,23 @@
         color: var(--pink-deep); background: var(--pink-soft);
         padding: 6px 14px; border-radius: 999px; margin-bottom: 18px;
       }
+      /* タイトル上部：左にお知らせボタン（将来その横にボタンを追加できるよう行のレイアウトは維持）。
+         中央の「コレクションゲーム」バッジは文字を削除し、スペースだけ残す */
+      .title-top-row {
+        position: relative; width: 100%; margin-bottom: 18px;
+        display: flex; align-items: center; justify-content: center;
+      }
+      .title-top-row .title-badge { margin-bottom: 0; }
+      .title-badge-spacer { visibility: hidden; }
+      .notice-btn {
+        position: absolute; left: 0; top: 50%; transform: translateY(-50%);
+        width: 46px; height: 46px; min-height: 46px; padding: 0;
+        display: inline-flex; align-items: center; justify-content: center;
+        background: var(--card); border: 2px solid var(--card-line); border-radius: 50%;
+        font-size: 1.3rem; line-height: 1;
+        box-shadow: var(--shadow);
+      }
+      .notice-btn:active { transform: translateY(-50%) scale(0.92); }
       h1.game-title {
         margin: 0;
         font-size: clamp(3rem, 15vw, 4.4rem);
@@ -141,16 +158,16 @@
         white-space: nowrap;
       }
       .title-box-art { margin: 30px 0 6px; }
-      .title-menu { display: flex; flex-direction: column; gap: 14px; width: min(320px, 100%); margin-top: 26px; }
+      .title-menu { display: flex; flex-direction: column; gap: 10px; width: min(250px, 100%); margin-top: 22px; }
       .btn-big {
-        display: flex; align-items: center; justify-content: center; gap: 10px;
-        font-size: 1.3rem; font-weight: 800;
-        border-radius: 999px; padding: 16px 20px; min-height: 60px;
+        display: flex; align-items: center; justify-content: center; gap: 7px;
+        font-size: 0.88rem; font-weight: 800;
+        border-radius: 999px; padding: 11px 14px; min-height: 44px;
         transition: transform 0.08s ease;
       }
       .btn-big:active { transform: scale(0.96); }
-      .btn-pull { background: var(--pink); color: #fff; box-shadow: 0 8px 0 var(--pink-deep), var(--shadow); }
-      .btn-pull:active { box-shadow: 0 3px 0 var(--pink-deep); }
+      .btn-pull { background: var(--pink); color: #fff; box-shadow: 0 5px 0 var(--pink-deep), var(--shadow); }
+      .btn-pull:active { box-shadow: 0 2px 0 var(--pink-deep); }
       .btn-zukan { background: var(--card); color: var(--ink); border: 3px solid var(--card-line); box-shadow: var(--shadow); }
       .title-stats { margin-top: 30px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
       .title-total { font-size: 0.85rem; font-weight: 700; color: var(--ink-soft); }
@@ -978,6 +995,37 @@
         margin-top: 12px; font-weight: 800; color: var(--pink-deep);
         background: var(--pink-soft); border-radius: 12px; padding: 10px 12px; font-size: 0.92rem;
       }
+
+      /* ---------- お知らせモーダル ---------- */
+      .notice-empty {
+        font-weight: 700; color: var(--ink-soft);
+        font-size: 0.95rem; line-height: 1.8; margin: 16px 0 4px;
+      }
+      .notice-list { display: flex; flex-direction: column; gap: 18px; margin-top: 16px; }
+      .notice-banner {
+        display: block; width: 100%; padding: 0; min-height: 0;
+        border-radius: 16px; overflow: hidden; text-align: left;
+        border: 2px solid var(--card-line); background: var(--pink-soft);
+        box-shadow: var(--shadow);
+        transition: transform 0.08s ease;
+      }
+      .notice-banner:active { transform: scale(0.98); }
+      .notice-banner img { display: block; width: 100%; height: auto; }
+      .notice-banner-row { display: flex; align-items: center; gap: 8px; padding: 13px 14px; }
+      .notice-banner-text { flex: 1; min-width: 0; font-weight: 800; font-size: 1.02rem; color: var(--ink); line-height: 1.45; }
+      .notice-arrow { flex: none; font-size: 0.85rem; color: var(--pink-deep); transition: transform 0.2s ease; }
+      .notice-item.open .notice-arrow { transform: rotate(180deg); }
+      .notice-summary {
+        font-size: 0.78rem; font-weight: 700; color: var(--ink-soft);
+        line-height: 1.6; margin: 6px 4px 0; text-align: left;
+      }
+      .notice-detail { display: none; }
+      .notice-item.open .notice-detail { display: block; }
+      .notice-detail-inner {
+        font-size: 0.9rem; line-height: 1.8; text-align: left; white-space: pre-line;
+        background: var(--bg); border: 2px solid var(--card-line); border-radius: 14px;
+        padding: 12px 14px; margin-top: 8px;
+      }
     </style>
   </head>
   <body>
@@ -985,7 +1033,10 @@
 
       <!-- ============ タイトル画面 ============ -->
       <section class="screen active" id="screen-title">
-        <div class="title-badge">コレクションゲーム</div>
+        <div class="title-top-row">
+          <button class="notice-btn" id="btn-notice" type="button" aria-label="お知らせを開く">✉️</button>
+          <div class="title-badge title-badge-spacer" aria-hidden="true">&nbsp;</div>
+        </div>
         <h1 class="game-title">4次元<br /><span class="accent line2">箱ティッシュ</span></h1>
         <p class="game-subtitle">〜ティッシュ取ってたら億万長者になってた件〜</p>
 
@@ -1238,6 +1289,15 @@
         <div class="rank-list" id="ranking-list"></div>
         <p class="rank-my-line" id="ranking-my-line" style="display:none;"></p>
         <button class="close-btn" id="ranking-close" type="button">とじる</button>
+      </div>
+    </div>
+
+    <!-- ============ お知らせモーダル（中身は NOTICES データから描画） ============ -->
+    <div class="overlay" id="notice-overlay">
+      <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="notice-title">
+        <h3 id="notice-title" style="margin-top:0;">✉️ お知らせ</h3>
+        <div id="notice-list"></div>
+        <button class="close-btn" id="notice-close" type="button">とじる</button>
       </div>
     </div>
 
@@ -4818,6 +4878,91 @@
         function closeRanking() { overlayEl.classList.remove("open"); }
         if (closeBtn) closeBtn.addEventListener("click", closeRanking);
         overlayEl.addEventListener("click", function (e) { if (e.target === overlayEl) closeRanking(); });
+      })();
+
+      /* ================= お知らせ ================= */
+      /* お知らせデータ：バナーを追加するときはここに1件ずつ足す。
+         img … バナー上部に出すイラスト画像のパス（任意。無ければ文字だけのバナーになる）
+         title … バナーに出る文字
+         summary … バナーの下に出る小さい説明文
+         body … バナーをタップすると展開される詳しい内容 */
+      var NOTICES = [];
+      (function () {
+        var noticeOverlay = document.getElementById("notice-overlay");
+        var noticeList = document.getElementById("notice-list");
+        var noticeOpenBtn = document.getElementById("btn-notice");
+        var noticeCloseBtn = document.getElementById("notice-close");
+        if (!noticeOverlay || !noticeList || !noticeOpenBtn) return;
+
+        function renderNotices() {
+          noticeList.innerHTML = "";
+          if (!NOTICES.length) {
+            var empty = document.createElement("p");
+            empty.className = "notice-empty";
+            empty.textContent = "現在お知らせはありません";
+            noticeList.appendChild(empty);
+            return;
+          }
+          var wrap = document.createElement("div");
+          wrap.className = "notice-list";
+          NOTICES.forEach(function (n) {
+            var item = document.createElement("div");
+            item.className = "notice-item";
+
+            var banner = document.createElement("button");
+            banner.className = "notice-banner";
+            banner.type = "button";
+            banner.setAttribute("aria-expanded", "false");
+            if (n.img) {
+              var img = document.createElement("img");
+              img.src = n.img;
+              img.alt = "";
+              banner.appendChild(img);
+            }
+            var row = document.createElement("span");
+            row.className = "notice-banner-row";
+            var ttl = document.createElement("span");
+            ttl.className = "notice-banner-text";
+            ttl.textContent = n.title || "";
+            var arrow = document.createElement("span");
+            arrow.className = "notice-arrow";
+            arrow.textContent = "▾";
+            arrow.setAttribute("aria-hidden", "true");
+            row.appendChild(ttl);
+            row.appendChild(arrow);
+            banner.appendChild(row);
+            item.appendChild(banner);
+
+            if (n.summary) {
+              var sum = document.createElement("p");
+              sum.className = "notice-summary";
+              sum.textContent = n.summary;
+              item.appendChild(sum);
+            }
+
+            var detail = document.createElement("div");
+            detail.className = "notice-detail";
+            var inner = document.createElement("div");
+            inner.className = "notice-detail-inner";
+            inner.textContent = n.body || "";
+            detail.appendChild(inner);
+            item.appendChild(detail);
+
+            banner.addEventListener("click", function () {
+              var open = item.classList.toggle("open");
+              banner.setAttribute("aria-expanded", open ? "true" : "false");
+            });
+
+            wrap.appendChild(item);
+          });
+          noticeList.appendChild(wrap);
+        }
+
+        function openNotices() { renderNotices(); noticeOverlay.classList.add("open"); }
+        function closeNotices() { noticeOverlay.classList.remove("open"); }
+        noticeOpenBtn.addEventListener("click", openNotices);
+        if (noticeCloseBtn) noticeCloseBtn.addEventListener("click", closeNotices);
+        noticeOverlay.addEventListener("click", function (e) { if (e.target === noticeOverlay) closeNotices(); });
       })();
     </script>
   </body>
