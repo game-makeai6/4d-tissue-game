@@ -1290,7 +1290,17 @@
         { id: 58, name: "ドパガキの骨髄", rarity: 5, selection: "dopa",
           desc: "昨今急激に増加したドパガキの生態を調査するために摘出された骨髄。尊いドパガキの犠牲のもとにドパガキが救われて欲しい。" },
         { id: 59, name: "エイリアンの脳みそ", rarity: 6, selection: "dopa",
-          desc: "アン◯ンマンみたいに取り替えれるから！と陽気なエイリアンがくれた脳みそ。地球人とはまるで構造が違う。" }
+          desc: "アン◯ンマンみたいに取り替えれるから！と陽気なエイリアンがくれた脳みそ。地球人とはまるで構造が違う。" },
+        { id: 60, name: "給食の献立表", rarity: 2,
+          desc: "月初めに渡される小学生のお楽しみ。「今月の第3金曜ジャージャー麺だぞ！！！」" },
+        { id: 61, name: "世界地図", rarity: 3,
+          desc: "日本小ささ、中国、ロシアのデカさに驚かされる。稀に面白すぎる名前の島があるので探してみよう。" },
+        { id: 62, name: "ゼク◯ィ", rarity: 3,
+          desc: "52歳独身女性「私もそろそろ一人の男に落ち着こうかなって！」手遅れである。" },
+        { id: 63, name: "宇宙海賊の指名手配書", rarity: 4,
+          desc: "豪華絢爛な衣装を纏いおしろいをした海賊の指名手配書。マダガスカル旅行が趣味との記載がある。" },
+        { id: 64, name: "絵画〜野に咲く花のように〜", rarity: 4,
+          desc: "野に咲く〜花のよ〜うに〜風にふか〜れてぇ〜という歌声がどこからともなく聞こえてきそうな一枚" }
       ];
 
       /* ================= セレクション（コレクション枠組み） =================
@@ -2367,6 +2377,90 @@
             '<path d="M28 30 l2.2 5.2 5.2 2.2 -5.2 2.2 -2.2 5.2 -2.2 -5.2 -5.2 -2.2 5.2 -2.2 Z" fill="#f5c33b"/>' +
             '<path d="M132 84 l1.8 4.2 4.2 1.8 -4.2 1.8 -1.8 4.2 -1.8 -4.2 -4.2 -1.8 4.2 -1.8 Z" fill="#ffe98a"/>' +
             '<circle cx="130" cy="30" r="2.6" fill="#a5ecb0"/>' +
+            '</svg>';
+        }
+        if (t.id === 60) { // 給食の献立表：献立表の紙＋カレンダー風グリッドと第3金曜の赤丸、お椀
+          var h60 = Math.round(w * 0.78);
+          return '<svg width="' + w + '" height="' + h60 + '" viewBox="0 0 160 125" aria-hidden="true">' +
+            '<path d="M38 10 L122 10 L122 114 L38 114 Z" fill="#fdfaf0" stroke="#a89a6a" stroke-width="4" stroke-linejoin="round"/>' +
+            '<rect x="48" y="19" width="64" height="13" fill="#e2703a"/>' +
+            '<path d="M48 44 H112 M48 58 H112 M48 72 H112 M48 86 H112 M61 32 V100 M80 32 V100 M99 32 V100" stroke="#cbbd93" stroke-width="2.2"/>' +
+            '<circle cx="105.5" cy="79" r="8.5" fill="none" stroke="#e0447e" stroke-width="3"/>' +
+            '<path d="M100 108 a10 7 0 0 0 20 0 Z" fill="#5aa7dd" stroke="#3d7ab0" stroke-width="2.6" stroke-linejoin="round"/>' +
+            '<path d="M103 102 q2 -3 0 -5.4 M110 102 q2 -3 0 -5.4 M117 102 q2 -3 0 -5.4" fill="none" stroke="#9fc6e8" stroke-width="2" stroke-linecap="round"/>' +
+            '<path d="M52 104 h14" stroke="#b5a678" stroke-width="2.6" stroke-linecap="round"/>' +
+            '</svg>';
+        }
+        if (t.id === 61) { // 世界地図：青い海に緑の大陸＋小さな日本の赤丸
+          var h61 = Math.round(w * 0.78);
+          return '<svg width="' + w + '" height="' + h61 + '" viewBox="0 0 160 125" aria-hidden="true">' +
+            '<rect x="14" y="14" width="132" height="97" rx="10" fill="#bfe3f7" stroke="#5a8fc0" stroke-width="4"/>' +
+            '<path d="M24 34 C32 26 46 28 48 36 C56 34 60 42 54 48 C58 56 48 62 40 58 C30 62 22 54 26 46 C20 42 20 36 24 34 Z" fill="#7cc47f" stroke="#4a9e57" stroke-width="3" stroke-linejoin="round"/>' +
+            '<path d="M62 24 C76 16 108 16 122 24 C134 30 130 42 118 42 C110 50 92 48 88 40 C74 44 58 36 62 24 Z" fill="#7cc47f" stroke="#4a9e57" stroke-width="3" stroke-linejoin="round"/>' +
+            '<path d="M96 62 C106 56 120 62 118 72 C124 80 114 90 104 86 C94 90 86 80 92 72 C88 68 90 64 96 62 Z" fill="#7cc47f" stroke="#4a9e57" stroke-width="3" stroke-linejoin="round"/>' +
+            '<path d="M34 78 C42 74 50 78 48 86 C52 92 44 98 36 94 C28 96 24 86 30 82 C28 79 30 77 34 78 Z" fill="#a5d68f" stroke="#4a9e57" stroke-width="2.6" stroke-linejoin="round"/>' +
+            '<circle cx="128" cy="56" r="4.4" fill="#e0447e" stroke="#b02a58" stroke-width="2"/>' +
+            '<path d="M60 96 q6 -3 12 0 M118 100 q6 -3 12 0" fill="none" stroke="#5a8fc0" stroke-width="2.4" stroke-linecap="round" opacity="0.7"/>' +
+            '</svg>';
+        }
+        if (t.id === 62) { // ゼク◯ィ：カップルが表紙の結婚情報誌（ピンクの表紙＋男女の顔とハート）
+          var h62 = Math.round(w * 0.78);
+          return '<svg width="' + w + '" height="' + h62 + '" viewBox="0 0 160 125" aria-hidden="true">' +
+            '<rect x="34" y="8" width="92" height="109" rx="6" fill="#ffd9e7" stroke="#e0447e" stroke-width="4"/>' +
+            '<rect x="44" y="16" width="72" height="14" rx="3" fill="#e0447e"/>' +
+            '<circle cx="64" cy="56" r="13" fill="#ffe9c9" stroke="#d69a5a" stroke-width="3"/>' +
+            '<circle cx="97" cy="56" r="13" fill="#ffe9c9" stroke="#d69a5a" stroke-width="3"/>' +
+            '<path d="M51 52 a13 13 0 0 1 26 0 l0 -3 a13 10 0 0 0 -26 0 Z" fill="#4a3226"/>' +
+            '<path d="M84 53 a13 13 0 0 1 26 -1 l-1 -6 a13 11 0 0 0 -24 1 Z" fill="#8a5a34"/>' +
+            '<circle cx="59.5" cy="57" r="1.9" fill="#4a2436"/><circle cx="68.5" cy="57" r="1.9" fill="#4a2436"/>' +
+            '<circle cx="92.5" cy="57" r="1.9" fill="#4a2436"/><circle cx="101.5" cy="57" r="1.9" fill="#4a2436"/>' +
+            '<path d="M60.5 64 q3.5 3 7 0 M93.5 64 q3.5 3 7 0" fill="none" stroke="#4a2436" stroke-width="2" stroke-linecap="round"/>' +
+            '<circle cx="56" cy="62" r="2.6" fill="#f2a7bb" opacity="0.8"/><circle cx="105" cy="62" r="2.6" fill="#f2a7bb" opacity="0.8"/>' +
+            '<path d="M52 92 C52 82 66 80 68 88 L80 76 L92 88 C94 80 108 82 108 92 C108 102 80 112 80 112 C80 112 52 102 52 92 Z" fill="#ffffff" stroke="#c9a0b4" stroke-width="2.4" stroke-linejoin="round"/>' +
+            '<path d="M80 84 c-2.4 -4.8 -10 -3.6 -10 1.6 C70 89.6 80 95 80 95 C80 95 90 89.6 90 85.6 C90 80.4 82.4 79.2 80 84 Z" fill="#f0568c"/>' +
+            '<path d="M118 38 l1.6 3.8 3.8 1.6 -3.8 1.6 -1.6 3.8 -1.6 -3.8 -3.8 -1.6 3.8 -1.6 Z" fill="#e9a820"/>' +
+            '</svg>';
+        }
+        if (t.id === 63) { // 宇宙海賊の指名手配書：羊皮紙のポスター＋おしろいの海賊（豪華な帽子と羽飾り）と星屑
+          var h63 = Math.round(w * 0.78);
+          return '<svg width="' + w + '" height="' + h63 + '" viewBox="0 0 160 125" aria-hidden="true">' +
+            '<path d="M36 8 L124 8 L124 116 L36 116 Z" fill="#f3e3c2" stroke="#a3762a" stroke-width="4" stroke-linejoin="round"/>' +
+            '<rect x="44" y="14" width="72" height="11" fill="#7a4a8c"/>' +
+            '<path d="M96 34 C104 22 118 20 124 26 C116 28 110 34 108 42 Z" fill="#e2708a" stroke="#b04a68" stroke-width="2.6" stroke-linejoin="round"/>' +
+            '<path d="M52 44 C56 30 70 26 80 30 C90 26 104 30 108 44 C96 38 88 42 80 38 C72 42 64 38 52 44 Z" fill="#5a2d6e" stroke="#3c1c4c" stroke-width="3" stroke-linejoin="round"/>' +
+            '<circle cx="80" cy="33" r="4.4" fill="#f5c33b" stroke="#b97e0e" stroke-width="2"/>' +
+            '<circle cx="80" cy="62" r="19" fill="#fdfbf7" stroke="#c9b8a6" stroke-width="3"/>' +
+            '<circle cx="73" cy="59" r="2.1" fill="#3a2430"/><circle cx="87" cy="59" r="2.1" fill="#3a2430"/>' +
+            '<path d="M68 52 q5 -3 10 -1 M82 51 q5 -2 10 1" fill="none" stroke="#3a2430" stroke-width="2" stroke-linecap="round"/>' +
+            '<circle cx="66" cy="66" r="3" fill="#f2a7bb" opacity="0.85"/><circle cx="94" cy="66" r="3" fill="#f2a7bb" opacity="0.85"/>' +
+            '<ellipse cx="80" cy="71" rx="3.6" ry="2.2" fill="#d63a5e"/>' +
+            '<path d="M62 92 C66 84 72 82 80 82 C88 82 94 84 98 92 L102 104 L58 104 Z" fill="#8c2d4e" stroke="#5e1c34" stroke-width="3" stroke-linejoin="round"/>' +
+            '<path d="M80 84 v18" stroke="#f5c33b" stroke-width="3"/>' +
+            '<circle cx="80" cy="90" r="2.6" fill="#f5c33b"/>' +
+            '<path d="M50 106 H110" stroke="#b59a6a" stroke-width="2.6" stroke-linecap="round"/>' +
+            '<path d="M28 22 l1.7 4 4 1.7 -4 1.7 -1.7 4 -1.7 -4 -4 -1.7 4 -1.7 Z" fill="#f5c33b"/>' +
+            '<path d="M134 66 l1.4 3.3 3.3 1.4 -3.3 1.4 -1.4 3.3 -1.4 -3.3 -3.3 -1.4 3.3 -1.4 Z" fill="#ffe98a"/>' +
+            '<circle cx="132" cy="24" r="2.4" fill="#b48ce0"/>' +
+            '</svg>';
+        }
+        if (t.id === 64) { // 絵画〜野に咲く花のように〜：金フレームの絵画＋花畑と風の流れ、音符
+          var h64 = Math.round(w * 0.78);
+          return '<svg width="' + w + '" height="' + h64 + '" viewBox="0 0 160 125" aria-hidden="true">' +
+            '<rect x="16" y="12" width="128" height="100" rx="4" fill="#fdf6da" stroke="#b97e0e" stroke-width="5"/>' +
+            '<rect x="25" y="21" width="110" height="82" fill="#bfe3f7"/>' +
+            '<circle cx="118" cy="34" r="8" fill="#ffd94d" stroke="#e9a820" stroke-width="2.4"/>' +
+            '<path d="M25 78 C50 66 78 74 104 66 C118 62 128 64 135 68 L135 103 L25 103 Z" fill="#8fd07a" stroke="#5da34c" stroke-width="2.6" stroke-linejoin="round"/>' +
+            '<path d="M30 50 q14 -6 28 0 M96 50 q14 -6 28 0 M58 60 q12 -5 24 0" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.9"/>' +
+            '<g stroke="#4a8c3a" stroke-width="2.2" stroke-linecap="round">' +
+            '<path d="M44 100 v-10 M66 102 v-11 M90 100 v-10 M112 101 v-9"/>' +
+            '</g>' +
+            '<circle cx="44" cy="86" r="4.6" fill="#f0568c" stroke="#c93a6e" stroke-width="1.8"/>' +
+            '<circle cx="66" cy="87" r="4.6" fill="#ffd94d" stroke="#d69a1e" stroke-width="1.8"/>' +
+            '<circle cx="90" cy="86" r="4.6" fill="#ffffff" stroke="#c9a0b4" stroke-width="1.8"/>' +
+            '<circle cx="112" cy="88" r="4.6" fill="#b48ce0" stroke="#8a5fc0" stroke-width="1.8"/>' +
+            '<circle cx="44" cy="86" r="1.6" fill="#fff3b0"/><circle cx="66" cy="87" r="1.6" fill="#e2703a"/><circle cx="90" cy="86" r="1.6" fill="#f5c33b"/><circle cx="112" cy="88" r="1.6" fill="#fff3b0"/>' +
+            '<path d="M128 82 v-12 M128 70 a5 4 0 1 1 -5 -4" fill="none" stroke="#5a7a9e" stroke-width="2.2" stroke-linecap="round"/>' +
+            '<circle cx="124" cy="82" r="3" fill="#5a7a9e"/>' +
             '</svg>';
         }
         // No.3 デスノートの切れ端（白い紙切れ）
