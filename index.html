@@ -1287,6 +1287,108 @@
       .sw-line1 { font-size: 1.08rem; color: #4a2436; }
       .sw-line2 { font-size: 1.08rem; color: #d63a72; }
       .sw-arrow { position: absolute; right: 10px; bottom: 4px; color: #ff9ec2; }
+
+      /* ---------- お知らせ：コイン機能追加バナー（カスタムバナー） ---------- */
+      /* 外枠は宝剣バナーと共通（ピンクの二重ライン）。地は金の鉄板（メタルプレート）風：
+         金属グラデーション＋控えめなブラシ目と斜めの光沢、四隅に鋲（ネジ）。
+         外側の細い余白部分も濃い金色にして鉄板の縁に見せる */
+      .notice-banner-custom:has(.cn-banner) { background: #9c6d0d; }
+      .cn-banner {
+        display: block; position: relative; margin: 4px;
+        border: 1.5px solid #f0568c; border-radius: 10px;
+        padding: 5px 9px;
+        background-color: #e9b93c;
+        background-image:
+          radial-gradient(circle at 8px 8px, #fff3b0 0 1.3px, #c98f0a 2.3px, #7c5205 3.6px, rgba(90, 58, 4, 0.35) 4.3px, transparent 5.2px),
+          radial-gradient(circle at calc(100% - 8px) 8px, #fff3b0 0 1.3px, #c98f0a 2.3px, #7c5205 3.6px, rgba(90, 58, 4, 0.35) 4.3px, transparent 5.2px),
+          radial-gradient(circle at 8px calc(100% - 8px), #fff3b0 0 1.3px, #c98f0a 2.3px, #7c5205 3.6px, rgba(90, 58, 4, 0.35) 4.3px, transparent 5.2px),
+          radial-gradient(circle at calc(100% - 8px) calc(100% - 8px), #fff3b0 0 1.3px, #c98f0a 2.3px, #7c5205 3.6px, rgba(90, 58, 4, 0.35) 4.3px, transparent 5.2px),
+          linear-gradient(115deg, transparent 32%, rgba(255, 255, 255, 0.38) 46%, rgba(255, 255, 255, 0.06) 56%, transparent 70%),
+          repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.055) 0 1px, transparent 1px 3px),
+          linear-gradient(165deg, #f9dc7a 0%, #f0c33f 32%, #dda01c 56%, #f5d76a 80%, #c8890a 100%);
+      }
+      .cn-body { display: flex; align-items: center; gap: 7px; }
+      .cn-coin {
+        flex: none; width: 46px; height: 46px; margin-left: 6px;
+        /* コインに白いアウトライン（8方向のドロップシャドウで縁取り。細めに統一） */
+        filter:
+          drop-shadow(1px 0 0 #fff) drop-shadow(-1px 0 0 #fff)
+          drop-shadow(0 1px 0 #fff) drop-shadow(0 -1px 0 #fff)
+          drop-shadow(0.7px 0.7px 0 #fff) drop-shadow(-0.7px -0.7px 0 #fff)
+          drop-shadow(0.7px -0.7px 0 #fff) drop-shadow(-0.7px 0.7px 0 #fff);
+      }
+      .cn-coin svg { display: block; width: 100%; height: 100%; }
+      .cn-badges { flex: none; display: flex; align-items: center; }
+      .cn-badge {
+        flex: none; width: 32px; height: 32px; position: relative;
+        display: flex; align-items: center; justify-content: center;
+        /* バッジに白いアウトライン（コインと同じ細さの8方向ドロップシャドウ） */
+        filter:
+          drop-shadow(1px 0 0 #fff) drop-shadow(-1px 0 0 #fff)
+          drop-shadow(0 1px 0 #fff) drop-shadow(0 -1px 0 #fff)
+          drop-shadow(0.7px 0.7px 0 #fff) drop-shadow(-0.7px -0.7px 0 #fff)
+          drop-shadow(0.7px -0.7px 0 #fff) drop-shadow(-0.7px 0.7px 0 #fff);
+      }
+      /* バッジ同士は端が少し重なる並びにし、左から順に手前→奥へ重ねる（顔は中央なので隠れない） */
+      .cn-badge + .cn-badge { margin-left: -7px; }
+      .cn-badge:nth-child(1) { z-index: 3; }
+      .cn-badge:nth-child(2) { z-index: 2; }
+      .cn-badge:nth-child(3) { z-index: 1; }
+      /* バッジ本体は40pxで描画し、バナー幅に合わせて少し縮小して見せる */
+      .cn-badge > span { flex: none; transform: scale(0.8); }
+      /* アウトライン統一：バッジ自身の外側の影・発光は輪郭をにじませるので、バナー内では消し、
+         コインと同じシンプルな白輪郭だけにする（フレーム内側の陰影は残す） */
+      .cn-banner .badge-medal.tier-1 {
+        box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.55), inset 0 -3px 5px rgba(90, 50, 10, 0.5);
+      }
+      .cn-banner .badge-medal.tier-3 {
+        box-shadow: inset 0 0 0 3px #d99a10, inset 0 2px 4px rgba(255, 255, 255, 0.7);
+      }
+      .cn-banner .badge-god-halo, .cn-banner .badge-god-rays { display: none; }
+      .cn-banner .badge-spark { text-shadow: none; }
+      /* ゴッドバッジは後光が大きく広がるため包む側（.cn-badge）の輪郭は付けない。
+         盾フレーム自体は clip-path で切り抜かれているため、フレームへの drop-shadow は
+         clip-path に切り取られて効かない。そこで clip-path の無いゴッドバッジ本体
+         （.badge-god）に白輪郭を付け、盾全体のシルエットに沿わせる。
+         後光・光条・金色グローは付けず、白輪郭のみ */
+      .cn-badge-god { filter: none; }
+      .cn-banner .badge-god-frame { filter: none; }
+      .cn-banner .badge-god {
+        filter:
+          drop-shadow(1px 0 0 #fff) drop-shadow(-1px 0 0 #fff)
+          drop-shadow(0 1px 0 #fff) drop-shadow(0 -1px 0 #fff)
+          drop-shadow(0.7px 0.7px 0 #fff) drop-shadow(-0.7px -0.7px 0 #fff)
+          drop-shadow(0.7px -0.7px 0 #fff) drop-shadow(-0.7px 0.7px 0 #fff);
+      }
+      /* テキストと左のバッジ群の間隔を少しだけ空ける */
+      .cn-text { flex: 1 1 auto; min-width: 0; text-align: left; margin-left: 5px; }
+      .cn-line {
+        display: block; font-weight: 900; line-height: 1.32; white-space: nowrap;
+        font-size: 0.86rem;
+        /* 黒・ピンク文字に白いアウトライン（コイン・バッジと同じ細さの8方向テキストシャドウ） */
+        text-shadow:
+          1px 0 0 #fff, -1px 0 0 #fff, 0 1px 0 #fff, 0 -1px 0 #fff,
+          0.7px 0.7px 0 #fff, 0.7px -0.7px 0 #fff, -0.7px 0.7px 0 #fff, -0.7px -0.7px 0 #fff;
+      }
+      .cn-line1 { color: #4a2436; }
+      .cn-line2 { color: #d63a72; }
+      /* 狭い画面ではコイン・バッジ・文字を少しずつ縮めて1行に収める */
+      @media (max-width: 400px) {
+        .cn-body { gap: 6px; }
+        .cn-coin { width: 44px; height: 44px; }
+        .cn-badge { width: 29px; height: 29px; }
+        .cn-badge + .cn-badge { margin-left: -6px; }
+        .cn-badge > span { transform: scale(0.725); }
+        .cn-line { font-size: 0.8rem; }
+      }
+      @media (max-width: 370px) {
+        .cn-body { gap: 5px; }
+        .cn-coin { width: 40px; height: 40px; }
+        .cn-badge { width: 26px; height: 26px; }
+        .cn-badge + .cn-badge { margin-left: -5px; }
+        .cn-badge > span { transform: scale(0.65); }
+        .cn-line { font-size: 0.73rem; }
+      }
     </style>
   </head>
   <body>
@@ -1967,9 +2069,9 @@
           note: "コインショップで交換した限定バッジ！画面左上の名前をタップしてバッジ設定を開くと、このバッジを名前の横に付けられるよ。" },
         { key: "tprincess", name: "ティッシュ王女バッジ", art: "shop", shop: true, line: "f", stage: 4, tier: 4, price: 100, person: "princess",
           note: "コインショップで交換した限定バッジ！画面左上の名前をタップしてバッジ設定を開くと、このバッジを名前の横に付けられるよ。" },
-        { key: "tgod", name: "ティッシュ神バッジ", art: "shop", shop: true, line: "m", stage: 5, tier: 5, price: 100, person: "god",
+        { key: "tgod", name: "ティッシュ神バッジ", art: "shop", shop: true, line: "m", stage: 5, tier: 5, price: 250, person: "god",
           note: "コインショップで交換した限定バッジ！画面左上の名前をタップしてバッジ設定を開くと、このバッジを名前の横に付けられるよ。" },
-        { key: "tgoddess", name: "ティッシュ女神バッジ", art: "shop", shop: true, line: "f", stage: 5, tier: 5, price: 100, person: "goddess",
+        { key: "tgoddess", name: "ティッシュ女神バッジ", art: "shop", shop: true, line: "f", stage: 5, tier: 5, price: 250, person: "goddess",
           note: "コインショップで交換した限定バッジ！画面左上の名前をタップしてバッジ設定を開くと、このバッジを名前の横に付けられるよ。" }
       ];
       function specialEquipKey(def) { return "special:" + def.key; }
@@ -3403,7 +3505,7 @@
             '<ellipse cx="20" cy="97" rx="11" ry="5.6" fill="#e8ecf2" stroke="#8a97a5" stroke-width="2.4" transform="rotate(-38 20 97)"/>' +
             '<path d="M16 100 L6 112" stroke="#7a1f2b" stroke-width="9" stroke-linecap="round"/>' +
             '</g>' +
-            '<g transform="translate(-2 -10)"><path d="M84 50 l4.8 6.8 -4.8 6.8 -4.8 -6.8 Z" fill="#2fae6a" stroke="#14784a" stroke-width="1.6" stroke-linejoin="round"/></g>' +
+            '<g transform="translate(-2 -10)"><path d="M84 54.6 l3.4 4.4 -3.4 4.4 -3.4 -4.4 Z" fill="#2fae6a" stroke="#14784a" stroke-width="1.3" stroke-linejoin="round"/></g>' +
             '<path d="M44 18 l2 4.8 4.8 2 -4.8 2 -2 4.8 -2 -4.8 -4.8 -2 4.8 -2 Z" fill="#ffe98a" stroke="#d99a10" stroke-width="1.2" stroke-linejoin="round"/>' +
             '<path d="M128 92 l1.8 4.2 4.2 1.8 -4.2 1.8 -1.8 4.2 -1.8 -4.2 -4.2 -1.8 4.2 -1.8 Z" fill="#ffe98a" stroke="#d99a10" stroke-width="1.1" stroke-linejoin="round"/>' +
             '<circle cx="104" cy="96" r="2.6" fill="#ffe066"/>' +
@@ -6025,7 +6127,33 @@
         '<path d="M114 96 L126 110" stroke="#2e1a26" stroke-width="7" stroke-linecap="round" fill="none"/>' +
         '<circle cx="31" cy="113" r="4.6"/><circle cx="129" cy="113" r="4.6"/></g></svg>';
 
+      /* コインバナー用のカスタムバナーHTML：左端に金コイン（大）、その横にコインショップの交換報酬
+         （ブロンズ＝ティッシュ少年／ゴールド＝ティッシュ王子／ゴッド＝ティッシュ神）を並べ、
+         右に2行の文字。コインとバッジは既存の描画（coinSVG／specialBadgeHTML）をそのまま流用する */
+      var COIN_BANNER_HTML =
+        '<span class="cn-banner">' +
+        '<span class="cn-body">' +
+        '<span class="cn-coin">' + coinSVG(64) + '</span>' +
+        '<span class="cn-badges">' +
+        '<span class="cn-badge">' + specialBadgeHTML(specialBadgeByEquipKey("special:tboy"), 40) + '</span>' +
+        '<span class="cn-badge">' + specialBadgeHTML(specialBadgeByEquipKey("special:tprince"), 40) + '</span>' +
+        '<span class="cn-badge cn-badge-god">' + specialBadgeHTML(specialBadgeByEquipKey("special:tgod"), 40) + '</span>' +
+        '</span>' +
+        '<span class="cn-text">' +
+        '<span class="cn-line cn-line1">コイン機能追加！</span>' +
+        '<span class="cn-line cn-line2">たくさん引き抜こう</span>' +
+        '</span>' +
+        '</span>' +
+        '</span>';
+
       var NOTICES = [
+        {
+          title: "コイン機能追加",
+          body: "",
+          /* このお知らせは詳細説明なし：バナーは表示のみでタップ・展開できない */
+          noExpand: true,
+          bannerHTML: COIN_BANNER_HTML
+        },
         {
           title: "曜日限定アイテム登場",
           summary: "曜日限定アイテム出現！？今日しか手に入れられないアイテムを引き抜け！！",
