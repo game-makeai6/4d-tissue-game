@@ -3194,6 +3194,33 @@
           '<path d="M104 34 C110 60 110 88 118 106" fill="none" stroke="#eec9d7" stroke-width="3.4"/>' +
           '</svg>';
       }
+      /* 宝剣セレクション（No.70〜76）が次に出るとき専用の予告表示。
+         色つきティッシュの代わりに、取り出し口から「岩に刺さった剣の持ち手（柄）」の
+         シルエットが出ている見た目にする。岩の下に隠れた刃は見せない。
+         カットイン前（concealed）の汎用シルエットや引き抜きアニメーションは従来通りで、
+         ここが差し替わるのはカットイン後に正体が公開された予告表示だけ。 */
+      function swordPeekSVG() {
+        return '<svg class="next-tissue" width="150" viewBox="0 0 160 125" aria-hidden="true">' +
+          /* 柄頭（ポメル） */
+          '<circle cx="80" cy="13" r="7" fill="#46303e" stroke="#2c1c26" stroke-width="3"/>' +
+          '<circle cx="80" cy="13" r="2.6" fill="#6d4c5e"/>' +
+          /* 柄（グリップ）：巻きひもの斜め線入り */
+          '<rect x="73" y="19" width="14" height="31" rx="5" fill="#46303e" stroke="#2c1c26" stroke-width="3"/>' +
+          '<path d="M74.5 27 L85.5 23.5 M74.5 36 L85.5 32.5 M74.5 45 L85.5 41.5" stroke="#6d4c5e" stroke-width="2.4" stroke-linecap="round"/>' +
+          /* 鍔（クロスガード）：両端が少し反り上がった横棒 */
+          '<path d="M38 57 C54 48.5 106 48.5 122 57 C123.5 62.5 119 66.5 112 65 C95 61 65 61 48 65 C41 66.5 36.5 62.5 38 57 Z" fill="#46303e" stroke="#2c1c26" stroke-width="3" stroke-linejoin="round"/>' +
+          '<circle cx="80" cy="57.5" r="3.4" fill="#6d4c5e"/>' +
+          /* 岩に刺さる刃の付け根（岩から上はほんの少しだけ） */
+          '<path d="M74.5 63 L85.5 63 L83 88 L77 88 Z" fill="#3a2733" stroke="#2c1c26" stroke-width="2.6" stroke-linejoin="round"/>' +
+          /* 岩：ゴツゴツした岩塊。剣が刺さる位置からヒビが走る */
+          '<path d="M27 122 L35 95 L51 83 L71 89 L88 79 L109 86 L125 99 L133 122 Z" fill="#5b4750" stroke="#33222b" stroke-width="4" stroke-linejoin="round"/>' +
+          '<path d="M51 83 L59 103 M88 79 L84 101 M109 86 L104 105" stroke="#46303e" stroke-width="3" stroke-linecap="round" opacity="0.8"/>' +
+          '<path d="M76 90 L64 103 M84 90 L96 104" stroke="#33222b" stroke-width="2.6" stroke-linecap="round"/>' +
+          /* ★5の気配として小さなキラキラだけ添える */
+          '<path d="M36 30 l2.8 6.4 6.4 2.8 -6.4 2.8 -2.8 6.4 -2.8 -6.4 -6.4 -2.8 6.4 -2.8 Z" fill="#f5c33b" opacity="0.9"/>' +
+          '<path d="M124 22 l2.2 5 5 2.2 -5 2.2 -2.2 5 -2.2 -5 -5 -2.2 5 -2.2 Z" fill="#ffe98a" opacity="0.9"/>' +
+          '</svg>';
+      }
 
       /* ================= セーブデータ（この端末に保存） =================
          保存先を3か所（localStorage / Cookie / IndexedDB）に多重化し、
@@ -3830,7 +3857,32 @@
         for (var j = 0; j < arp.length; j++) sfxTone(arp[j], arp[j], t + 0.12 + j * 0.11, 0.6, 0.11, "sine");
         sfxTone(2093, 2093, t + 0.7, 0.9, 0.07, "sine");
       }
-      function playPullSfx(rarity) {
+      /* 宝剣セレクション専用：剣を鞘から引き抜く「しゅいん！」という金属音。
+         金属の擦過音（狭帯域バンドパスノイズが高域へ一気に駆け上がる）＋
+         抜き切った瞬間の金属残響（高音の倍音リング）で合成する */
+      function playSwordDraw() {
+        if (!sfxIsOn() || !sfxEnsureCtx()) return;
+        var t = sfxCtx.currentTime + 0.01;
+        var src = sfxCtx.createBufferSource(); src.buffer = sfxNoiseBuf;
+        var f = sfxCtx.createBiquadFilter(); f.type = "bandpass"; f.Q.value = 7;
+        f.frequency.setValueAtTime(1300, t);
+        f.frequency.exponentialRampToValueAtTime(6900, t + 0.16);
+        var g = sfxCtx.createGain();
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(0.30, t + 0.03);
+        g.gain.setValueAtTime(0.30, t + 0.10);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+        src.connect(f); f.connect(g); g.connect(sfxMaster);
+        src.start(t); src.stop(t + 0.25);
+        var partials = [2093, 2960, 4435, 5919];
+        var vols = [0.10, 0.07, 0.05, 0.03];
+        for (var i = 0; i < partials.length; i++) {
+          sfxTone(partials[i], partials[i] * 1.004, t + 0.10 + i * 0.012, 0.55, vols[i], "sine");
+        }
+      }
+      function playPullSfx(rarity, item) {
+        // 宝剣セレクション（No.70〜76）を引くときだけ、レア度別の音ではなく剣を抜く金属音にする
+        if (item && item.selection === "sword") { playSwordDraw(); return; }
         if (rarity >= 5) playDivine();
         else if (rarity === 4) playTreasure();
         else playShu();
@@ -3877,7 +3929,12 @@
 
       function renderNextTissue() {
         var concealed = !nextRevealed && save.nextRarity >= 4;
-        tissueZone.innerHTML = nextTissueSVG(save.nextRarity, save.stock <= 0, concealed);
+        // 次が宝剣セレクションのときだけ、公開後の予告を「岩に刺さった剣の持ち手シルエット」に差し替える
+        var nextItem = tissueById(save.nextId);
+        var isSwordNext = !!(nextItem && nextItem.selection === "sword");
+        tissueZone.innerHTML = (isSwordNext && !concealed && save.stock > 0)
+          ? swordPeekSVG()
+          : nextTissueSVG(save.nextRarity, save.stock <= 0, concealed);
         // 取り出し口まわりの常駐エフェクト
         slotFx.className = "slot-fx" + (!concealed && save.stock > 0 && save.nextRarity === 4 ? " gold-fx" : (!concealed && save.stock > 0 && save.nextRarity >= 5 ? " rainbow-fx" : ""));
         slotFx.innerHTML = "";
@@ -3971,7 +4028,7 @@
         pulling = true;
         var rolledRarity = save.nextRarity;
         var gotId = save.nextId;
-        playPullSfx(rolledRarity);
+        playPullSfx(rolledRarity, tissueById(gotId));
         save.stock--;
         if (save.stock < MAX_STOCK && !save.nextRegenAt) save.nextRegenAt = now + REGEN_MS;
         save.total++;
