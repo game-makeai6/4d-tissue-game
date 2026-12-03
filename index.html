@@ -1619,7 +1619,13 @@
         { id: 75, name: "惑星喰らい", rarity: 5, selection: "sword", weekday: 6,
           desc: "謎に包まれた宇宙のようにミステリアスな輝きを放つ宝剣。刀身にあしらわれた黒曜石が美しく煌めいている。（土曜日限定）" },
         { id: 76, name: "陽光のシャムシール", rarity: 5, selection: "sword", weekday: 0,
-          desc: "全てを照らす日光のように神々しい輝きを放つ宝剣。刀身にあしらわれたダイヤモンドが美しく煌めいている。（日曜日限定）" }
+          desc: "全てを照らす日光のように神々しい輝きを放つ宝剣。刀身にあしらわれたダイヤモンドが美しく煌めいている。（日曜日限定）" },
+        { id: 77, name: "汗で濡れたタオル", rarity: 3,
+          desc: "当時の夢と希望が染み込んだタオル。　青春の香りが微かに残っている。" },
+        { id: 78, name: "汗染みたTシャツ", rarity: 3,
+          desc: "ノルマで生き延びる毎日。\n誰も認めてくれない世の中で自分だけが知ってる努力の証。" },
+        { id: 79, name: "ゲームの攻略本", rarity: 4,
+          desc: "昔は読むだけでも楽しかった。今は全部ネットに載ってる。" }
       ];
 
       /* ================= セレクション（コレクション枠組み） =================
@@ -3103,6 +3109,51 @@
             '<path d="M58 81.5 V90.5 M54.5 86 H61.5" stroke="#9fd8e8" stroke-width="1.2"/>' +
             '<path d="M112 96 l1.8 4.2 4.2 1.8 -4.2 1.8 -1.8 4.2 -1.8 -4.2 -4.2 -1.8 4.2 -1.8 Z" fill="#f5c33b"/>' +
             '<path d="M36 30 l1.6 3.8 3.8 1.6 -3.8 1.6 -1.6 3.8 -1.6 -3.8 -3.8 -1.6 3.8 -1.6 Z" fill="#ffe98a"/>' +
+            '</svg>';
+        }
+        if (t.id === 77) { // 汗で濡れたタオル：しっとり濡れたタオル＋汗のしずくと青春のキラキラ
+          var h77 = Math.round(w * 0.78);
+          return '<svg width="' + w + '" height="' + h77 + '" viewBox="0 0 160 125" aria-hidden="true">' +
+            '<path d="M42 16 C40 44 44 78 40 108 C58 100 70 112 80 104 C90 112 102 100 118 108 C114 78 118 44 116 16 Z" fill="#eaf4fb" stroke="#7fb2d9" stroke-width="4" stroke-linejoin="round"/>' +
+            '<path d="M42 34 C60 28 100 28 116 34" fill="none" stroke="#7fb2d9" stroke-width="3.4"/>' +
+            '<path d="M41 92 C60 86 100 86 117 92" fill="none" stroke="#7fb2d9" stroke-width="3.4"/>' +
+            '<path d="M52 44 C62 38 74 44 72 56 C70 68 56 70 52 60 C49 53 48 48 52 44 Z" fill="#9cc8e8" opacity="0.75"/>' +
+            '<path d="M88 52 C98 46 110 52 108 64 C106 76 92 78 88 68 C85 61 84 56 88 52 Z" fill="#9cc8e8" opacity="0.7"/>' +
+            '<path d="M64 74 C72 70 82 74 80 82 C78 89 67 90 64 84 C62 80 61 77 64 74 Z" fill="#bcdcf2" opacity="0.8"/>' +
+            '<path d="M34 112 C34 112 29 119 29 123 a5 5 0 0 0 10 0 C39 119 34 112 34 112 Z" fill="#5aa7dd"/>' +
+            '<path d="M126 112 C126 112 121 119 121 123 a5 5 0 0 0 10 0 C131 119 126 112 126 112 Z" fill="#5aa7dd"/>' +
+            '<path d="M128 22 l1.7 4.1 4.1 1.7 -4.1 1.7 -1.7 4.1 -1.7 -4.1 -4.1 -1.7 4.1 -1.7 Z" fill="#f5c33b"/>' +
+            '<path d="M26 52 l1.4 3.4 3.4 1.4 -3.4 1.4 -1.4 3.4 -1.4 -3.4 -3.4 -1.4 3.4 -1.4 Z" fill="#ffd94d"/>' +
+            '</svg>';
+        }
+        if (t.id === 78) { // 汗染みたTシャツ：白いTシャツ＋脇と胸の汗染み、したたる汗
+          var h78 = Math.round(w * 0.78);
+          return '<svg width="' + w + '" height="' + h78 + '" viewBox="0 0 160 125" aria-hidden="true">' +
+            '<path d="M58 18 L30 30 L40 56 L52 50 L52 108 L108 108 L108 50 L120 56 L130 30 L102 18 C96 28 64 28 58 18 Z" fill="#fdfdf8" stroke="#8d8578" stroke-width="4" stroke-linejoin="round"/>' +
+            '<path d="M58 18 C64 28 96 28 102 18 C96 34 64 34 58 18 Z" fill="#e8e2d4"/>' +
+            '<path d="M56 52 C62 47 70 50 70 58 C70 66 60 68 56 62 C53 58 53 55 56 52 Z" fill="#e8d98a" opacity="0.85"/>' +
+            '<path d="M104 52 C98 47 90 50 90 58 C90 66 100 68 104 62 C107 58 107 55 104 52 Z" fill="#e8d98a" opacity="0.85"/>' +
+            '<ellipse cx="80" cy="72" rx="13" ry="10" fill="#eadf9e" opacity="0.65"/>' +
+            '<ellipse cx="68" cy="90" rx="8" ry="6" fill="#eadf9e" opacity="0.5"/>' +
+            '<path d="M126 66 C126 66 121 73 121 77 a5 5 0 0 0 10 0 C131 73 126 66 126 66 Z" fill="#7db3e0"/>' +
+            '<path d="M136 92 C136 92 132 98 132 101 a4 4 0 0 0 8 0 C140 98 136 92 136 92 Z" fill="#7db3e0" opacity="0.8"/>' +
+            '<path d="M24 92 l1.5 3.6 3.6 1.5 -3.6 1.5 -1.5 3.6 -1.5 -3.6 -3.6 -1.5 3.6 -1.5 Z" fill="#f5c33b"/>' +
+            '</svg>';
+        }
+        if (t.id === 79) { // ゲームの攻略本：分厚い攻略本＋剣と星の表紙イラスト、しおりのリボン
+          var h79 = Math.round(w * 0.78);
+          return '<svg width="' + w + '" height="' + h79 + '" viewBox="0 0 160 125" aria-hidden="true">' +
+            '<path d="M48 14 L116 10 L120 100 L52 106 Z" fill="#fdfdf8" stroke="#8d8578" stroke-width="3.4" stroke-linejoin="round"/>' +
+            '<path d="M42 18 L110 14 L114 104 L46 110 Z" fill="#fdfdf8" stroke="#8d8578" stroke-width="3.4" stroke-linejoin="round"/>' +
+            '<path d="M36 22 L104 18 L108 108 L40 114 Z" fill="#3a6ea8" stroke="#274b73" stroke-width="4" stroke-linejoin="round"/>' +
+            '<path d="M44 30 L98 27 L100 56 L46 59 Z" fill="#7db3e0"/>' +
+            '<path d="M72 33 L76 44 L70 52 L66 41 Z" fill="#ffffff" stroke="#aebccb" stroke-width="1.6" stroke-linejoin="round"/>' +
+            '<path d="M64 50 L58 56 M78 48 L84 54" stroke="#f5c33b" stroke-width="3" stroke-linecap="round"/>' +
+            '<path d="M58 54 L54 60" stroke="#6b4423" stroke-width="3.4" stroke-linecap="round"/>' +
+            '<path d="M50 70 H96 M50 82 H92 M50 94 H84" stroke="#d7e6f2" stroke-width="4" stroke-linecap="round"/>' +
+            '<path d="M92 62 L92 84 L87 78 L82 84 L82 62 Z" fill="#e83a1e" stroke="#b02312" stroke-width="1.6" stroke-linejoin="round"/>' +
+            '<path d="M122 30 l1.8 4.4 4.4 1.8 -4.4 1.8 -1.8 4.4 -1.8 -4.4 -4.4 -1.8 4.4 -1.8 Z" fill="#f5c33b"/>' +
+            '<path d="M26 66 l1.4 3.4 3.4 1.4 -3.4 1.4 -1.4 3.4 -1.4 -3.4 -3.4 -1.4 3.4 -1.4 Z" fill="#ffd94d"/>' +
             '</svg>';
         }
         // No.3 デスノートの切れ端（白い紙切れ）
