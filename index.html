@@ -3195,8 +3195,9 @@
           '</svg>';
       }
       /* 宝剣セレクション（No.70〜76）が次に出るとき専用の予告表示。
-         色つきティッシュの代わりに、取り出し口から「岩に刺さった剣の持ち手（柄）」の
-         シルエットが出ている見た目にする。岩の下に隠れた刃は見せない。
+         色つきティッシュの代わりに、剣そのものがティッシュ箱の取り出し口から
+         生えてきたようなシルエットにする（持ち手＋鍔＋刀身の一部が箱から出ている）。
+         刀身はSVGの下端まで伸ばし、そのまま箱の取り出し口に吸い込まれる見た目にする。
          カットイン前（concealed）の汎用シルエットや引き抜きアニメーションは従来通りで、
          ここが差し替わるのはカットイン後に正体が公開された予告表示だけ。 */
       function swordPeekSVG() {
@@ -3210,12 +3211,10 @@
           /* 鍔（クロスガード）：両端が少し反り上がった横棒 */
           '<path d="M38 57 C54 48.5 106 48.5 122 57 C123.5 62.5 119 66.5 112 65 C95 61 65 61 48 65 C41 66.5 36.5 62.5 38 57 Z" fill="#46303e" stroke="#2c1c26" stroke-width="3" stroke-linejoin="round"/>' +
           '<circle cx="80" cy="57.5" r="3.4" fill="#6d4c5e"/>' +
-          /* 岩に刺さる刃の付け根（岩から上はほんの少しだけ） */
-          '<path d="M74.5 63 L85.5 63 L83 88 L77 88 Z" fill="#3a2733" stroke="#2c1c26" stroke-width="2.6" stroke-linejoin="round"/>' +
-          /* 岩：ゴツゴツした岩塊。剣が刺さる位置からヒビが走る */
-          '<path d="M27 122 L35 95 L51 83 L71 89 L88 79 L109 86 L125 99 L133 122 Z" fill="#5b4750" stroke="#33222b" stroke-width="4" stroke-linejoin="round"/>' +
-          '<path d="M51 83 L59 103 M88 79 L84 101 M109 86 L104 105" stroke="#46303e" stroke-width="3" stroke-linecap="round" opacity="0.8"/>' +
-          '<path d="M76 90 L64 103 M84 90 L96 104" stroke="#33222b" stroke-width="2.6" stroke-linecap="round"/>' +
+          /* 刀身：鍔から下へ伸び、SVG下端（＝箱の取り出し口）へそのまま入っていく。
+             先細りにしつつ中央に樋（ひ）のラインを入れて刃らしく見せる */
+          '<path d="M74.5 63 L85.5 63 L82.6 125 L77.4 125 Z" fill="#3a2733" stroke="#2c1c26" stroke-width="2.6" stroke-linejoin="round"/>' +
+          '<path d="M80 68 L80 121" stroke="#6d4c5e" stroke-width="2" stroke-linecap="round" opacity="0.85"/>' +
           /* ★5の気配として小さなキラキラだけ添える */
           '<path d="M36 30 l2.8 6.4 6.4 2.8 -6.4 2.8 -2.8 6.4 -2.8 -6.4 -6.4 -2.8 6.4 -2.8 Z" fill="#f5c33b" opacity="0.9"/>' +
           '<path d="M124 22 l2.2 5 5 2.2 -5 2.2 -2.2 5 -2.2 -5 -5 -2.2 5 -2.2 Z" fill="#ffe98a" opacity="0.9"/>' +
@@ -3929,7 +3928,7 @@
 
       function renderNextTissue() {
         var concealed = !nextRevealed && save.nextRarity >= 4;
-        // 次が宝剣セレクションのときだけ、公開後の予告を「岩に刺さった剣の持ち手シルエット」に差し替える
+        // 次が宝剣セレクションのときだけ、公開後の予告を「箱から生えた剣のシルエット」に差し替える
         var nextItem = tissueById(save.nextId);
         var isSwordNext = !!(nextItem && nextItem.selection === "sword");
         tissueZone.innerHTML = (isSwordNext && !concealed && save.stock > 0)
