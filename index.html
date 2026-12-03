@@ -252,6 +252,8 @@
       }
       .tissue-zone:focus-visible { outline: 3px solid var(--pink); outline-offset: 4px; border-radius: 16px; }
       .next-tissue { width: 150px; height: auto; display: block; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.12)); transform-origin: bottom center; }
+      /* 宝剣予告はティッシュよりひと回り大きく見せる（取り出し口の幅には収まる範囲） */
+      .next-tissue.sword-peek { width: 174px; }
       @media (prefers-reduced-motion: no-preference) {
         .next-tissue { animation: sway 2.6s ease-in-out infinite; }
         @keyframes sway { 0%,100% { transform: rotate(-1.6deg); } 50% { transform: rotate(1.6deg); } }
@@ -3201,20 +3203,20 @@
          カットイン前（concealed）の汎用シルエットや引き抜きアニメーションは従来通りで、
          ここが差し替わるのはカットイン後に正体が公開された予告表示だけ。 */
       function swordPeekSVG() {
-        return '<svg class="next-tissue" width="150" viewBox="0 0 160 125" aria-hidden="true">' +
+        return '<svg class="next-tissue sword-peek" width="174" viewBox="0 0 160 125" aria-hidden="true">' +
           /* 柄頭（ポメル） */
-          '<circle cx="80" cy="13" r="7" fill="#46303e" stroke="#2c1c26" stroke-width="3"/>' +
-          '<circle cx="80" cy="13" r="2.6" fill="#6d4c5e"/>' +
+          '<circle cx="80" cy="12" r="8.6" fill="#46303e" stroke="#2c1c26" stroke-width="3.2"/>' +
+          '<circle cx="80" cy="12" r="3.2" fill="#6d4c5e"/>' +
           /* 柄（グリップ）：巻きひもの斜め線入り */
-          '<rect x="73" y="19" width="14" height="31" rx="5" fill="#46303e" stroke="#2c1c26" stroke-width="3"/>' +
-          '<path d="M74.5 27 L85.5 23.5 M74.5 36 L85.5 32.5 M74.5 45 L85.5 41.5" stroke="#6d4c5e" stroke-width="2.4" stroke-linecap="round"/>' +
+          '<rect x="71" y="19" width="18" height="33" rx="6" fill="#46303e" stroke="#2c1c26" stroke-width="3.2"/>' +
+          '<path d="M72.5 28 L87.5 23.8 M72.5 38 L87.5 33.8 M72.5 48 L87.5 43.8" stroke="#6d4c5e" stroke-width="2.8" stroke-linecap="round"/>' +
           /* 鍔（クロスガード）：両端が少し反り上がった横棒 */
-          '<path d="M38 57 C54 48.5 106 48.5 122 57 C123.5 62.5 119 66.5 112 65 C95 61 65 61 48 65 C41 66.5 36.5 62.5 38 57 Z" fill="#46303e" stroke="#2c1c26" stroke-width="3" stroke-linejoin="round"/>' +
-          '<circle cx="80" cy="57.5" r="3.4" fill="#6d4c5e"/>' +
+          '<path d="M30 58 C48 48 112 48 130 58 C131.8 64.2 126.4 68.6 118 67 C97 62.4 63 62.4 42 67 C33.6 68.6 28.2 64.2 30 58 Z" fill="#46303e" stroke="#2c1c26" stroke-width="3.2" stroke-linejoin="round"/>' +
+          '<circle cx="80" cy="58" r="4.2" fill="#6d4c5e"/>' +
           /* 刀身：鍔から下へ伸び、SVG下端（＝箱の取り出し口）へそのまま入っていく。
-             先細りにしつつ中央に樋（ひ）のラインを入れて刃らしく見せる */
-          '<path d="M74.5 63 L85.5 63 L82.6 125 L77.4 125 Z" fill="#3a2733" stroke="#2c1c26" stroke-width="2.6" stroke-linejoin="round"/>' +
-          '<path d="M80 68 L80 121" stroke="#6d4c5e" stroke-width="2" stroke-linecap="round" opacity="0.85"/>' +
+             以前より太めの刀身にしつつ、先細りにして中央に樋（ひ）のラインを入れて刃らしく見せる */
+          '<path d="M70 64 L90 64 L86 125 L74 125 Z" fill="#3a2733" stroke="#2c1c26" stroke-width="2.8" stroke-linejoin="round"/>' +
+          '<path d="M80 70 L80 121" stroke="#6d4c5e" stroke-width="2.8" stroke-linecap="round" opacity="0.85"/>' +
           /* ★5の気配として小さなキラキラだけ添える */
           '<path d="M36 30 l2.8 6.4 6.4 2.8 -6.4 2.8 -2.8 6.4 -2.8 -6.4 -6.4 -2.8 6.4 -2.8 Z" fill="#f5c33b" opacity="0.9"/>' +
           '<path d="M124 22 l2.2 5 5 2.2 -5 2.2 -2.2 5 -2.2 -5 -5 -2.2 5 -2.2 Z" fill="#ffe98a" opacity="0.9"/>' +
