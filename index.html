@@ -2179,7 +2179,11 @@
       };
       function shopPersonSVG(def, w) {
         var c = SHOP_PERSON_CONF[def.person] || SHOP_PERSON_CONF.boy;
+        /* 神／女神だけ、人物アイコン全体をバッジの上側へ大きく寄せ、頭が盾のアウトラインに
+           ギリギリ触れるくらいまで上げる（神は髪の天辺が女神より低い分、上げ幅を大きめにする） */
+        var upShift = def.person === "god" ? 27 : def.person === "goddess" ? 20 : 0;
         var s = '<svg width="' + w + '" height="' + w + '" viewBox="0 0 100 100" aria-hidden="true">';
+        if (upShift) s += '<g transform="translate(0 -' + upShift + ')">';
         /* 背中の羽（神／女神のみ） */
         if (c.wings) {
           var wing = '<path d="M31 80 C13 73 5 53 9 33 C15 47 21 52 28 55 C19 45 19 37 24 28 C30 43 35 52 40 59 C33 66 31 73 31 80 Z" fill="#ffffff" stroke="#d5dce6" stroke-width="1.6" stroke-linejoin="round"/>';
@@ -2200,14 +2204,19 @@
         /* 髪（短髪のキャップ／長髪の前髪） */
         if (c.hairStyle === "short") {
           s += '<path d="M31.5 45 C30 25 39 19 50 19 C61 19 70 25 68.5 45 C64 31 58 28.5 50 28.5 C42 28.5 36 31 31.5 45 Z" fill="' + c.hair + '"/>';
-        } else {
-          s += '<path d="M33 41 C35 25 65 25 67 41 C59 30 41 30 33 41 Z" fill="' + c.hair + '"/>';
         }
+        /* 長髪の前髪は描かない：帯状のパーツがカチューシャに見えるため外し、
+           後ろ髪のシルエットと顔だけで額を出す（ティアラ・オリーブ冠は被り物側で別に描く） */
         /* 被り物 */
         if (c.wear === "tissue") {
-          /* 頭にかぶったティッシュ（垂れたシート＋上のツンとした房） */
-          s += '<path d="M45 12 C43 4 47 0.5 50 3.5 C53 0.5 57 4 55 12 C52 8.5 48 8.5 45 12 Z" fill="#ffffff" stroke="#d5dce6" stroke-width="1.2" stroke-linejoin="round"/>' +
-            '<path d="M26.5 43 C21 17 35 7 50 8 C65 7 79 17 73.5 43 C70 33 65 30 62 37 C59 28 52 26 50 34 C47 25 40 28 38 36 C35 29 29.5 33 26.5 43 Z" fill="#ffffff" stroke="#d5dce6" stroke-width="1.5" stroke-linejoin="round"/>';
+          /* 頭の上のティッシュは図鑑No.1「ティッシュ」のアイコン（tissueShapeSVG と同じ絵）を
+             そのまま縮小して頭に乗せる。パス・色・線は No.1 アイコンと完全に同一。
+             大きさは一回り大きくし、位置は下げて、おでこに寄るように乗せる */
+          s += '<g transform="translate(24.5 -0.9) scale(0.30)">' +
+            '<path d="M28 108 C20 62 34 30 52 40 C54 16 78 4 90 20 C100 2 128 10 126 34 C146 28 150 66 138 108 C110 96 96 118 78 102 C62 118 44 100 28 108 Z" fill="#ffffff" stroke="#d9a7ba" stroke-width="4" stroke-linejoin="round"/>' +
+            '<path d="M52 44 C60 66 58 84 50 100" fill="none" stroke="#d9a7ba" stroke-width="3" opacity="0.45"/>' +
+            '<path d="M104 36 C110 58 110 80 118 98" fill="none" stroke="#d9a7ba" stroke-width="3" opacity="0.45"/>' +
+            "</g>";
         } else if (c.wear === "crown-silver" || c.wear === "crown-gold") {
           var crownFill = c.wear === "crown-gold" ? "#f7c948" : "#dfe5ee";
           var crownLine = c.wear === "crown-gold" ? "#d99a10" : "#9aa7b4";
@@ -2257,10 +2266,11 @@
         }
         /* ティッシュの鼻栓（王子／女王／王／王女／神／女神） */
         if (c.plugs) {
-          s += '<path d="M44.6 53.2 q-4.2 0.8 -5.8 6 q3.6 2.8 6.8 0.6 q1.2 -3.6 -1 -6.6 Z" fill="#ffffff" stroke="#cfd8e3" stroke-width="1" stroke-linejoin="round"/>' +
-            '<path d="M55.4 53.2 q4.2 0.8 5.8 6 q-3.6 2.8 -6.8 0.6 q-1.2 -3.6 1 -6.6 Z" fill="#ffffff" stroke="#cfd8e3" stroke-width="1" stroke-linejoin="round"/>';
+          s += '<path d="M46.4 53.2 q-4.2 0.8 -5.8 6 q3.6 2.8 6.8 0.6 q1.2 -3.6 -1 -6.6 Z" fill="#ffffff" stroke="#cfd8e3" stroke-width="1" stroke-linejoin="round"/>' +
+            '<path d="M53.6 53.2 q4.2 0.8 5.8 6 q-3.6 2.8 -6.8 0.6 q-1.2 -3.6 1 -6.6 Z" fill="#ffffff" stroke="#cfd8e3" stroke-width="1" stroke-linejoin="round"/>';
         }
         s += '<path d="M46.2 59.5 q3.8 3 7.6 0" fill="none" stroke="#b06a3b" stroke-width="1.7" stroke-linecap="round"/>';
+        if (upShift) s += "</g>";
         return s + "</svg>";
       }
       /* コインショップのバッジ表示：一般バッジと同じ枠（ティア1〜4はメダル、ティア5はゴッドバッジ）を使い、
