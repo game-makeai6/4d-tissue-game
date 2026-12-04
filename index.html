@@ -1308,26 +1308,24 @@
           linear-gradient(165deg, #f9dc7a 0%, #f0c33f 32%, #dda01c 56%, #f5d76a 80%, #c8890a 100%);
       }
       .cn-body { display: flex; align-items: center; gap: 7px; }
+      /* 白アウトラインは全要素共通で、バナー内に置いた SVG フィルタ #cn-ol を使う。
+         feMorphology の dilate でシルエット（アルファ）を全方向へ均一に 0.75px だけ
+         膨らませて白く塗る一発処理なので、複数方向の drop-shadow 合成で起きていた
+         方向ごとの偏り・浮き（輪郭のズレ）が出ず、本体にぴったり沿って一周する。
+         太さも従来（実効1px）より一段細い 0.75px に統一する */
       .cn-coin {
         flex: none; width: 46px; height: 46px; margin-left: 6px;
-        /* コインに白いアウトライン（8方向のドロップシャドウで縁取り。細めに統一） */
-        filter:
-          drop-shadow(1px 0 0 #fff) drop-shadow(-1px 0 0 #fff)
-          drop-shadow(0 1px 0 #fff) drop-shadow(0 -1px 0 #fff)
-          drop-shadow(0.7px 0.7px 0 #fff) drop-shadow(-0.7px -0.7px 0 #fff)
-          drop-shadow(0.7px -0.7px 0 #fff) drop-shadow(-0.7px 0.7px 0 #fff);
+        /* コインに白いアウトライン（SVGフィルタでシルエットを均一に膨張） */
+        filter: url("#cn-ol");
       }
       .cn-coin svg { display: block; width: 100%; height: 100%; }
       .cn-badges { flex: none; display: flex; align-items: center; }
       .cn-badge {
         flex: none; width: 32px; height: 32px; position: relative;
         display: flex; align-items: center; justify-content: center;
-        /* バッジに白いアウトライン（コインと同じ細さの8方向ドロップシャドウ） */
-        filter:
-          drop-shadow(1px 0 0 #fff) drop-shadow(-1px 0 0 #fff)
-          drop-shadow(0 1px 0 #fff) drop-shadow(0 -1px 0 #fff)
-          drop-shadow(0.7px 0.7px 0 #fff) drop-shadow(-0.7px -0.7px 0 #fff)
-          drop-shadow(0.7px -0.7px 0 #fff) drop-shadow(-0.7px 0.7px 0 #fff);
+        /* バッジに白いアウトライン（コインと同じ SVG フィルタ・同じ太さ。
+           ゴッドバッジも含め、包む側のここで一括して付ける） */
+        filter: url("#cn-ol");
       }
       /* バッジ同士は端が少し重なる並びにし、左から順に手前→奥へ重ねる（顔は中央なので隠れない） */
       .cn-badge + .cn-badge { margin-left: -7px; }
@@ -1346,29 +1344,24 @@
       }
       .cn-banner .badge-god-halo, .cn-banner .badge-god-rays { display: none; }
       .cn-banner .badge-spark { text-shadow: none; }
-      /* ゴッドバッジは後光が大きく広がるため包む側（.cn-badge）の輪郭は付けない。
-         盾フレーム自体は clip-path で切り抜かれているため、フレームへの drop-shadow は
-         clip-path に切り取られて効かない。そこで clip-path の無いゴッドバッジ本体
-         （.badge-god）に白輪郭を付け、盾全体のシルエットに沿わせる。
-         後光・光条・金色グローは付けず、白輪郭のみ */
-      .cn-badge-god { filter: none; }
+      /* ゴッドバッジの白輪郭は、他のバッジと同じく包む側（.cn-badge＝.cn-badge-god）の
+         SVGフィルタ（#cn-ol）で付ける。本体（.badge-god）側には付けない：
+         本体は transform: scale(0.8) で縮小表示されるため、本体側に付けると輪郭まで
+         縮んで他の要素と太さがずれ、位置もずれていた。包む側で付ければ盾全体の
+         シルエットに沿った輪郭が他のバッジ・コインと同じ太さ・同じ基準で付く。
+         後光・光条は上のルールで非表示にしてあるので、シルエットは盾の形そのものになる。
+         フレーム自身の金色ドロップシャドウはシルエットを汚すので引き続き消す */
       .cn-banner .badge-god-frame { filter: none; }
-      .cn-banner .badge-god {
-        filter:
-          drop-shadow(1px 0 0 #fff) drop-shadow(-1px 0 0 #fff)
-          drop-shadow(0 1px 0 #fff) drop-shadow(0 -1px 0 #fff)
-          drop-shadow(0.7px 0.7px 0 #fff) drop-shadow(-0.7px -0.7px 0 #fff)
-          drop-shadow(0.7px -0.7px 0 #fff) drop-shadow(-0.7px 0.7px 0 #fff);
-      }
+      .cn-banner .badge-god { filter: none; }
       /* テキストと左のバッジ群の間隔を少しだけ空ける */
       .cn-text { flex: 1 1 auto; min-width: 0; text-align: left; margin-left: 5px; }
       .cn-line {
         display: block; font-weight: 900; line-height: 1.32; white-space: nowrap;
         font-size: 0.86rem;
-        /* 黒・ピンク文字に白いアウトライン（コイン・バッジと同じ細さの8方向テキストシャドウ） */
-        text-shadow:
-          1px 0 0 #fff, -1px 0 0 #fff, 0 1px 0 #fff, 0 -1px 0 #fff,
-          0.7px 0.7px 0 #fff, 0.7px -0.7px 0 #fff, -0.7px 0.7px 0 #fff, -0.7px -0.7px 0 #fff;
+        /* 黒・ピンク文字に白いアウトライン（コイン・バッジと同じ SVG フィルタ #cn-ol。
+           文字のシルエットを均一に 0.75px 膨らませるので、テキストシャドウの
+           多方向合成で起きていた輪郭の偏りなく、文字本体に沿って一周する） */
+        filter: url("#cn-ol");
       }
       .cn-line1 { color: #4a2436; }
       .cn-line2 { color: #d63a72; }
@@ -6132,6 +6125,16 @@
          右に2行の文字。コインとバッジは既存の描画（coinSVG／specialBadgeHTML）をそのまま流用する */
       var COIN_BANNER_HTML =
         '<span class="cn-banner">' +
+        /* 白アウトライン用の SVG フィルタ定義（このバナー専用。表示はされない）。
+           シルエットを全方向へ均一に 0.75px 膨らませて白く塗り、本体を上に重ねる。
+           コイン・各バッジ・2行テキストの filter: url("#cn-ol") から参照される */
+        '<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>' +
+        '<filter id="cn-ol" x="-40%" y="-40%" width="180%" height="180%" color-interpolation-filters="sRGB">' +
+        '<feMorphology in="SourceAlpha" operator="dilate" radius="0.75" result="cn-d"/>' +
+        '<feFlood flood-color="#ffffff"/>' +
+        '<feComposite in2="cn-d" operator="in" result="cn-o"/>' +
+        '<feMerge><feMergeNode in="cn-o"/><feMergeNode in="SourceGraphic"/></feMerge>' +
+        '</filter></defs></svg>' +
         '<span class="cn-body">' +
         '<span class="cn-coin">' + coinSVG(64) + '</span>' +
         '<span class="cn-badges">' +
