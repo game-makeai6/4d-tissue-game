@@ -1544,6 +1544,109 @@
       body[data-skin="moon"] .box-svg text + text { fill: #5a6068; }
       body[data-skin="moon"] .title-box-art text { fill: #33373d; }
 
+      /* ---------- 背景「濃い青の背景」「濃い赤の背景」「オレンジの背景」（色違いのデフォルト） ----------
+         デフォルト背景（点々模様）の地の色違い。模様は本体の body ルールが
+         --bg / --bg-dot から描くので、ここでは地の色と点の色、それに合わせて
+         ボタン・小窓・文字が同化しない配色（変数一式）だけを差し替える。
+         濃い青・濃い赤は暗い地なので文字は明るい色寄り、オレンジは明るい地
+         なので文字は濃い色寄りにする。ダークモードでもこの配色で固定する */
+      body[data-bg="darkblue"] {
+        --bg: #16294d;
+        --bg-dot: #2e4f85;
+        --ink: #eef4ff;
+        --ink-soft: #a9bede;
+        --card: #22365e;
+        --card-line: #46639c;
+        --pink-deep: #ff9ec0;
+        --pink-soft: #2e3d63;
+        --gold-deep: #f5c863;
+        --crystal-deep: #a8e2f2;
+        --shadow: 0 10px 24px rgba(0, 0, 0, 0.5);
+        --toast-bg: rgba(238, 244, 255, 0.96);
+        --toast-ink: #16294d;
+      }
+      body[data-bg="darkred"] {
+        --bg: #4a1421;
+        --bg-dot: #752a3c;
+        --ink: #fff1f3;
+        --ink-soft: #e0a3b1;
+        --card: #5c1f2e;
+        --card-line: #93455c;
+        --pink-deep: #ffa9bd;
+        --pink-soft: #662636;
+        --gold-deep: #f5c863;
+        --crystal-deep: #a8e2f2;
+        --shadow: 0 10px 24px rgba(0, 0, 0, 0.5);
+        --toast-bg: rgba(255, 241, 243, 0.96);
+        --toast-ink: #4a1421;
+      }
+      body[data-bg="orange"] {
+        --bg: #ff9a2e;
+        --bg-dot: #f5820b;
+        --ink: #4a2403;
+        --ink-soft: #8a4d12;
+        --card: #fff8ee;
+        --card-line: #f0b96a;
+        --pink-deep: #d63a72;
+        --pink-soft: #ffe1ba;
+        --gold-deep: #b97e0e;
+        --crystal-deep: #14748f;
+        --shadow: 0 10px 24px rgba(166, 84, 0, 0.25);
+        --toast-bg: rgba(74, 36, 3, 0.92);
+        --toast-ink: #fff6ea;
+      }
+      /* 背景スウォッチ「濃い青」「濃い赤」「オレンジ」（プロフィール行・変更画面で共用。
+         本体と同じ地の色＋点々模様で小さく見せる） */
+      .bg-swatch-darkblue {
+        background-color: #16294d;
+        background-image: radial-gradient(#2e4f85 2px, transparent 2.3px);
+        background-size: 13px 13px;
+        border: 1px solid #46639c;
+      }
+      .profile-row-current .bg-swatch-darkblue { width: 54px; height: 34px; border-radius: 9px; flex: none; }
+      .bg-swatch-darkred {
+        background-color: #4a1421;
+        background-image: radial-gradient(#752a3c 2px, transparent 2.3px);
+        background-size: 13px 13px;
+        border: 1px solid #93455c;
+      }
+      .profile-row-current .bg-swatch-darkred { width: 54px; height: 34px; border-radius: 9px; flex: none; }
+      .bg-swatch-orange {
+        background-color: #ff9a2e;
+        background-image: radial-gradient(#f5820b 2px, transparent 2.3px);
+        background-size: 13px 13px;
+        border: 1px solid #d97c06;
+      }
+      .profile-row-current .bg-swatch-orange { width: 54px; height: 34px; border-radius: 9px; flex: none; }
+
+      /* ---------- 箱スキン「青いティッシュ箱」「赤いティッシュ箱」「黄色いティッシュ箱」（色違いのデフォルト） ----------
+         デフォルトの箱の形のまま、色だけを差し替える。タイトル画面の引き抜く！
+         ボタンとゲーム画面の箱、両方の .skin-* パーツに適用する。
+         引き抜く部分（スロット・ティッシュ）の形は変えない。
+         黄色は明るい地なので、箱の文字は白ではなく濃い茶色にして読めるようにする */
+      body[data-skin="blue"] .skin-body { fill: #2f7fe0; }
+      body[data-skin="blue"] .skin-lid { fill: #1e63bd; }
+      body[data-skin="blue"] .skin-slot { fill: #123f78; }
+      body[data-skin="blue"] .box-svg ellipse:not(.skin-slot) { fill: #1a529c; }
+      body[data-skin="blue"] .box-svg circle { fill: #bcd8ff; }
+      body[data-skin="blue"] .box-svg text { fill: #ffffff; }
+      body[data-skin="blue"] .box-svg text + text { fill: #cfe4ff; }
+      body[data-skin="red"] .skin-body { fill: #e23b3b; }
+      body[data-skin="red"] .skin-lid { fill: #c22424; }
+      body[data-skin="red"] .skin-slot { fill: #7c1414; }
+      body[data-skin="red"] .box-svg ellipse:not(.skin-slot) { fill: #a31b1b; }
+      body[data-skin="red"] .box-svg circle { fill: #ffc9c9; }
+      body[data-skin="red"] .box-svg text { fill: #ffffff; }
+      body[data-skin="red"] .box-svg text + text { fill: #ffd9d9; }
+      body[data-skin="yellow"] .skin-body { fill: #f6bc1c; }
+      body[data-skin="yellow"] .skin-lid { fill: #e0a404; }
+      body[data-skin="yellow"] .skin-slot { fill: #8a6104; }
+      body[data-skin="yellow"] .box-svg ellipse:not(.skin-slot) { fill: #c78f06; }
+      body[data-skin="yellow"] .box-svg circle { fill: #ffedb0; }
+      body[data-skin="yellow"] .box-svg text { fill: #6b4a00; }
+      body[data-skin="yellow"] .box-svg text + text { fill: #8a6104; }
+      body[data-skin="yellow"] .title-box-art text { fill: #6b4a00; }
+
       /* ---------- ランキング（図鑑コンプ率） ---------- */
       .rank-sub { font-size: 0.82rem; color: var(--ink-soft); font-weight: 700; margin: 4px 0 0; line-height: 1.6; }
       .rank-list { margin-top: 14px; display: flex; flex-direction: column; gap: 8px; text-align: left; }
@@ -4495,7 +4598,12 @@
          箱スキンの適用先はタイトル画面の引き抜く！ボタンとゲーム画面の箱。
          デフォルトは現在の見た目そのもの（追加の上書きなし）。 */
       var BACKGROUNDS = [
-        { id: "default", name: "デフォルト" },
+        { id: "default", name: "デフォルト", free: true },
+        /* 色違いのデフォルト着せ替え（free）：ショップには並ばず、全員が最初から所持。
+           旧セーブにも normalizeOwnedIds が自動で所持扱いに含める */
+        { id: "darkblue", name: "濃い青の背景", free: true },
+        { id: "darkred", name: "濃い赤の背景", free: true },
+        { id: "orange", name: "オレンジの背景", free: true },
         { id: "iron", name: "鉄の背景", price: 20,
           desc: "重厚な鉄の質感に、、渋くて、、イイ！" },
         { id: "mokomoko", name: "もこもこの夢", price: 30,
@@ -4504,7 +4612,12 @@
           desc: "宇宙に来ちゃった！！地球を見下ろしてるよーー" }
       ];
       var BOX_SKINS = [
-        { id: "default", name: "デフォルト" },
+        { id: "default", name: "デフォルト", free: true },
+        /* 色違いのデフォルト着せ替え（free）：ショップには並ばず、全員が最初から所持。
+           旧セーブにも normalizeOwnedIds が自動で所持扱いに含める */
+        { id: "blue", name: "青いティッシュ箱", free: true },
+        { id: "red", name: "赤いティッシュ箱", free: true },
+        { id: "yellow", name: "黄色いティッシュ箱", free: true },
         { id: "iron", name: "鉄のティッシュ箱", price: 20,
           desc: "重厚感のあるティッシュ箱！持ち上げることは不可能。。" },
         { id: "mokomoko", name: "もこもこの扉", price: 30,
@@ -4520,9 +4633,16 @@
         for (var i = 0; i < BOX_SKINS.length; i++) if (BOX_SKINS[i].id === id) return BOX_SKINS[i];
         return null;
       }
-      /* 所持リストを正規化する：定義に実在するIDだけを残し、デフォルトは必ず含める */
-      function normalizeOwnedIds(list, byId) {
+      /* 所持リストを正規化する：定義に実在するIDだけを残し、デフォルトは必ず含める。
+         free の着せ替え（色違いのデフォルト分）は全員が最初から持っているものなので、
+         旧セーブの所持リストに無くても常に所持扱いに含める（定義順に並べる） */
+      function normalizeOwnedIds(list, byId, defs) {
         var out = [];
+        if (Array.isArray(defs)) {
+          for (var j = 0; j < defs.length; j++) {
+            if (defs[j].free && out.indexOf(defs[j].id) === -1) out.push(defs[j].id);
+          }
+        }
         if (Array.isArray(list)) {
           for (var i = 0; i < list.length; i++) {
             if (typeof list[i] === "string" && byId(list[i]) && out.indexOf(list[i]) === -1) out.push(list[i]);
@@ -4553,7 +4673,7 @@
       }
       function defaultSave() {
         var n = rollNext();
-        return { stock: MAX_STOCK, nextRegenAt: null, counts: {}, total: 0, nextId: n.id, nextRarity: n.rarity, bgmOn: true, sfxOn: true, playerName: null, legendaryMovieSeen: false, yearbookMovieSeen: false, catMovieSeen: false, alienMovieSeen: false, konbiniMovieSeen: false, equippedBadgeId: null, equippedBadgeIds: [null, null, null], stockRefillDate: null, stockRefillUsed: 0, playerId: genPlayerId(), idSwapDone: true, specialCelebrated: {}, coins: 0, shopBadges: {}, ownedBackgrounds: ["default"], bgId: "default", ownedSkins: ["default"], skinId: "default" };
+        return { stock: MAX_STOCK, nextRegenAt: null, counts: {}, total: 0, nextId: n.id, nextRarity: n.rarity, bgmOn: true, sfxOn: true, playerName: null, legendaryMovieSeen: false, yearbookMovieSeen: false, catMovieSeen: false, alienMovieSeen: false, konbiniMovieSeen: false, equippedBadgeId: null, equippedBadgeIds: [null, null, null], stockRefillDate: null, stockRefillUsed: 0, playerId: genPlayerId(), idSwapDone: true, specialCelebrated: {}, coins: 0, shopBadges: {}, ownedBackgrounds: ["default", "darkblue", "darkred", "orange"], bgId: "default", ownedSkins: ["default", "blue", "red", "yellow"], skinId: "default" };
       }
       /* 装備バッジ枠（最大3個）を [id|null, id|null, id|null] に正規化する。
          旧セーブの equippedBadgeId（1個だけの形式）は1個目の枠に引き継ぐ。
@@ -4600,9 +4720,9 @@
             if (!s.shopBadges || typeof s.shopBadges !== "object" || Array.isArray(s.shopBadges)) s.shopBadges = {};
             // 背景・ティッシュ箱スキンの所持リストと選択中ID（旧セーブには無いのでデフォルトのみ所持扱い）。
             // セーブ本体に含まれるため、3か所保存と引き継ぎコードのどちらでも引き継がれる
-            s.ownedBackgrounds = normalizeOwnedIds(s.ownedBackgrounds, backgroundById);
+            s.ownedBackgrounds = normalizeOwnedIds(s.ownedBackgrounds, backgroundById, BACKGROUNDS);
             if (typeof s.bgId !== "string" || s.ownedBackgrounds.indexOf(s.bgId) === -1) s.bgId = "default";
-            s.ownedSkins = normalizeOwnedIds(s.ownedSkins, boxSkinById);
+            s.ownedSkins = normalizeOwnedIds(s.ownedSkins, boxSkinById, BOX_SKINS);
             if (typeof s.skinId !== "string" || s.ownedSkins.indexOf(s.skinId) === -1) s.skinId = "default";
             // 装備中バッジのアイテムID（旧セーブには無いので null 扱い）。バッジ自体は累計獲得数から自動判定される
             if (typeof s.equippedBadgeId !== "number") s.equippedBadgeId = null;
@@ -6289,6 +6409,24 @@
             '<ellipse cx="160" cy="72" rx="72" ry="8" fill="#2c3036"/>' +
             '<text x="160" y="128" text-anchor="middle" font-size="25" font-weight="800" fill="#ffffff" letter-spacing="6">4次元箱</text>' +
             '<text x="160" y="154" text-anchor="middle" font-size="13" font-weight="700" fill="#ffd9e7" letter-spacing="4">TISSUE</text>' +
+            "</svg>";
+        }
+        /* 色違いのデフォルト箱（青・赤・黄色）：デフォルトの箱と同じ形で色だけ差し替える */
+        var recolorSkins = {
+          blue: { body: "#2f7fe0", lid: "#1e63bd", slot: "#123f78", inner: "#1a529c", main: "#ffffff", sub: "#cfe4ff" },
+          red: { body: "#e23b3b", lid: "#c22424", slot: "#7c1414", inner: "#a31b1b", main: "#ffffff", sub: "#ffd9d9" },
+          yellow: { body: "#f6bc1c", lid: "#e0a404", slot: "#8a6104", inner: "#c78f06", main: "#6b4a00", sub: "#8a6104" }
+        };
+        if (def && recolorSkins[def.id]) {
+          var rc = recolorSkins[def.id];
+          return '<svg viewBox="0 0 320 190" aria-hidden="true">' +
+            '<path d="M118 62 C112 30 132 12 148 26 C154 8 182 8 186 28 C202 14 218 32 210 62 Z" fill="#ffffff" stroke="#e8b7c8" stroke-width="3"/>' +
+            '<rect x="10" y="62" width="300" height="118" rx="18" fill="' + rc.body + '"/>' +
+            '<rect x="10" y="62" width="300" height="30" rx="15" fill="' + rc.lid + '"/>' +
+            '<ellipse cx="160" cy="74" rx="72" ry="9" fill="' + rc.slot + '"/>' +
+            '<ellipse cx="160" cy="72" rx="72" ry="8" fill="' + rc.inner + '"/>' +
+            '<text x="160" y="128" text-anchor="middle" font-size="25" font-weight="800" fill="' + rc.main + '" letter-spacing="6">4次元箱</text>' +
+            '<text x="160" y="154" text-anchor="middle" font-size="13" font-weight="700" fill="' + rc.sub + '" letter-spacing="4">TISSUE</text>' +
             "</svg>";
         }
         return '<svg viewBox="0 0 320 190" aria-hidden="true">' +
