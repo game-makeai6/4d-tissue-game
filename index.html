@@ -734,6 +734,35 @@
       .zukan-cell .sel-swordframe::before { top: -11px; transform: translateX(-50%); }
       /* 下の剣：左右反転して切っ先は右向き（上の剣と逆方向） */
       .zukan-cell .sel-swordframe::after { bottom: -11px; transform: translateX(-50%) scaleX(-1); }
+      /* 一覧：セレクション枠のコンビニモチーフ（コンビニセレクション用。枠の色はレア度ごとのまま、
+         枠の上辺に「おにぎり」「お弁当」「コーヒー」「フライドチキン」の4つのイラストを横一列に並べ、
+         下辺の中央にはポップなフォントで「24th」の文字だけを置く。
+         4つ並べても一つのセルの枠幅からはみ出さないよう、イラストの帯は高さ16pxと小さめにし、
+         等間隔に配置する） */
+      .zukan-cell .sel-storefront { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+      /* 上段：おにぎり・お弁当・コーヒー・フライドチキンを横一列に */
+      .zukan-cell .sel-storefront::before {
+        content: ""; position: absolute; top: -8px; left: 7px; right: 7px; height: 16px;
+        background-image:
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 36'%3E%3Cpath d='M20 3 L37 30 Q38.5 34 34 34 L6 34 Q1.5 34 3 30 Z' fill='%23ffffff' stroke='%23b0a894' stroke-width='2' stroke-linejoin='round'/%3E%3Ccircle cx='20' cy='15' r='3.2' fill='%23e2708a'/%3E%3Cpath d='M13.5 34 L14.5 21 h11 L26.5 34 Z' fill='%233d4a3a'/%3E%3C/svg%3E"),
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 46 34'%3E%3Crect x='2' y='7' width='42' height='23' rx='4.5' fill='%23c0392b'/%3E%3Crect x='5.5' y='10.5' width='35' height='16' rx='3' fill='%23fdf6e0'/%3E%3Crect x='8' y='13' width='13' height='10.5' rx='1.6' fill='%23ffffff' stroke='%23d8c9a3' stroke-width='1.2'/%3E%3Ccircle cx='15' cy='16.4' r='1.5' fill='%23e2708a'/%3E%3Ccircle cx='27.5' cy='15.5' r='3.6' fill='%23f0b45a' stroke='%23c07f2a' stroke-width='1.2'/%3E%3Ccircle cx='35' cy='21' r='3' fill='%23e88ca0'/%3E%3Crect x='24' y='20.5' width='6' height='4.4' rx='1' fill='%237a9a4d'/%3E%3Crect x='2' y='3.5' width='42' height='4.6' rx='2.3' fill='%23e88ca0'/%3E%3C/svg%3E"),
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 38'%3E%3Cpath d='M13 0.6 q2.4 3 -0.2 5.6 M20 0.6 q2.4 3 -0.2 5.6' fill='none' stroke='%23aebccb' stroke-width='1.9' stroke-linecap='round'/%3E%3Crect x='5' y='8' width='22' height='5.6' rx='2.4' fill='%238a5a34'/%3E%3Cpath d='M7 13.6 L25 13.6 L22.8 35 a2.4 2.4 0 0 1 -2.4 2.2 H11.6 A2.4 2.4 0 0 1 9.2 35 Z' fill='%23ffffff' stroke='%238a97a5' stroke-width='1.9' stroke-linejoin='round'/%3E%3Cpath d='M8.6 21.5 h14.8 l-0.9 8 H9.5 Z' fill='%23c98d54'/%3E%3Ccircle cx='16' cy='25.5' r='2.7' fill='%23ffffff' opacity='0.85'/%3E%3C/svg%3E"),
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 38 38'%3E%3Cellipse cx='20' cy='14.5' rx='11.5' ry='10.5' fill='%23d98a3d' stroke='%23a8641f' stroke-width='2'/%3E%3Ccircle cx='15' cy='10' r='1.5' fill='%23b96f24'/%3E%3Ccircle cx='23' cy='16' r='1.5' fill='%23b96f24'/%3E%3Ccircle cx='18' cy='19' r='1.2' fill='%23b96f24'/%3E%3Cpath d='M13.5 22.5 L8.5 29.5' stroke='%23fdf6e0' stroke-width='5' stroke-linecap='round'/%3E%3Ccircle cx='6.8' cy='31.8' r='3.6' fill='%23fdf6e0' stroke='%23d8c9a3' stroke-width='1.4'/%3E%3Ccircle cx='12.4' cy='33' r='3.1' fill='%23fdf6e0' stroke='%23d8c9a3' stroke-width='1.4'/%3E%3C/svg%3E");
+        background-position: 6% center, 36% center, 65% center, 94% center;
+        background-size: auto 100%, auto 100%, auto 100%, auto 100%;
+        background-repeat: no-repeat;
+        filter: drop-shadow(0 1px 1px rgba(90, 60, 20, 0.35));
+      }
+      /* 下段：中央に「24th」のみ（位置・大きさは従来どおり） */
+      .zukan-cell .sel-storefront::after {
+        content: ""; position: absolute; bottom: -9px; left: 7px; right: 7px; height: 19px;
+        background-image:
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 22'%3E%3Ctext x='28' y='17' text-anchor='middle' font-family='Arial Rounded MT Bold, Hiragino Maru Gothic ProN, sans-serif' font-size='15.5' font-weight='800' fill='%23e2543e' stroke='%23ffffff' stroke-width='3.6' paint-order='stroke' stroke-linejoin='round'%3E24th%3C/text%3E%3C/svg%3E");
+        background-position: center center;
+        background-size: auto 84%;
+        background-repeat: no-repeat;
+        filter: drop-shadow(0 1px 1px rgba(90, 60, 20, 0.35));
+      }
       /* 詳細シート：アイテム名の上のセレクション名と、名前横のスタンプ */
       .sheet .sel-line {
         font-size: 0.8rem; font-weight: 800; color: #bd8443;
@@ -836,33 +865,43 @@
 
       /* ---------- 限定バッジ（猫の顔の形をした特別バッジ） ---------- */
       .special-badge {
+        position: relative;
         display: inline-flex; align-items: center; justify-content: center; flex: none; vertical-align: middle;
         filter: drop-shadow(0 3px 5px rgba(185, 126, 14, 0.45));
       }
-      .special-badge svg { display: block; }
+      .special-badge svg { display: block; position: relative; z-index: 1; }
 
-      /* ---------- 宝剣セレクション制覇バッジ：ゴッドバッジ同様の後光アニメーション ---------- */
-      .special-badge.sword-badge { position: relative; }
-      .special-badge.sword-badge svg { position: relative; z-index: 1; }
-      .sword-halo {
-        position: absolute; inset: -34%; border-radius: 50%; pointer-events: none; z-index: 0;
-        background: radial-gradient(circle, rgba(255, 238, 175, 0.95) 0%, rgba(255, 214, 110, 0.5) 34%, rgba(255, 190, 220, 0.24) 56%, transparent 72%);
+      /* ---------- セレクション制覇バッジ共通：虹色の後光（ハロー） ----------
+         猫／ドパガキ／宝剣／コンビニの制覇バッジ全種に、ゴッドバッジと同系統の後光を付ける。
+         後光は中心の温かい光＋外側に広がる虹色の輪（ぼかして柔らかくにじませる）で、
+         光条（rays）と合わせてゆらめく。アニメーションのタイミングはゴッドバッジと同一
+         （呼吸 3.4s／回転 26s／明滅 4.2s、prefers-reduced-motion では止める）。
+         小さい表示（ランキング・名前チップ・装備枠・バッジ選択＝ .mini）では後光の広がりを
+         小さく抑え、隣の要素や文字に重ならないようにする。 */
+      .special-halo {
+        position: absolute; inset: -38%; border-radius: 50%; pointer-events: none; z-index: 0;
+        background:
+          radial-gradient(circle, rgba(255, 255, 255, 0.8) 0%, rgba(255, 240, 190, 0.5) 32%, transparent 56%),
+          conic-gradient(from 20deg, rgba(255, 107, 129, 0.62), rgba(255, 169, 77, 0.62), rgba(255, 224, 102, 0.62), rgba(140, 233, 154, 0.62), rgba(102, 217, 232, 0.62), rgba(177, 151, 252, 0.62), rgba(255, 107, 129, 0.62));
+        filter: blur(4px);
       }
-      .sword-rays {
+      .special-rays {
         position: absolute; inset: -24%; border-radius: 50%; pointer-events: none; z-index: 0;
         background: repeating-conic-gradient(from 0deg, rgba(255, 224, 130, 0.5) 0deg 7deg, transparent 7deg 18deg);
         -webkit-mask-image: radial-gradient(circle, #000 26%, transparent 68%);
         mask-image: radial-gradient(circle, #000 26%, transparent 68%);
       }
+      .special-badge.mini .special-halo { inset: -20%; filter: blur(2px); opacity: 0.85; }
+      .special-badge.mini .special-rays { inset: -13%; opacity: 0.55; }
       @media (prefers-reduced-motion: no-preference) {
-        .sword-halo { animation: sword-halo-breathe 3.4s ease-in-out infinite; }
-        .sword-rays { animation: sword-rays-spin 26s linear infinite, sword-rays-flicker 4.2s ease-in-out infinite; }
-        @keyframes sword-halo-breathe {
+        .special-halo { animation: special-halo-breathe 3.4s ease-in-out infinite; }
+        .special-rays { animation: special-rays-spin 26s linear infinite, special-rays-flicker 4.2s ease-in-out infinite; }
+        @keyframes special-halo-breathe {
           0%, 100% { transform: scale(0.93); opacity: 0.72; }
           50% { transform: scale(1.09); opacity: 1; }
         }
-        @keyframes sword-rays-spin { to { transform: rotate(360deg); } }
-        @keyframes sword-rays-flicker {
+        @keyframes special-rays-spin { to { transform: rotate(360deg); } }
+        @keyframes special-rays-flicker {
           0%, 100% { opacity: 0.5; }
           30% { opacity: 0.95; }
           55% { opacity: 0.68; }
@@ -1074,11 +1113,15 @@
       /* 濃い虹色ライン（外側）：フレームより一回り大きい盾を後ろに敷き、縁の外側に濃い虹色の細ラインを出す */
       .badge-god-outer {
         position: absolute; inset: -5%; z-index: 1; pointer-events: none;
+        /* 枠全体を少し上へ寄せる（フレーム本体の -4% と揃えるため、高さ110%分を換算して -3.6%） */
+        transform: translateY(-3.6%);
         clip-path: polygon(50% 0%, 93% 13%, 93% 54%, 50% 100%, 7% 54%, 7% 13%);
         background: conic-gradient(from 210deg, #ff1744, #ff7b00, #ffd600, #00c853, #0091ea, #7c4dff, #f500a5, #ff1744);
       }
       .badge-god-frame {
         position: relative; z-index: 2; width: 100%; height: 100%;
+        /* 盾の枠を少し上へ寄せる（中心に置くと盾の形の都合で下にずれて見えるため） */
+        transform: translateY(-4%);
         clip-path: polygon(50% 0%, 93% 13%, 93% 54%, 50% 100%, 7% 54%, 7% 13%);
         background: conic-gradient(from 210deg, #ff8fa3, #ffc46b, #fff3a0, #9fe8a9, #8fd0ff, #c3a6ff, #ff9fd6, #ff8fa3);
         display: flex; align-items: center; justify-content: center;
@@ -1097,9 +1140,11 @@
         display: flex; align-items: center; justify-content: center;
       }
       /* アイコンはフレームの clip-path の外（兄弟要素）に置き、端が盾のアウトラインに
-         ちょうど触れるくらいの大きさにする。矩形のオーバーレイは重ねない。 */
+         ちょうど触れるくらいの大きさにする。矩形のオーバーレイは重ねない。
+         位置は枠の上げ幅（-4%）よりさらに上へ寄せ、アイコンの上端が盾の内側の
+         アウトラインにすれすれ触れるくらいにする（中心は上から41%の位置）。 */
       .badge-god-iconwrap {
-        position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+        position: absolute; left: 50%; top: 41%; transform: translate(-50%, -50%);
         z-index: 3; pointer-events: none;
         display: flex; align-items: center; justify-content: center;
       }
@@ -1884,7 +1929,17 @@
         { id: 83, name: "心霊写真", rarity: 4,
           desc: "僕がこんなに不細工なわけがないので、これは心霊写真とさせていただきます。" },
         { id: 84, name: "絵画〜二重顎の戦車〜", rarity: 5,
-          desc: "メタボ男性の安らかな逝き際を捉えた名画。伝説の画家、ジョナスが生涯残した傑作10作のうちの1作と言われている。" }
+          desc: "メタボ男性の安らかな逝き際を捉えた名画。伝説の画家、ジョナスが生涯残した傑作10作のうちの1作と言われている。" },
+        { id: 85, name: "50%値引きシール", rarity: 2, selection: "konbini",
+          desc: "夜行くとおにぎりやお弁当に貼られている。普段は買わない高級いくらおにぎりにも手が出る貧乏人の救世主。" },
+        { id: 86, name: "飲み物無料引き換え券", rarity: 3, selection: "konbini",
+          desc: "明後日以降使えるらしい。それだけ交換するのは気まずいので、結局何か買ってしまう。人の足元を見た経営陣の戦略。" },
+        { id: 87, name: "ラストワン賞くじ券", rarity: 4, selection: "konbini",
+          desc: "ちまちま引いているとラスト狙い転売ハイエナに全てを持っていかれる。本当に欲しい時は思い切りも大切。" },
+        { id: 88, name: "セルフレジ機", rarity: 5, selection: "konbini",
+          desc: "ついに機械まで出るようになった。使い方を理解しようともせず、ベルを鳴らしまくる老人もセット。" },
+        { id: 89, name: "立ち読み野郎の生首", rarity: 6, selection: "konbini",
+          desc: "毎日来て、立ち読みだけして帰る男の生首。店員はなんの生産性もないゴミを処分しただけです、などと供述している。" }
       ];
 
       /* ================= セレクション（コレクション枠組み） =================
@@ -1894,7 +1949,8 @@
       var SELECTIONS = {
         cat: { name: "猫セレクション" },
         dopa: { name: "ドパガキセレクション" },
-        sword: { name: "宝剣セレクション" }
+        sword: { name: "宝剣セレクション" },
+        konbini: { name: "コンビニセレクション" }
       };
       function selectionOf(t) {
         return (t && t.selection && SELECTIONS[t.selection]) ? SELECTIONS[t.selection] : null;
@@ -1909,13 +1965,32 @@
         if (t && t.selection === "cat") return catFaceSVG(size);
         if (t && t.selection === "dopa") return syringeSVG(size);
         if (t && t.selection === "sword") return swordInRockSVG(size);
+        if (t && t.selection === "konbini") return konbiniStoreSVG(size);
         return "";
       }
-      /* 一覧セルに出すモチーフ装飾のクラス（猫＝猫耳、ドパガキ＝枠から滴る緑の液体、宝剣＝宝石ちりばめ枠＋上下に逆向きの剣） */
+      /* 一覧セルに出すモチーフ装飾のクラス（猫＝猫耳、ドパガキ＝枠から滴る緑の液体、宝剣＝宝石ちりばめ枠＋上下に逆向きの剣、コンビニ＝枠の上辺にコンビニ商品のイラスト4つ横並び＋下辺中央に「24th」） */
       function selectionMotifClass(t) {
         if (t && t.selection === "dopa") return "sel-drips";
         if (t && t.selection === "sword") return "sel-swordframe";
+        if (t && t.selection === "konbini") return "sel-storefront";
         return "sel-ears";
+      }
+      /* コンビニ店舗のアイコン（3色ストライプの看板＋ガラスの入口、下に小さく「24th」）。コンビニセレクションのスタンプ */
+      function konbiniStoreSVG(size) {
+        return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 48 48" aria-hidden="true">' +
+          '<rect x="7" y="9" width="34" height="8" rx="1.6" fill="#ffffff" stroke="#5a6b7a" stroke-width="1.8"/>' +
+          '<path d="M7 12.2 h34" stroke="#f06423" stroke-width="2.6"/>' +
+          '<path d="M7 15 h34" stroke="#2fae6a" stroke-width="1.6" opacity="0.85"/>' +
+          '<path d="M10 17 L38 17 L36.4 21.4 L11.6 21.4 Z" fill="#3f7fbf" stroke="#2c5c8f" stroke-width="1.4" stroke-linejoin="round"/>' +
+          '<path d="M15.5 17.6 L14.9 20.8 M24 17.6 L24 20.8 M32.5 17.6 L33.1 20.8" stroke="#ffffff" stroke-width="1.3" opacity="0.75"/>' +
+          '<path d="M10 21.4 h28 V36 h-28 Z" fill="#fdf6e3" stroke="#5a6b7a" stroke-width="1.8" stroke-linejoin="round"/>' +
+          '<rect x="13" y="24.6" width="9" height="8" fill="#bfe3f2" stroke="#7fb3cc" stroke-width="1.3"/>' +
+          '<path d="M14.5 31 L20.5 25.6" stroke="#ffffff" stroke-width="1.4" stroke-linecap="round" opacity="0.9"/>' +
+          '<rect x="27" y="23.6" width="8" height="12.4" fill="#8fc3e8" stroke="#5a6b7a" stroke-width="1.5"/>' +
+          '<path d="M31 23.6 V36" stroke="#5a6b7a" stroke-width="1.2"/>' +
+          '<circle cx="29.6" cy="30" r="0.9" fill="#41505e"/><circle cx="32.4" cy="30" r="0.9" fill="#41505e"/>' +
+          '<text x="24" y="43.6" text-anchor="middle" font-family="\'Arial Rounded MT Bold\',\'Hiragino Maru Gothic ProN\',sans-serif" font-size="8.6" font-weight="800" fill="#e2543e" stroke="#ffffff" stroke-width="1.8" paint-order="stroke" stroke-linejoin="round">24th</text>' +
+          '</svg>';
       }
       /* 岩に刺さった豪華な剣。宝剣セレクションのスタンプ */
       function swordInRockSVG(size) {
@@ -2052,6 +2127,8 @@
           note: "ドパガキセレクションのアイテムを全部集めた証！画面左上の名前をタップしてバッジ設定を開くと、このバッジを名前の横に付けられるよ。" },
         { key: "sword", name: "宝剣セレクション制覇バッジ", items: [70, 71, 72, 73, 74, 75, 76], art: "sword",
           note: "宝剣セレクションのアイテムを全部集めた証！画面左上の名前をタップしてバッジ設定を開くと、このバッジを名前の横に付けられるよ。" },
+        { key: "konbini", name: "コンビニセレクション制覇バッジ", items: [85, 86, 87, 88, 89], art: "konbini",
+          note: "コンビニセレクションのアイテムを全部集めた証！画面左上の名前をタップしてバッジ設定を開くと、このバッジを名前の横に付けられるよ。" },
         /* コインショップの進化バッジ（男女2ライン×5段階）。
            獲得判定はアイテム所持数ではなく、購入記録（save.shopBadges）で判定する（specialBadgeEarned 参照）。
            line: "m"=男性ライン／"f"=女性ライン、stage: 1〜5（前段を持っていないと次段は買えない。
@@ -2201,7 +2278,7 @@
       /* 宝剣セレクション制覇バッジ：7本の宝剣が扇型に並んだシルエット型バッジ（持ち手＝柄が上、刃は下の中心に集まる）。
          枠は虹色グラデーションにし、その外側にクリスタルの外枠を重ねる二重構造は既存の限定バッジと揃える。
          下部のクリスタルの帯＋「complete！」の文字（フォント・サイズは猫／ドパガキバッジと同一）。
-         後光アニメーションは specialBadgeHTML 側で付ける .sword-halo / .sword-rays（ゴッドバッジと同系統）が担う。
+         後光アニメーションは specialBadgeHTML 側で付ける .special-halo / .special-rays（制覇バッジ共通、ゴッドバッジと同系統）が担う。
          扇の剣は左から月・火・水・木・金・土・日の順で、各剣の刃と宝石の色を再現する。 */
       function swordBadgeSVG(size) {
         var silhouette = 'M16 80 L16 52 C16 28 32 11 50 11 C68 11 84 28 84 52 L84 80 C68 87 32 87 16 80 Z';
@@ -2248,19 +2325,62 @@
           '<text x="50" y="84" text-anchor="middle" font-family="\'Arial Rounded MT Bold\',\'Hiragino Maru Gothic ProN\',\'Hiragino Sans\',sans-serif" font-size="10" font-weight="800" letter-spacing="0.4" fill="#0d5a74" stroke="#ffffff" stroke-width="1.6" paint-order="stroke" stroke-linejoin="round">complete！</text>' +
           '</svg>';
       }
+      /* コンビニ店舗のシルエット型バッジ：看板（3色ストライプ）＋庇＋ガラスの入口と窓のある店舗型。
+         猫バッジと揃えて、縁取りは金の内枠＋その外側にクリスタルの外枠の二重構造にし、
+         下部のクリスタルの帯に重ねて「complete！」の文字を入れる（フォント・サイズも猫バッジと同一）。 */
+      function konbiniBadgeSVG(size) {
+        var silhouette = 'M16 40 L16 26 L84 26 L84 40 L78 40 L78 88 L22 88 L22 40 Z';
+        return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 100 100" aria-hidden="true">' +
+          '<defs>' +
+          '<linearGradient id="konbinibadge-gold" x1="0" y1="0" x2="0" y2="1">' +
+          '<stop offset="0" stop-color="#ffe98a"/><stop offset="0.55" stop-color="#f7c948"/><stop offset="1" stop-color="#e09c0e"/>' +
+          '</linearGradient>' +
+          '<linearGradient id="konbinibadge-crystal" x1="0" y1="0" x2="0" y2="1">' +
+          '<stop offset="0" stop-color="#ffffff"/><stop offset="0.55" stop-color="#d9f4fd"/><stop offset="1" stop-color="#a5dcf7"/>' +
+          '</linearGradient>' +
+          '</defs>' +
+          /* 外枠：クリスタルのアウトライン（店舗シルエットを一回り大きくした層） */
+          '<g transform="translate(50 50) scale(1.13) translate(-50 -50)">' +
+          '<path d="' + silhouette + '" fill="url(#konbinibadge-crystal)" stroke="#8ecfeb" stroke-width="1.6" stroke-linejoin="round"/>' +
+          '</g>' +
+          /* 店舗本体（白地）＋金の内枠 */
+          '<path d="' + silhouette + '" fill="#fffdf8" stroke="url(#konbinibadge-gold)" stroke-width="2.6" stroke-linejoin="round"/>' +
+          /* 看板の3色ストライプ */
+          '<path d="M17.6 30.6 h64.8" stroke="#f06423" stroke-width="3.2" stroke-linecap="round"/>' +
+          '<path d="M17.6 35.6 h64.8" stroke="#2f6fb4" stroke-width="2.4" stroke-linecap="round"/>' +
+          /* 庇（青＋白ストライプ） */
+          '<path d="M22 40 L78 40 L74.6 46.4 L25.4 46.4 Z" fill="#3f7fbf"/>' +
+          '<path d="M35 40.4 L34.2 45.8 M50 40.4 L50 45.8 M65 40.4 L65.8 45.8" stroke="#ffffff" stroke-width="2" opacity="0.8"/>' +
+          /* 窓（ガラス＋反射） */
+          '<rect x="27" y="52" width="19" height="16" fill="#bfe3f2" stroke="#7fb3cc" stroke-width="1.6"/>' +
+          '<path d="M30.5 65 L42.5 54.5" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.9"/>' +
+          /* 入口（ガラスの自動ドア） */
+          '<rect x="55" y="50" width="16" height="34" fill="#8fc3e8" stroke="#5a6b7a" stroke-width="1.8"/>' +
+          '<path d="M63 50 V84" stroke="#5a6b7a" stroke-width="1.4"/>' +
+          '<circle cx="60.6" cy="68" r="1.2" fill="#41505e"/><circle cx="65.4" cy="68" r="1.2" fill="#41505e"/>' +
+          /* 下部のクリスタルの帯 */
+          '<path d="M26.5 76 A35.03 35.03 0 0 0 73.5 76 C65 80.5 35 80.5 26.5 76 Z" fill="url(#konbinibadge-crystal)" opacity="0.95"/>' +
+          /* complete！（帯に重ねて配置。猫バッジとフォント・サイズを統一） */
+          '<text x="50" y="84" text-anchor="middle" font-family="\'Arial Rounded MT Bold\',\'Hiragino Maru Gothic ProN\',\'Hiragino Sans\',sans-serif" font-size="10" font-weight="800" letter-spacing="0.4" fill="#0d5a74" stroke="#ffffff" stroke-width="1.6" paint-order="stroke" stroke-linejoin="round">complete！</text>' +
+          '</svg>';
+      }
       function specialBadgeSVG(def, size) {
         if (def && def.art === "shop") return shopPersonSVG(def, size);
         if (def && def.art === "dopa") return dopaBadgeSVG(size);
         if (def && def.art === "sword") return swordBadgeSVG(size);
+        if (def && def.art === "konbini") return konbiniBadgeSVG(size);
         if (def && def.art === "cat") return catBadgeSVG(size);
         return catBadgeSVG(size);
       }
       function specialBadgeHTML(def, size) {
         if (def && def.shop) return shopBadgeHTML(def, size);
-        var isSword = def && def.art === "sword";
-        return '<span class="special-badge' + (isSword ? " sword-badge" : "") + '" style="width:' + size + "px;height:" + size + 'px" role="img" aria-label="' +
+        /* セレクション制覇バッジ全種に虹色の後光（.special-halo / .special-rays）を付ける。
+           小さい表示（56px以下：ランキング30px・名前チップ34px・装備枠30px・バッジ選択52px）は
+           .mini にして後光の広がりを抑え、隣の要素と重ならないようにする */
+        var mini = size <= 56;
+        return '<span class="special-badge' + (mini ? " mini" : "") + '" style="width:' + size + "px;height:" + size + 'px" role="img" aria-label="' +
           def.name + '">' +
-          (isSword ? '<span class="sword-halo"></span><span class="sword-rays"></span>' : "") +
+          '<span class="special-halo"></span><span class="special-rays"></span>' +
           specialBadgeSVG(def, size) + "</span>";
       }
 
@@ -2427,7 +2547,7 @@
 
       /* 排出率: 星1 66% / 星2 20% / 星3 10% / 星4 2.8% / 星5 1% / レジェンダリー 0.2%
          同じレア度の中では均等に抽選。レジェンダリーは No.23「神の涙」・No.26「真っ白の卒業アルバム」・
-         No.41「猫様」・No.59「エイリアンの脳みそ」が実アイテムとして出る */
+         No.41「猫様」・No.59「エイリアンの脳みそ」・No.89「立ち読み野郎の生首」が実アイテムとして出る */
       function rollRarity() {
         var r = Math.random() * 100;
         if (r < 66) return 1;
@@ -3689,6 +3809,85 @@
             '<path d="M42 100 q6 3 12 0 M106 100 q6 3 12 0" fill="none" stroke="#e3ddd2" stroke-width="2.2" stroke-linecap="round"/>' +
             '</svg>';
         }
+        if (t.id === 85) { // 50%値引きシール：ギザギザ縁の赤い値引きシール本体だけを大きくアップで描く（おにぎりは描かない）
+          var h85 = Math.round(w * 0.78);
+          return '<svg width="' + w + '" height="' + h85 + '" viewBox="0 0 160 125" aria-hidden="true">' +
+            '<g transform="rotate(-8 80 62)">' +
+            '<path d="M80.0 5.0 L85.5 13.3 L92.7 6.4 L96.2 15.7 L104.7 10.6 L106.1 20.5 L115.5 17.4 L114.6 27.4 L124.6 26.5 L121.5 35.9 L131.4 37.3 L126.3 45.8 L135.6 49.3 L128.7 56.5 L137.0 62.0 L128.7 67.5 L135.6 74.7 L126.3 78.2 L131.4 86.7 L121.5 88.1 L124.6 97.5 L114.6 96.6 L115.5 106.6 L106.1 103.5 L104.7 113.4 L96.2 108.3 L92.7 117.6 L85.5 110.7 L80.0 119.0 L74.5 110.7 L67.3 117.6 L63.8 108.3 L55.3 113.4 L53.9 103.5 L44.5 106.6 L45.4 96.6 L35.4 97.5 L38.5 88.1 L28.6 86.7 L33.7 78.2 L24.4 74.7 L31.3 67.5 L23.0 62.0 L31.3 56.5 L24.4 49.3 L33.7 45.8 L28.6 37.3 L38.5 35.9 L35.4 26.5 L45.4 27.4 L44.5 17.4 L53.9 20.5 L55.3 10.6 L63.8 15.7 L67.3 6.4 L74.5 13.3 Z" fill="#e33b3b" stroke="#b02a2a" stroke-width="3" stroke-linejoin="round"/>' +
+            '<circle cx="80" cy="62" r="41" fill="#e33b3b" stroke="#ffffff" stroke-width="3.4"/>' +
+            '<ellipse cx="62" cy="40" rx="15" ry="8" fill="#ffffff" opacity="0.22" transform="rotate(-24 62 40)"/>' +
+            '<text x="80" y="66" text-anchor="middle" font-size="31" font-weight="800" fill="#ffffff">50%</text>' +
+            '<text x="80" y="90" text-anchor="middle" font-size="16.5" font-weight="800" fill="#ffe98a" letter-spacing="3">値引き</text>' +
+            '</g>' +
+            '<path d="M140 100 l1.5 3.6 3.6 1.5 -3.6 1.5 -1.5 3.6 -1.5 -3.6 -3.6 -1.5 3.6 -1.5 Z" fill="#f5c33b"/>' +
+            '</svg>';
+        }
+        if (t.id === 86) { // 飲み物無料引き換え券：ミシン目入りの券＋ペットボトルの絵と「無料」の赤丸スタンプ
+          var h86 = Math.round(w * 0.78);
+          return '<svg width="' + w + '" height="' + h86 + '" viewBox="0 0 160 125" aria-hidden="true">' +
+            '<path d="M26 34 a7 7 0 0 1 0 14 v34 a7 7 0 0 1 0 14 h108 a7 7 0 0 1 0 -14 V48 a7 7 0 0 1 0 -14 Z" fill="#fdfaf0" stroke="#c9a86a" stroke-width="4" stroke-linejoin="round"/>' +
+            '<path d="M112 40 V90" stroke="#c9a86a" stroke-width="2.6" stroke-dasharray="5 5" stroke-linecap="round"/>' +
+            '<path d="M58 44 h8 v5 c3 2 5 5 5 9 v26 a5 5 0 0 1 -5 5 h-8 a5 5 0 0 1 -5 -5 V58 c0 -4 2 -7 5 -9 Z" fill="#bfe3f2" stroke="#5aa7dd" stroke-width="3" stroke-linejoin="round"/>' +
+            '<rect x="57" y="38" width="10" height="7" rx="1.6" fill="#e33b3b" stroke="#b02a2a" stroke-width="2"/>' +
+            '<path d="M53 66 h18 v9 a5 5 0 0 1 -5 5 h-8 a5 5 0 0 1 -5 -5 Z" fill="#ffffff" opacity="0.85"/>' +
+            '<path d="M84 50 h22 M84 61 h22 M84 72 h14" stroke="#b5ada0" stroke-width="3.6" stroke-linecap="round"/>' +
+            '<circle cx="94" cy="88" r="14.5" fill="none" stroke="#c0392b" stroke-width="3" transform="rotate(-12 94 88)"/>' +
+            '<text x="94" y="93" text-anchor="middle" font-size="13" font-weight="800" fill="#c0392b" transform="rotate(-12 94 88)">無料</text>' +
+            '<text x="124" y="70" text-anchor="middle" font-size="10" font-weight="800" fill="#a8894e" transform="rotate(90 124 65)">DRINK</text>' +
+            '</svg>';
+        }
+        if (t.id === 87) { // ラストワン賞くじ券：紫のくじ券＋大きな星と「ラストワン賞」の文字、キラキラ
+          var h87 = Math.round(w * 0.78);
+          return '<svg width="' + w + '" height="' + h87 + '" viewBox="0 0 160 125" aria-hidden="true">' +
+            '<defs><linearGradient id="lastone" x1="0" y1="0" x2="1" y2="1">' +
+            '<stop offset="0" stop-color="#8a5fb8"/><stop offset="1" stop-color="#5b3a8a"/>' +
+            '</linearGradient></defs>' +
+            '<path d="M30 30 a8 8 0 0 1 0 16 v34 a8 8 0 0 1 0 16 h100 a8 8 0 0 1 0 -16 V46 a8 8 0 0 1 0 -16 Z" fill="url(#lastone)" stroke="#3d2560" stroke-width="4" stroke-linejoin="round"/>' +
+            '<path d="M36 36 a8 8 0 0 1 0 10 v28 a8 8 0 0 1 0 10 h88 a8 8 0 0 1 0 -10 V46 a8 8 0 0 1 0 -10 Z" fill="none" stroke="#ffe98a" stroke-width="2" opacity="0.8"/>' +
+            '<path d="M58 40 l3.4 7.4 8.1 1 -5.9 5.6 1.5 8 -7.1 -3.9 -7.1 3.9 1.5 -8 -5.9 -5.6 8.1 -1 Z" fill="#ffd94d" stroke="#e9a820" stroke-width="2.2" stroke-linejoin="round"/>' +
+            '<text x="88" y="58" text-anchor="middle" font-size="15.5" font-weight="800" fill="#ffffff">ラストワン賞</text>' +
+            '<text x="80" y="80" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ffe98a" letter-spacing="2">くじ券</text>' +
+            '<path d="M118 82 l1.5 3.6 3.6 1.5 -3.6 1.5 -1.5 3.6 -1.5 -3.6 -3.6 -1.5 3.6 -1.5 Z" fill="#ffffff"/>' +
+            '<path d="M40 84 l1.2 2.9 2.9 1.2 -2.9 1.2 -1.2 2.9 -1.2 -2.9 -2.9 -1.2 2.9 -1.2 Z" fill="#ffd94d"/>' +
+            '</svg>';
+        }
+        if (t.id === 88) { // セルフレジ機：画面とスキャナ台のあるセルフレジ＋呼び出しベル（老人セット）
+          var h88 = Math.round(w * 0.78);
+          return '<svg width="' + w + '" height="' + h88 + '" viewBox="0 0 160 125" aria-hidden="true">' +
+            '<path d="M56 108 L60 62 h40 l4 46 Z" fill="#dfe5ee" stroke="#7d8ea0" stroke-width="3.6" stroke-linejoin="round"/>' +
+            '<path d="M64 74 h32 M65 86 h30" stroke="#aebccb" stroke-width="3" stroke-linecap="round"/>' +
+            '<rect x="44" y="8" width="72" height="48" rx="5" fill="#41505e" stroke="#2c3844" stroke-width="3.6"/>' +
+            '<rect x="50" y="14" width="60" height="36" rx="3" fill="#bfe3f2"/>' +
+            '<path d="M57 22 h30 M57 30 h20" stroke="#5aa7dd" stroke-width="3.4" stroke-linecap="round"/>' +
+            '<path d="M88 36 v8 M92 36 v8 M97 36 v8 M100 36 v8" stroke="#41505e" stroke-width="2.2" stroke-linecap="round"/>' +
+            '<path d="M52 62 h56 l4 12 H48 Z" fill="#8fc3e8" stroke="#5aa7dd" stroke-width="3" stroke-linejoin="round"/>' +
+            '<path d="M58 65.5 L102 65.5" stroke="#e33b3b" stroke-width="2.6" stroke-linecap="round" opacity="0.85"/>' +
+            '<path d="M118 20 q10 6 8 16" fill="none" stroke="#e9a820" stroke-width="2.6" stroke-linecap="round"/>' +
+            '<path d="M128 12 q13 9 10 24" fill="none" stroke="#e9a820" stroke-width="2.6" stroke-linecap="round" opacity="0.6"/>' +
+            '<path d="M112 56 a13 9 0 0 1 26 0 Z" fill="#ffd94d" stroke="#b97e0e" stroke-width="3" stroke-linejoin="round"/>' +
+            '<rect x="108" y="56" width="34" height="5" rx="2.5" fill="#b97e0e"/>' +
+            '<circle cx="125" cy="49" r="3" fill="#e9a820" stroke="#b97e0e" stroke-width="1.8"/>' +
+            '</svg>';
+        }
+        if (t.id === 89) { // 立ち読み野郎の生首：メガネのオタク風男性の頭だけを丸っこくデフォルメ（血や断面は描かず、下はお化けみたいにゆらゆらした輪郭にしてグロテスクさを回避）。横に立ち読みしていた雑誌
+          var h89 = Math.round(w * 0.78);
+          return '<svg width="' + w + '" height="' + h89 + '" viewBox="0 0 160 125" aria-hidden="true">' +
+            '<path d="M14 66 L38 58 L40 92 L16 100 Z" fill="#7a4fa3" stroke="#4e2d6e" stroke-width="3" stroke-linejoin="round"/>' +
+            '<path d="M19 71 L35 65.4 M20 79 L36 73.4 M21 87 L37 81.4" stroke="#cdb2e8" stroke-width="2.2" stroke-linecap="round"/>' +
+            '<path d="M86 12 C64 12 52 30 52 50 C52 66 60 78 68 84 C64 90 66 96 72 94 C76 99 82 96 84 92 C87 98 95 98 97 92 C100 97 107 95 106 88 C116 80 120 66 120 50 C120 30 108 12 86 12 Z" fill="#ffdcbc" stroke="#d69a5a" stroke-width="3.4" stroke-linejoin="round"/>' +
+            '<path d="M52 48 C50 24 64 10 86 10 C108 10 122 24 120 48 C112 34 104 32 100 22 C92 30 72 30 66 24 C62 32 56 38 52 48 Z" fill="#3a2c20"/>' +
+            '<rect x="60" y="46" width="21" height="17" rx="6" fill="rgba(191,227,242,0.35)" stroke="#2c2c34" stroke-width="3"/>' +
+            '<rect x="91" y="46" width="21" height="17" rx="6" fill="rgba(191,227,242,0.35)" stroke="#2c2c34" stroke-width="3"/>' +
+            '<path d="M81 52 h10 M60 52 L53 50 M112 52 L119 50" stroke="#2c2c34" stroke-width="3" stroke-linecap="round"/>' +
+            '<circle cx="70.5" cy="54.5" r="2.4" fill="#2c2c34"/><circle cx="101.5" cy="54.5" r="2.4" fill="#2c2c34"/>' +
+            '<path d="M85 58 q2.4 3.4 0 6" fill="none" stroke="#d69a5a" stroke-width="2.2" stroke-linecap="round"/>' +
+            '<ellipse cx="64" cy="68" rx="5" ry="3.2" fill="#f28bab" opacity="0.6"/>' +
+            '<ellipse cx="108" cy="68" rx="5" ry="3.2" fill="#f28bab" opacity="0.6"/>' +
+            '<ellipse cx="86" cy="74" rx="4.6" ry="5.6" fill="#8a4b3a"/>' +
+            '<path d="M128 30 q4 6 0 12 M136 24 q5 9 0 18" fill="none" stroke="#8fc3e8" stroke-width="2.6" stroke-linecap="round" opacity="0.8"/>' +
+            '<path d="M130 92 l1.5 3.6 3.6 1.5 -3.6 1.5 -1.5 3.6 -1.5 -3.6 -3.6 -1.5 3.6 -1.5 Z" fill="#cdeef7"/>' +
+            '</svg>';
+        }
         // No.3 デスノートの切れ端（白い紙切れ）
         return '<svg width="' + w + '" height="' + Math.round(w * 0.78) + '" viewBox="0 0 160 125" aria-hidden="true">' +
           '<path d="M38 14 L112 8 L126 30 L118 52 L130 74 L120 112 L44 116 L30 92 L40 66 L28 44 Z" fill="#fdfdf8" stroke="#5a5a52" stroke-width="4" stroke-linejoin="round"/>' +
@@ -3828,7 +4027,7 @@
       }
       function defaultSave() {
         var n = rollNext();
-        return { stock: MAX_STOCK, nextRegenAt: null, counts: {}, total: 0, nextId: n.id, nextRarity: n.rarity, bgmOn: true, sfxOn: true, playerName: null, legendaryMovieSeen: false, yearbookMovieSeen: false, catMovieSeen: false, alienMovieSeen: false, equippedBadgeId: null, equippedBadgeIds: [null, null, null], stockRefillDate: null, stockRefillUsed: 0, playerId: genPlayerId(), idSwapDone: true, specialCelebrated: {}, coins: 0, shopBadges: {} };
+        return { stock: MAX_STOCK, nextRegenAt: null, counts: {}, total: 0, nextId: n.id, nextRarity: n.rarity, bgmOn: true, sfxOn: true, playerName: null, legendaryMovieSeen: false, yearbookMovieSeen: false, catMovieSeen: false, alienMovieSeen: false, konbiniMovieSeen: false, equippedBadgeId: null, equippedBadgeIds: [null, null, null], stockRefillDate: null, stockRefillUsed: 0, playerId: genPlayerId(), idSwapDone: true, specialCelebrated: {}, coins: 0, shopBadges: {} };
       }
       /* 装備バッジ枠（最大3個）を [id|null, id|null, id|null] に正規化する。
          旧セーブの equippedBadgeId（1個だけの形式）は1個目の枠に引き継ぐ。
@@ -3863,6 +4062,8 @@
             s.catMovieSeen = s.catMovieSeen === true;
             // No.59ムービー視聴済みフラグ（旧セーブには無いので false 扱い）
             s.alienMovieSeen = s.alienMovieSeen === true;
+            // No.89ムービー視聴済みフラグ（旧セーブには無いので false 扱い）
+            s.konbiniMovieSeen = s.konbiniMovieSeen === true;
             // 限定バッジ獲得お祝いの表示済みフラグ（限定バッジの key → true）。旧セーブには無いので空扱い。
             // セーブ本体に含まれるため、3か所保存と引き継ぎコードのどちら経由でも引き継がれる
             if (!s.specialCelebrated || typeof s.specialCelebrated !== "object" || Array.isArray(s.specialCelebrated)) s.specialCelebrated = {};
@@ -4700,6 +4901,13 @@
             persist();
             setTimeout(function () {
               openLegendaryMovie(function () { openSheet(got, true); pulling = false; }, 59);
+            }, 320);
+          } else if (got.id === 89 && !save.konbiniMovieSeen) {
+            // No.89も初ゲット時だけ、専用ムービーを全画面で自動再生する
+            save.konbiniMovieSeen = true;
+            persist();
+            setTimeout(function () {
+              openLegendaryMovie(function () { openSheet(got, true); pulling = false; }, 89);
             }, 320);
           } else {
             // 新種のときだけ詳細を出す（少し間を置いて演出）。閉じた後に次のカットインへ
@@ -5724,7 +5932,9 @@
         41: { src: "movies/cat-sama.mp4", title: "猫様",
               caption: "4次元に繋がるティッシュ箱の中から、茶色の猫ちゃんがサッと登場。着地するや否や、愛くるしい鳴き声でファンサービス！" },
         59: { src: "movies/alien-brain.mp4", title: "エイリアンの脳みそ",
-              caption: "地球人と交流を深めたエイリアンが、去り際の記念に脳みそをくれた。驚く地球人の目の前で、すぐさま新しい脳みそを入れ直すエイリアン。" }
+              caption: "地球人と交流を深めたエイリアンが、去り際の記念に脳みそをくれた。驚く地球人の目の前で、すぐさま新しい脳みそを入れ直すエイリアン。" },
+        89: { src: "movies/konbini-legendary.mp4", title: "立ち読み野郎の生首",
+              caption: "毎日のように立ち読みだけして帰る客。ついに堪忍袋の緒が切れた店員が、怒りの形相で背後から迫る…！" }
       };
       var movieOverlay = document.getElementById("movie-overlay");
       var legendaryVideo = document.getElementById("legendary-video");
