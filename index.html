@@ -417,6 +417,17 @@
         resize: vertical; user-select: text; -webkit-user-select: text;
       }
       .backup-msg { min-height: 1.2em; margin: 10px 0 0; font-size: 0.82rem; font-weight: 800; color: var(--pink-deep); text-align: center; }
+      /* 設定モーダル内の引き継ぎコード：シート自体がカードなので二重カードにせず、区切り線で分けて配置する */
+      #settings-overlay .backup-zone {
+        margin-top: 20px;
+        background: transparent;
+        border: none;
+        border-top: 2px dashed var(--card-line);
+        border-radius: 0;
+        box-shadow: none;
+        padding: 18px 2px 0;
+      }
+      #settings-overlay .sheet { max-height: 88dvh; -webkit-overflow-scrolling: touch; }
       /* ---------- コピー完了トースト（引き継ぎコード発行時） ---------- */
       .copy-toast {
         position: fixed; top: max(14px, env(safe-area-inset-top)); left: 50%;
@@ -1530,7 +1541,7 @@
       body[data-skin="moon"] .box-svg text + text { fill: #5a6068; }
       body[data-skin="moon"] .title-box-art text { fill: #33373d; }
 
-      /* ---------- 背景「濃い青の背景」「黄緑の背景」「オレンジの背景」（色違いのデフォルト） ----------
+      /* ---------- 背景「濃い青の背景」「黄緑の背景」「オレンジの背景」「白い背景」（色違いのデフォルト） ----------
          デフォルト背景（点々模様）の地の色違い。模様は本体の body ルールが
          --bg / --bg-dot から描くので、ここでは地の色と点の色、それに合わせて
          ボタン・小窓・文字が同化しない配色（変数一式）だけを差し替える。
@@ -1581,7 +1592,26 @@
         --toast-bg: rgba(74, 36, 3, 0.92);
         --toast-ink: #fff6ea;
       }
-      /* 背景スウォッチ「濃い青」「黄緑」「オレンジ」（プロフィール行・変更画面で共用。
+      /* 白い背景：白ベースに、点々は薄いグレー〜薄ピンクでほんのり見せる。
+         真っ白な地でも文字・ボタン・カードの輪郭が埋もれないよう、文字色は
+         デフォルトと同じ濃い色寄りにし、カード枠線は白地で見分けられる濃さにする。
+         ダークモードでもこの配色で固定する */
+      body[data-bg="white"] {
+        --bg: #ffffff;
+        --bg-dot: #f0dfe4;
+        --ink: #4a2436;
+        --ink-soft: #8a5a6d;
+        --card: #ffffff;
+        --card-line: #e9bfcf;
+        --pink-deep: #d63a72;
+        --pink-soft: #ffe3ee;
+        --gold-deep: #b97e0e;
+        --crystal-deep: #14748f;
+        --shadow: 0 10px 24px rgba(160, 90, 120, 0.14);
+        --toast-bg: rgba(74, 36, 54, 0.92);
+        --toast-ink: #fff;
+      }
+      /* 背景スウォッチ「濃い青」「黄緑」「オレンジ」「白」（プロフィール行・変更画面で共用。
          本体と同じ地の色＋点々模様で小さく見せる） */
       .bg-swatch-darkblue {
         background-color: #16294d;
@@ -1604,8 +1634,15 @@
         border: 1px solid #d97c06;
       }
       .profile-row-current .bg-swatch-orange { width: 54px; height: 34px; border-radius: 9px; flex: none; }
+      .bg-swatch-white {
+        background-color: #ffffff;
+        background-image: radial-gradient(#f0dfe4 2px, transparent 2.3px);
+        background-size: 13px 13px;
+        border: 1px solid #e3ccd4;
+      }
+      .profile-row-current .bg-swatch-white { width: 54px; height: 34px; border-radius: 9px; flex: none; }
 
-      /* ---------- 箱スキン「青いティッシュ箱」「赤いティッシュ箱」「黄色いティッシュ箱」（色違いのデフォルト） ----------
+      /* ---------- 箱スキン「青いティッシュ箱」「赤いティッシュ箱」「黄色いティッシュ箱」「緑のティッシュ箱」（色違いのデフォルト） ----------
          デフォルトの箱の形のまま、色だけを差し替える。タイトル画面の引き抜く！
          ボタンとゲーム画面の箱、両方の .skin-* パーツに適用する。
          引き抜く部分（スロット・ティッシュ）の形は変えない。
@@ -1632,6 +1669,14 @@
       body[data-skin="yellow"] .box-svg text { fill: #6b4a00; }
       body[data-skin="yellow"] .box-svg text + text { fill: #8a6104; }
       body[data-skin="yellow"] .title-box-art text { fill: #6b4a00; }
+      body[data-skin="green"] .skin-body { fill: #2ea84f; }
+      body[data-skin="green"] .skin-lid { fill: #1e8a3c; }
+      body[data-skin="green"] .skin-slot { fill: #0d5c26; }
+      body[data-skin="green"] .box-svg ellipse:not(.skin-slot) { fill: #177233; }
+      body[data-skin="green"] .box-svg circle { fill: #c9f2d5; }
+      body[data-skin="green"] .box-svg text { fill: #ffffff; }
+      body[data-skin="green"] .box-svg text + text { fill: #d3f4dc; }
+      body[data-skin="green"] .title-box-art text { fill: #ffffff; }
 
 
       /* ---------- 言語切替（設定モーダル） ---------- */
@@ -1768,6 +1813,14 @@
       }
       .sw-line1 { font-size: 1.08rem; color: #4a2436; }
       .sw-line2 { font-size: 1.08rem; color: #d63a72; }
+      /* 英語表示のときだけ：2行目「Legendary Swords!」が長くてバナー右端からはみ出すので、
+         文字を少し小さくし、剣シルエット側の幅も少し譲って2行とも枠内に収める（日本語表示は変更しない） */
+      html[lang="en"] .sw-sils { flex-basis: 42%; }
+      html[lang="en"] .sw-text { padding-left: 6px; }
+      html[lang="en"] .sw-line1, html[lang="en"] .sw-line2 { font-size: 0.86rem; }
+      @media (max-width: 370px) {
+        html[lang="en"] .sw-line1, html[lang="en"] .sw-line2 { font-size: 0.79rem; }
+      }
       .sw-arrow { position: absolute; right: 10px; bottom: 4px; color: #ff9ec2; }
 
       /* ---------- お知らせ：コイン機能追加バナー（カスタムバナー） ---------- */
@@ -1864,6 +1917,34 @@
         .cn-badge > span { transform: scale(0.65); }
         .cn-line { font-size: 0.73rem; }
       }
+
+      /* ---------- お知らせ：アプリインストール案内バナー（システム系・シンプル） ---------- */
+      /* 白〜薄色ベースの質素なバナー。派手な装飾は付けず、左にスマホの絵文字＋タイトル＋展開矢印だけ */
+      /* 背景テーマによらず常に白背景＋濃い文字で固定する（テーマ側で濃色背景＋濃い文字になり読みにくくなるのを防ぐ） */
+      .notice-banner-custom:has(.install-banner) { background: #ffffff; border: 2px solid #f3c3d3; }
+      .install-banner { display: flex; align-items: center; gap: 10px; padding: 13px 14px; }
+      .install-emoji { flex: none; font-size: 1.65rem; line-height: 1; }
+      .install-banner-text { flex: 1; min-width: 0; font-weight: 800; font-size: 1rem; color: #4a2436; line-height: 1.45; text-align: left; }
+      html[lang="en"] .install-banner-text { font-size: 0.92rem; }
+      /* 展開される詳細：OSごとのステップ（番号＋文章＋イラスト） */
+      .install-os { font-size: 0.98rem; font-weight: 900; color: var(--ink); margin: 2px 0 10px; text-align: left; }
+      .install-os-2nd { margin-top: 18px; }
+      .install-step { display: flex; gap: 9px; margin-bottom: 13px; text-align: left; }
+      .install-step:last-child { margin-bottom: 2px; }
+      .install-num {
+        flex: none; width: 23px; height: 23px; border-radius: 50%; margin-top: 1px;
+        background: var(--pink-deep); color: #fff;
+        font-weight: 900; font-size: 0.82rem; line-height: 1;
+        display: flex; align-items: center; justify-content: center;
+      }
+      .install-step-body { flex: 1; min-width: 0; }
+      .install-step-body p { margin: 0; font-size: 0.88rem; line-height: 1.7; }
+      .install-fig {
+        margin-top: 7px; padding: 8px 6px;
+        background: #ffffff; border: 1.5px solid var(--card-line); border-radius: 10px;
+        display: flex; justify-content: center;
+      }
+      .install-fig svg { display: block; width: 170px; max-width: 100%; height: auto; }
       /* ===== PC版レイアウト（900px以上）: アプリ全体を広げ、グリッドを多列化し、
          タイトルとゲーム画面の箱を大きく見せる。スマホ幅では今まで通り ===== */
       @media (min-width: 900px) {
@@ -1892,9 +1973,32 @@
         .person-btn svg { width: 32px; height: 32px; }
         .gear-btn svg { width: 31px; height: 31px; }
         .notice-btn { font-size: 1.55rem; }
-        #screen-game .stage { padding-top: 184px; padding-bottom: 0; }
-        .tap-hint { font-size: 1.15rem; margin-top: 34px; }
+        #screen-game .stage { padding-top: 96px; padding-bottom: 0; }
+        .tap-hint { font-size: 1.15rem; margin-top: 12px; white-space: nowrap; }
         .game-total { font-size: 1rem; }
+        /* ゲーム画面：ストックゲージを縦向きにして画面左端に固定表示する。
+           中身は下から溜まる残量表示で、割合は JS が --stock-pct（ストック残量%）に入れる。
+           横バー時代の width 制御は !important の width:100% で打ち消し、height で溜める */
+        #screen-game .regen-bar {
+          position: fixed; left: 22px; bottom: 22px; z-index: 40;
+          width: 16px; height: min(52vh, 460px); margin-top: 0;
+        }
+        #screen-game .regen-bar > div {
+          position: absolute; left: 0; bottom: 0;
+          width: 100% !important; height: var(--stock-pct, 100%);
+          transition: height 0.25s linear;
+        }
+        /* 「ストック満タン！」等の注記は、左下エリア（ゲージ・ストック数・回復ボタン）の真上に置く */
+        #screen-game .regen-note {
+          position: fixed; left: 54px; bottom: 102px; z-index: 40;
+          text-align: left; max-width: 230px;
+        }
+        /* 左下の横並び：縦ゲージ（left:22px）｜ストック数｜ストック全回復ボタン */
+        #screen-game .stock-pill {
+          position: fixed; left: 54px; bottom: 22px; z-index: 40;
+          min-width: 182px; justify-content: center;
+        }
+        .refill-controls { left: 252px; bottom: 22px; }
         .zukan-cell { min-height: 150px; }
         .back-btn { font-size: 1.05rem; }
         /* タイトル画面のみ：左端に縦カラム（上からプロフィール→お知らせ→設定、69px＝従来の約1.5倍、
@@ -2145,7 +2249,7 @@
               </g>
             </svg>
           </div>
-          <p class="tap-hint" id="tap-hint" data-i18n-html="tapHintHtml">出てるティッシュをタップで引き抜き！<br /><span class="gold-note">色つきティッシュはレアの予感…！</span></p>
+          <p class="tap-hint" id="tap-hint" data-i18n-html="tapHintHtml">出ているティッシュをタップで引き抜き！<span class="gold-note">色付きティッシュはレアの予感、、！</span></p>
         </div>
 
         <div class="game-footer">
@@ -2173,17 +2277,6 @@
         </div>
         <p style="margin:6px 0 0;text-align:center;font-size:0.75rem;font-weight:700;color:var(--ink-soft);" data-i18n="pageTapNote">ページ番号をタップすると直接入力できるよ</p>
         <p class="zukan-note" data-i18n-html="zukanNoteHtml">アイコンをタップすると詳細が見られるよ。<br />金色のティッシュ（星3以上）はまだまだ増えていく予定！</p>
-
-        <div class="backup-zone">
-          <h3 class="backup-title" data-i18n="backupTitle">💾 データの引き継ぎコード</h3>
-          <p class="backup-note" data-i18n="backupNote">記録はこの端末に保存されているよ。万が一ブラウザの保存が消えてしまっても、このコードがあれば復元できるから、たまに発行してメモ帳などに残しておくのがおすすめ。</p>
-          <button class="backup-btn" id="btn-code-issue" type="button" data-i18n="issueBtn">引き継ぎコードを発行する</button>
-          <textarea class="code-box" id="code-out" rows="3" readonly data-i18n-ph="codeOutPh" placeholder="ここにコードが表示されるよ" style="display:none;" data-i18n-aria="codeOutAria" aria-label="発行された引き継ぎコード" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
-          <button class="backup-btn sub" id="btn-code-copy" type="button" style="display:none;" data-i18n="copyBtn">コードをコピーする</button>
-          <textarea class="code-box" id="code-in" rows="3" data-i18n-ph="codeInPh" placeholder="復元したいコードをここに貼り付け" data-i18n-aria="codeInAria" aria-label="復元用コードの貼り付け欄" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
-          <button class="backup-btn sub" id="btn-code-restore" type="button" data-i18n="restoreBtn">このコードで復元する</button>
-          <p class="backup-msg" id="backup-msg" role="status"></p>
-        </div>
 
         <div class="reset-zone">
           <button class="reset-btn" id="btn-reset" type="button" data-i18n="resetBtn">データをリセット</button>
@@ -2445,6 +2538,16 @@
             </span>
           </div>
         </div>
+        <div class="backup-zone">
+          <h3 class="backup-title" data-i18n="backupTitle">💾 データの引き継ぎコード</h3>
+          <p class="backup-note" data-i18n="backupNote">記録はこの端末に保存されているよ。万が一ブラウザの保存が消えてしまっても、このコードがあれば復元できるから、たまに発行してメモ帳などに残しておくのがおすすめ。</p>
+          <button class="backup-btn" id="btn-code-issue" type="button" data-i18n="issueBtn">引き継ぎコードを発行する</button>
+          <textarea class="code-box" id="code-out" rows="3" readonly data-i18n-ph="codeOutPh" placeholder="ここにコードが表示されるよ" style="display:none;" data-i18n-aria="codeOutAria" aria-label="発行された引き継ぎコード" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
+          <button class="backup-btn sub" id="btn-code-copy" type="button" style="display:none;" data-i18n="copyBtn">コードをコピーする</button>
+          <textarea class="code-box" id="code-in" rows="3" data-i18n-ph="codeInPh" placeholder="復元したいコードをここに貼り付け" data-i18n-aria="codeInAria" aria-label="復元用コードの貼り付け欄" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
+          <button class="backup-btn sub" id="btn-code-restore" type="button" data-i18n="restoreBtn">このコードで復元する</button>
+          <p class="backup-msg" id="backup-msg" role="status"></p>
+        </div>
         <button class="close-btn" id="settings-close" type="button" data-i18n="close">とじる</button>
       </div>
     </div>
@@ -2690,7 +2793,7 @@
           totalPostTitle: "枚 引き抜いた",
           totalPostGame: "枚",
           back: "‹ もどる",
-          tapHintHtml: "出てるティッシュをタップで引き抜き！<br /><span class=\"gold-note\">色つきティッシュはレアの予感…！</span>",
+          tapHintHtml: "出ているティッシュをタップで引き抜き！<span class=\"gold-note\">色付きティッシュはレアの予感、、！</span>",
           zukanTitle: "📖 ティッシュ図鑑",
           pagerFirst: "|◀ 最初",
           pagerPrev: "‹ 前へ",
@@ -2882,7 +2985,7 @@
           totalPostTitle: "tissues pulled",
           totalPostGame: "tissues",
           back: "‹ Back",
-          tapHintHtml: "Tap the tissue sticking out to pull it!<br /><span class=\"gold-note\">A colored tissue means something rare…!</span>",
+          tapHintHtml: "Tap the tissue sticking out to pull it! <span class=\"gold-note\">A colored tissue means something rare…!</span>",
           zukanTitle: "📖 Tissue Collection",
           pagerFirst: "|◀ First",
           pagerPrev: "‹ Prev",
@@ -5179,6 +5282,7 @@
         { id: "darkblue", name: "濃い青の背景", nameEn: "Dark Blue Background", free: true },
         { id: "yellowgreen", name: "黄緑の背景", nameEn: "Yellow-Green Background", free: true },
         { id: "orange", name: "オレンジの背景", nameEn: "Orange Background", free: true },
+        { id: "white", name: "白い背景", nameEn: "White Background", free: true },
         { id: "iron", name: "鉄の背景", nameEn: "Iron Background", price: 20,
           desc: "重厚な鉄の質感に、、渋くて、、イイ！", descEn: "The heavy texture of iron... so cool, so classy!" },
         { id: "mokomoko", name: "もこもこの夢", nameEn: "Fluffy Dream", price: 30,
@@ -5193,6 +5297,7 @@
         { id: "blue", name: "青いティッシュ箱", nameEn: "Blue Tissue Box", free: true },
         { id: "red", name: "赤いティッシュ箱", nameEn: "Red Tissue Box", free: true },
         { id: "yellow", name: "黄色いティッシュ箱", nameEn: "Yellow Tissue Box", free: true },
+        { id: "green", name: "緑のティッシュ箱", nameEn: "Green Tissue Box", free: true },
         { id: "iron", name: "鉄のティッシュ箱", nameEn: "Iron Tissue Box", price: 20,
           desc: "重厚感のあるティッシュ箱！持ち上げることは不可能。。", descEn: "A tissue box with real heft! Lifting it is impossible..." },
         { id: "mokomoko", name: "もこもこの扉", nameEn: "Fluffy Door", price: 30,
@@ -5248,7 +5353,7 @@
       }
       function defaultSave() {
         var n = rollNext();
-        return { stock: MAX_STOCK, nextRegenAt: null, counts: {}, total: 0, nextId: n.id, nextRarity: n.rarity, bgmOn: true, sfxOn: true, lang: "ja", playerName: null, legendaryMovieSeen: false, yearbookMovieSeen: false, catMovieSeen: false, alienMovieSeen: false, konbiniMovieSeen: false, equippedBadgeId: null, equippedBadgeIds: [null, null, null], stockRefillDate: null, stockRefillUsed: 0, playerId: genPlayerId(), idSwapDone: true, specialCelebrated: {}, coins: 0, shopBadges: {}, ownedBackgrounds: ["default", "darkblue", "yellowgreen", "orange"], bgId: "default", ownedSkins: ["default", "blue", "red", "yellow"], skinId: "default" };
+        return { stock: MAX_STOCK, nextRegenAt: null, counts: {}, total: 0, nextId: n.id, nextRarity: n.rarity, bgmOn: true, sfxOn: true, lang: "ja", playerName: null, legendaryMovieSeen: false, yearbookMovieSeen: false, catMovieSeen: false, alienMovieSeen: false, konbiniMovieSeen: false, equippedBadgeId: null, equippedBadgeIds: [null, null, null], stockRefillDate: null, stockRefillUsed: 0, playerId: genPlayerId(), idSwapDone: true, specialCelebrated: {}, coins: 0, shopBadges: {}, ownedBackgrounds: ["default", "darkblue", "yellowgreen", "orange", "white"], bgId: "default", ownedSkins: ["default", "blue", "red", "yellow", "green"], skinId: "default" };
       }
       /* 装備バッジ枠（最大3個）を [id|null, id|null, id|null] に正規化する。
          旧セーブの equippedBadgeId（1個だけの形式）は1個目の枠に引き継ぐ。
@@ -5794,6 +5899,8 @@
             : T("stockRegen", sec);
           regenBar.style.width = Math.round((1 - remain / REGEN_MS) * 100) + "%";
         }
+        // PC表示の縦ゲージ用：ストック残量の割合（%）もカスタムプロパティで渡す（下から溜まる表示に使う）
+        regenBar.parentNode.style.setProperty("--stock-pct", Math.round((save.stock / MAX_STOCK) * 100) + "%");
       }
       /* ================= 効果音（Web Audio API生成・BGMとは独立） ================= */
       var sfxCtx = null, sfxMaster = null, sfxNoiseBuf = null;
@@ -7031,11 +7138,12 @@
             '<text x="160" y="154" text-anchor="middle" font-size="13" font-weight="700" fill="#ffd9e7" letter-spacing="4">TISSUE</text>' +
             "</svg>";
         }
-        /* 色違いのデフォルト箱（青・赤・黄色）：デフォルトの箱と同じ形で色だけ差し替える */
+        /* 色違いのデフォルト箱（青・赤・黄・緑）：デフォルトの箱と同じ形で色だけ差し替える */
         var recolorSkins = {
           blue: { body: "#2f7fe0", lid: "#1e63bd", slot: "#123f78", inner: "#1a529c", main: "#ffffff", sub: "#cfe4ff" },
           red: { body: "#e23b3b", lid: "#c22424", slot: "#7c1414", inner: "#a31b1b", main: "#ffffff", sub: "#ffd9d9" },
-          yellow: { body: "#f6bc1c", lid: "#e0a404", slot: "#8a6104", inner: "#c78f06", main: "#6b4a00", sub: "#8a6104" }
+          yellow: { body: "#f6bc1c", lid: "#e0a404", slot: "#8a6104", inner: "#c78f06", main: "#6b4a00", sub: "#8a6104" },
+          green: { body: "#2ea84f", lid: "#1e8a3c", slot: "#0d5c26", inner: "#177233", main: "#ffffff", sub: "#d3f4dc" }
         };
         if (def && recolorSkins[def.id]) {
           var rc = recolorSkins[def.id];
@@ -7953,6 +8061,7 @@
          summary … バナーの下に出る小さい説明文
          body … バナーをタップすると展開される詳しい内容
          bannerHTML … 任意。指定すると img/title の代わりにこの中身でバナーを描く（カスタムバナー用）
+         detailHTML … 任意。指定すると body の代わりにこのHTMLで詳細を描く（イラスト付きの詳細用）
          noExpand … 任意。true にするとバナーは表示のみになり、タップ・展開できなくなる（詳細説明なしのお知らせ用） */
       /* 宝剣バナー用のシルエット（月〜木の4本：No.70レイピア／No.71グレートソード／No.72日本刀／No.73双剣。
          図鑑アイコンの形を単色の影絵にしたもの） */
@@ -8020,6 +8129,156 @@
         .split("コイン機能追加！").join("Coins Are Here!")
         .split("たくさん引き抜こう").join("Pull Lots of Tissues!");
 
+      /* インストール案内バナー：システム系のお知らせなので装飾は最小限。
+         左にスマホの絵文字、タイトル、展開できることを示す矢印（▾）だけのシンプルな構成 */
+      var INSTALL_BANNER_HTML =
+        '<span class="install-banner">' +
+        '<span class="install-emoji" aria-hidden="true">📲</span>' +
+        '<span class="install-banner-text">iPhone、Androidのアプリインストールについて</span>' +
+        '<span class="notice-arrow" aria-hidden="true">▾</span>' +
+        '</span>';
+      var INSTALL_BANNER_HTML_EN =
+        '<span class="install-banner">' +
+        '<span class="install-emoji" aria-hidden="true">📲</span>' +
+        '<span class="install-banner-text">How to install the app (iPhone / Android)</span>' +
+        '<span class="notice-arrow" aria-hidden="true">▾</span>' +
+        '</span>';
+
+      /* インストール手順のイラスト：実スクリーンショットではなく、画面イメージを描いた簡易SVG */
+      /* Safariで開く：ブラウザ画面＋コンパスのバッジ */
+      var FIG_SAFARI =
+        '<svg viewBox="0 0 168 96" aria-hidden="true">' +
+        '<rect x="30" y="6" width="108" height="84" rx="10" fill="#fdf7f9" stroke="#cbb6bf" stroke-width="1.5"/>' +
+        '<rect x="39" y="13" width="90" height="13" rx="6.5" fill="#e8edf3"/>' +
+        '<rect x="47" y="17.5" width="52" height="4.5" rx="2.25" fill="#b9c6d4"/>' +
+        '<rect x="42" y="35" width="84" height="6" rx="3" fill="#f3c3d3"/>' +
+        '<rect x="42" y="45" width="66" height="6" rx="3" fill="#e9d5dd"/>' +
+        '<rect x="42" y="55" width="74" height="6" rx="3" fill="#e9d5dd"/>' +
+        '<circle cx="124" cy="74" r="16" fill="#ffffff" stroke="#3b82c4" stroke-width="2"/>' +
+        '<polygon points="124,64 128,74 120,74" fill="#e0483e"/>' +
+        '<polygon points="124,84 120,74 128,74" fill="#cfd9e2"/>' +
+        '<circle cx="124" cy="74" r="2" fill="#4a2436"/>' +
+        '</svg>';
+      /* 共有ボタン：スマホ画面の下部バーで共有アイコン（四角＋上矢印）を強調 */
+      var FIG_SHARE =
+        '<svg viewBox="0 0 168 96" aria-hidden="true">' +
+        '<rect x="44" y="4" width="80" height="88" rx="10" fill="#fdf7f9" stroke="#cbb6bf" stroke-width="1.5"/>' +
+        '<rect x="52" y="11" width="64" height="11" rx="5.5" fill="#e8edf3"/>' +
+        '<rect x="54" y="30" width="60" height="5" rx="2.5" fill="#e9d5dd"/>' +
+        '<rect x="54" y="39" width="46" height="5" rx="2.5" fill="#e9d5dd"/>' +
+        '<line x1="45" y1="64" x2="123" y2="64" stroke="#e3d3da" stroke-width="1.5"/>' +
+        '<path d="M62 73l-6 6 6 6" fill="none" stroke="#c4aeba" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<rect x="103" y="72" width="13" height="13" rx="2" fill="none" stroke="#c4aeba" stroke-width="1.8"/>' +
+        '<circle cx="84" cy="79" r="12.5" fill="#ffe3ee" stroke="#d63a72" stroke-width="1.5"/>' +
+        '<g transform="translate(75.5 70.5) scale(0.72)" fill="none" stroke="#d63a72" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">' +
+        '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>' +
+        '<polyline points="17 8 12 3 7 8"/>' +
+        '<line x1="12" y1="3" x2="12" y2="15"/>' +
+        '</g></svg>';
+      /* Chromeで開く：ブラウザ画面＋Chromeロゴのバッジ */
+      var FIG_CHROME =
+        '<svg viewBox="0 0 168 96" aria-hidden="true">' +
+        '<rect x="30" y="6" width="108" height="84" rx="10" fill="#fdf7f9" stroke="#cbb6bf" stroke-width="1.5"/>' +
+        '<rect x="39" y="13" width="90" height="13" rx="6.5" fill="#e8edf3"/>' +
+        '<rect x="47" y="17.5" width="52" height="4.5" rx="2.25" fill="#b9c6d4"/>' +
+        '<rect x="42" y="35" width="84" height="6" rx="3" fill="#f3c3d3"/>' +
+        '<rect x="42" y="45" width="66" height="6" rx="3" fill="#e9d5dd"/>' +
+        '<rect x="42" y="55" width="74" height="6" rx="3" fill="#e9d5dd"/>' +
+        '<path d="M124 74 L124 59 A15 15 0 0 1 137 81.5 Z" fill="#ea4335"/>' +
+        '<path d="M124 74 L137 81.5 A15 15 0 0 1 111 81.5 Z" fill="#fbbc05"/>' +
+        '<path d="M124 74 L111 81.5 A15 15 0 0 1 124 59 Z" fill="#34a853"/>' +
+        '<circle cx="124" cy="74" r="15" fill="none" stroke="#cbb6bf" stroke-width="1.5"/>' +
+        '<circle cx="124" cy="74" r="6" fill="#4285f4" stroke="#ffffff" stroke-width="1.5"/>' +
+        '</svg>';
+      /* 共有メニュー：「＋」付きの行を強調（行の文字は日英で差し替える） */
+      function figAddHome(label, fs) {
+        return '<svg viewBox="0 0 168 96" aria-hidden="true">' +
+        '<rect x="22" y="8" width="124" height="80" rx="10" fill="#ffffff" stroke="#cbb6bf" stroke-width="1.5"/>' +
+        '<rect x="31" y="16" width="106" height="13" rx="4" fill="#f1e7ec"/>' +
+        '<rect x="37" y="20.5" width="52" height="4.5" rx="2.25" fill="#cbb6bf"/>' +
+        '<rect x="31" y="33" width="106" height="13" rx="4" fill="#f1e7ec"/>' +
+        '<rect x="37" y="37.5" width="40" height="4.5" rx="2.25" fill="#cbb6bf"/>' +
+        '<rect x="31" y="52" width="106" height="22" rx="5" fill="#ffe3ee" stroke="#d63a72" stroke-width="1.5"/>' +
+        '<rect x="38" y="57.5" width="11" height="11" rx="3" fill="none" stroke="#d63a72" stroke-width="1.6"/>' +
+        '<path d="M43.5 60.3v5.4M40.8 63h5.4" stroke="#d63a72" stroke-width="1.6" stroke-linecap="round" fill="none"/>' +
+        '<text x="56" y="67" font-size="' + fs + '" font-weight="700" fill="#4a2436">' + label + '</text>' +
+        '</svg>';
+      }
+      /* 追加の確認画面：右上の「追加」ボタンを強調 */
+      function figAddDialog(cancel, add, caption) {
+        return '<svg viewBox="0 0 168 96" aria-hidden="true">' +
+        '<rect x="22" y="8" width="124" height="80" rx="10" fill="#ffffff" stroke="#cbb6bf" stroke-width="1.5"/>' +
+        '<text x="32" y="27" font-size="9.5" fill="#9b8290">' + cancel + '</text>' +
+        '<rect x="104" y="15" width="34" height="16" rx="8" fill="#d63a72"/>' +
+        '<text x="121" y="26.5" font-size="9.5" font-weight="700" fill="#ffffff" text-anchor="middle">' + add + '</text>' +
+        '<rect x="72" y="40" width="24" height="24" rx="6" fill="#ffd9e7" stroke="#d63a72" stroke-width="1.5"/>' +
+        '<path d="M78 52.5c1.5-5 10.5-5 12 0-4 2.4-8 2.4-12 0z" fill="#ffffff" stroke="#d63a72" stroke-width="1.2"/>' +
+        '<text x="84" y="79" font-size="7.5" fill="#9b8290" text-anchor="middle">' + caption + '</text>' +
+        '</svg>';
+      }
+      /* Android：右上の「︙」と「アプリをインストール」の案内バーを強調 */
+      function figInstallPrompt(label) {
+        return '<svg viewBox="0 0 168 96" aria-hidden="true">' +
+        '<rect x="24" y="4" width="120" height="88" rx="10" fill="#fdf7f9" stroke="#cbb6bf" stroke-width="1.5"/>' +
+        '<rect x="32" y="11" width="76" height="11" rx="5.5" fill="#e8edf3"/>' +
+        '<circle cx="128" cy="16.5" r="8" fill="#ffe3ee" stroke="#d63a72" stroke-width="1.3"/>' +
+        '<circle cx="128" cy="12.8" r="1.4" fill="#d63a72"/>' +
+        '<circle cx="128" cy="16.5" r="1.4" fill="#d63a72"/>' +
+        '<circle cx="128" cy="20.2" r="1.4" fill="#d63a72"/>' +
+        '<rect x="34" y="30" width="84" height="5" rx="2.5" fill="#e9d5dd"/>' +
+        '<rect x="34" y="39" width="64" height="5" rx="2.5" fill="#e9d5dd"/>' +
+        '<rect x="32" y="52" width="104" height="26" rx="6" fill="#ffe3ee" stroke="#d63a72" stroke-width="1.3"/>' +
+        '<g fill="none" stroke="#d63a72" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' +
+        '<path d="M45 58v8"/><path d="M41.5 63 45 66.5 48.5 63"/><path d="M40.5 71h9"/></g>' +
+        '<text x="55" y="69" font-size="8" font-weight="700" fill="#4a2436">' + label + '</text>' +
+        '</svg>';
+      }
+      /* Android：インストール確認画面の「インストール」ボタンを強調 */
+      function figInstallDialog(cancel, install) {
+        return '<svg viewBox="0 0 168 96" aria-hidden="true">' +
+        '<rect x="22" y="14" width="124" height="68" rx="10" fill="#ffffff" stroke="#cbb6bf" stroke-width="1.5"/>' +
+        '<rect x="33" y="25" width="18" height="18" rx="4.5" fill="#ffd9e7" stroke="#d63a72" stroke-width="1.3"/>' +
+        '<path d="M38.5 36c1-3.8 7.5-3.8 8.5 0-2.8 1.7-5.7 1.7-8.5 0z" fill="#ffffff" stroke="#d63a72" stroke-width="1"/>' +
+        '<rect x="58" y="28" width="58" height="5.5" rx="2.75" fill="#d8c3cd"/>' +
+        '<rect x="58" y="37" width="42" height="5.5" rx="2.75" fill="#e9d5dd"/>' +
+        '<text x="33" y="71" font-size="9" fill="#9b8290">' + cancel + '</text>' +
+        '<rect x="90" y="58" width="50" height="16" rx="8" fill="#d63a72"/>' +
+        '<text x="115" y="69" font-size="7.5" font-weight="700" fill="#ffffff" text-anchor="middle">' + install + '</text>' +
+        '</svg>';
+      }
+      /* 手順1件分のHTML（番号バッジ＋文章＋イラスト） */
+      function installStepHTML(num, text, fig) {
+        return '<div class="install-step"><span class="install-num">' + num + '</span>' +
+          '<div class="install-step-body"><p>' + text + '</p>' +
+          '<div class="install-fig">' + fig + '</div></div></div>';
+      }
+
+      var INSTALL_DETAIL_HTML =
+        '<div class="install-guide">' +
+        '<p class="install-os">📱 iPhoneの場合</p>' +
+        installStepHTML(1, 'Safariでこのページを開く（LINEなどのアプリ内で開いている場合は、メニューの「ブラウザで開く」からSafariで開き直してね）', FIG_SAFARI) +
+        installStepHTML(2, '画面下の「共有」ボタンをタップ', FIG_SHARE) +
+        installStepHTML(3, 'メニューの中の「ホーム画面に追加」をタップ', figAddHome('ホーム画面に追加', 10)) +
+        installStepHTML(4, '右上の「追加」をタップすれば完了！ホーム画面のアイコンから開くと、データが安定して保存されるよ', figAddDialog('キャンセル', '追加', 'ホーム画面に追加されるよ')) +
+        '<p class="install-os install-os-2nd">🤖 Androidの場合</p>' +
+        installStepHTML(1, 'Chromeでこのページを開く', FIG_CHROME) +
+        installStepHTML(2, '「アプリをインストール」の案内が出たらタップ（出ない場合は右上の「︙」メニューから「アプリをインストール」または「ホーム画面に追加」を選んでね）', figInstallPrompt('アプリをインストール')) +
+        installStepHTML(3, '確認画面で「インストール」をタップすれば完了！ホーム画面のアイコンから開くと、データが安定して保存されるよ', figInstallDialog('キャンセル', 'インストール')) +
+        '</div>';
+
+      var INSTALL_DETAIL_HTML_EN =
+        '<div class="install-guide">' +
+        '<p class="install-os">📱 On iPhone</p>' +
+        installStepHTML(1, 'Open this page in Safari. (If you opened it inside an app like LINE, use “Open in Browser” in the app menu to reopen it in Safari.)', FIG_SAFARI) +
+        installStepHTML(2, 'Tap the Share button at the bottom of the screen.', FIG_SHARE) +
+        installStepHTML(3, 'Tap “Add to Home Screen” in the menu.', figAddHome('Add to Home Screen', 8)) +
+        installStepHTML(4, 'Tap “Add” in the top-right corner and you’re done! Opening the game from the Home Screen icon keeps your data saved safely.', figAddDialog('Cancel', 'Add', 'Added to your Home Screen')) +
+        '<p class="install-os install-os-2nd">🤖 On Android</p>' +
+        installStepHTML(1, 'Open this page in Chrome.', FIG_CHROME) +
+        installStepHTML(2, 'When the “Install app” prompt appears, tap it. (If it doesn’t appear, open the ︙ menu in the top-right corner and choose “Install app” or “Add to Home Screen”.)', figInstallPrompt('Install app')) +
+        installStepHTML(3, 'Tap “Install” on the confirmation screen and you’re done! Opening the game from the Home Screen icon keeps your data saved safely.', figInstallDialog('Cancel', 'Install')) +
+        '</div>';
+
       var NOTICES = [
         {
           title: "コイン機能追加",
@@ -8062,6 +8321,16 @@
             '</span>' +
             '</span>' +
             '</span>'
+        },
+        {
+          /* システム系のお知らせ：アプリのインストール方法。一覧の末尾に置く */
+          title: "iPhone、Androidのアプリインストールについて",
+          titleEn: "How to install the app (iPhone / Android)",
+          body: "",
+          bannerHTML: INSTALL_BANNER_HTML,
+          bannerHTMLEn: INSTALL_BANNER_HTML_EN,
+          detailHTML: INSTALL_DETAIL_HTML,
+          detailHTMLEn: INSTALL_DETAIL_HTML_EN
         }
       ];
       (function () {
@@ -8132,7 +8401,12 @@
               detail.className = "notice-detail";
               var inner = document.createElement("div");
               inner.className = "notice-detail-inner";
-              inner.textContent = (curLang() === "en" && n.bodyEn) ? n.bodyEn : (n.body || "");
+              if (n.detailHTML) {
+                /* detailHTML があるお知らせは、文章だけでなくイラスト付きのHTMLで詳細を描く */
+                inner.innerHTML = (curLang() === "en" && n.detailHTMLEn) ? n.detailHTMLEn : n.detailHTML;
+              } else {
+                inner.textContent = (curLang() === "en" && n.bodyEn) ? n.bodyEn : (n.body || "");
+              }
               detail.appendChild(inner);
               item.appendChild(detail);
 
