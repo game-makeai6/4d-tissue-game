@@ -119,8 +119,8 @@
         color: var(--pink-deep); background: var(--pink-soft);
         padding: 6px 14px; border-radius: 999px; margin-bottom: 18px;
       }
-      /* タイトル上部：左にお知らせボタン、その右隣にプロフィールボタン（人のアイコン）。
-         中央の「コレクションゲーム」バッジは文字を削除し、スペースだけ残す */
+      /* タイトル上部：左端にプロフィールボタン（人のアイコン）、その右隣にお知らせボタン、
+         さらに右に設定ボタン。中央の「コレクションゲーム」バッジは文字を削除し、スペースだけ残す */
       .title-top-row {
         /* 下マージン = 従来の18px + サブタイトル1行分の余白（窮屈さ解消のため） */
         position: relative; width: 100%; margin-bottom: calc(18px + 1.5em);
@@ -129,7 +129,7 @@
       .title-top-row .title-badge { margin-bottom: 0; }
       .title-badge-spacer { visibility: hidden; }
       .notice-btn {
-        position: absolute; left: 0; top: 50%; transform: translateY(-50%);
+        position: absolute; left: 56px; top: 50%; transform: translateY(-50%);
         width: 46px; height: 46px; min-height: 46px; padding: 0;
         display: inline-flex; align-items: center; justify-content: center;
         background: var(--card); border: 2px solid var(--card-line); border-radius: 50%;
@@ -217,7 +217,7 @@
          シンプルなシルエット）を表示し、タップでプロフィール編集画面を開く。
          プレイヤー名と装備バッジの表示は「引き抜く！」の下の .title-player-line へ移した */
       .person-btn {
-        position: absolute; left: 56px; top: 50%; transform: translateY(-50%);
+        position: absolute; left: 0; top: 50%; transform: translateY(-50%);
         width: 46px; height: 46px; min-height: 46px; padding: 0;
         display: inline-flex; align-items: center; justify-content: center;
         background: var(--card); border: 2px solid var(--card-line); border-radius: 50%;
@@ -226,7 +226,7 @@
       }
       .person-btn:active { transform: translateY(-50%) scale(0.92); }
       .person-btn svg { width: 27px; height: 27px; display: block; }
-      /* 設定ボタン：プロフィールボタンの右隣に置く歯車ボタン。サイズ・形は他の2ボタンと同じ46px丸ボタン。
+      /* 設定ボタン：お知らせボタンの右隣に置く歯車ボタン。サイズ・形は他の2ボタンと同じ46px丸ボタン。
          タップで設定モーダル（BGM／効果音のオンオフなど）を開く */
       .gear-btn {
         position: absolute; left: 112px; top: 50%; transform: translateY(-50%);
@@ -1871,15 +1871,15 @@
         .zukan-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; }
         .cosme-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
         .badge-pick-grid { grid-template-columns: repeat(6, 1fr); max-height: 340px; }
-        .title-box-art svg { width: 25rem; }
+        .title-box-art svg { width: clamp(19rem, 44vh, 29rem); }
         .box-wrap { width: 520px; }
         .tissue-zone { top: -170px; width: 320px; height: 220px; }
         .next-tissue { width: 250px; }
         .next-tissue.sword-peek { width: 290px; }
         .fly-tissue { top: -170px; width: 250px; margin-left: -125px; }
-        h1.game-title { font-size: 5.2rem; }
-        h1.game-title .line2 { font-size: 3.9rem; }
-        .game-subtitle { font-size: 1.15rem; }
+        h1.game-title { font-size: clamp(3.6rem, 12vh, 6.4rem); }
+        h1.game-title .line2 { font-size: clamp(2.7rem, 9vh, 4.8rem); }
+        .game-subtitle { font-size: 1.25rem; }
         .title-box-art { margin-top: 40px; }
         .title-menu { width: 340px; gap: 14px; }
         .btn-big { font-size: 1.05rem; padding: 16px 20px; min-height: 56px; }
@@ -1897,6 +1897,24 @@
         .game-total { font-size: 1rem; }
         .zukan-cell { min-height: 150px; }
         .back-btn { font-size: 1.05rem; }
+        /* タイトル画面のみ：左端に縦カラム（上からプロフィール→お知らせ→設定、69px＝従来の約1.5倍、
+           間隔は約24px）で画面左端に固定表示する */
+        #screen-title .person-btn, #screen-title .notice-btn, #screen-title .gear-btn {
+          position: fixed; left: 26px; transform: none;
+          width: 69px; height: 69px; min-height: 69px;
+        }
+        #screen-title .person-btn { top: 26px; }
+        #screen-title .notice-btn { top: 119px; }
+        #screen-title .gear-btn { top: 212px; }
+        #screen-title .person-btn:active, #screen-title .notice-btn:active, #screen-title .gear-btn:active { transform: scale(0.92); }
+        #screen-title .person-btn svg { width: 40px; height: 40px; }
+        #screen-title .gear-btn svg { width: 38px; height: 38px; }
+        #screen-title .notice-btn { font-size: 1.9rem; }
+        /* タイトル画面のみ：図鑑・ショップ・ランキングのメニューは横長にして画面左下に固定 */
+        #screen-title .title-menu { position: fixed; left: 26px; bottom: 26px; width: 360px; gap: 12px; margin-top: 0; }
+        /* タイトル画面のみ：タイトル〜箱〜プレイヤー名〜ストック表示を縦に均等配置し、
+           画面の高さいっぱいに広げてスクロールなしで収める */
+        #screen-title { justify-content: space-evenly; }
       }
     </style>
   </head>
