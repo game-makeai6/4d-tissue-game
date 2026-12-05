@@ -1462,6 +1462,20 @@
         background-size: 260px 260px, 100% 100%;
         background-position: 50% 0, 0 0;
       }
+      /* 猫の壁紙のときだけ、地の上に直接乗る文字にクリーム色のハロー（縁取り）を付ける。
+         猫のイラスト（茶色）が文字の背後に来ても読めるようにするためで、
+         他の背景では一切付けない。色は壁紙の地色（#fbf2e2〜#fefaf1）に合わせる */
+      body[data-bg="cat"] .game-subtitle,
+      body[data-bg="cat"] .title-total,
+      body[data-bg="cat"] .title-player-line,
+      body[data-bg="cat"] .tap-hint,
+      body[data-bg="cat"] .game-total {
+        text-shadow:
+          0 0 3px #fefaf1, 0 0 3px #fefaf1,
+          1.6px 0 0 #fefaf1, -1.6px 0 0 #fefaf1, 0 1.6px 0 #fefaf1, 0 -1.6px 0 #fefaf1,
+          1.2px 1.2px 0 #fefaf1, -1.2px 1.2px 0 #fefaf1, 1.2px -1.2px 0 #fefaf1, -1.2px -1.2px 0 #fefaf1,
+          0 0 9px rgba(254, 250, 241, 0.95);
+      }
       /* 背景スウォッチ「猫」（プロフィール行・変更画面で共用。
          小さな枠の中におすわり猫が1匹見えるよう、猫1匹だけのデータURIを敷く） */
       .bg-swatch-cat {
