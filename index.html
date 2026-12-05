@@ -139,7 +139,7 @@
       .notice-btn:active { transform: translateY(-50%) scale(0.92); }
       h1.game-title {
         margin: 0;
-        font-size: clamp(3rem, 15vw, 4.4rem);
+        font-size: clamp(2.7rem, 13.5vw, 3.95rem);
         font-weight: 800;
         line-height: 1.12;
         letter-spacing: 0.02em;
@@ -148,7 +148,7 @@
       h1.game-title .accent { color: var(--pink-deep); }
       h1.game-title .line2 {
         display: inline-block;
-        font-size: clamp(2.1rem, 11vw, 3.3rem);
+        font-size: clamp(1.9rem, 9.9vw, 2.95rem);
         white-space: nowrap;
       }
       .game-subtitle {
@@ -167,9 +167,9 @@
       .title-box-art:active { transform: scale(0.96); }
       .title-box-art:focus-visible { outline: 3px solid var(--pink); outline-offset: 4px; }
       /* 箱ティッシュのイラスト：タイトル2行目「箱ティッシュ」（6文字）の幅に左右を合わせる。
-         2行目のフォントサイズ clamp(2.1rem, 11vw, 3.3rem) × 6文字分を幅にし、縦横比はそのまま拡大 */
+         2行目のフォントサイズ clamp(1.9rem, 9.9vw, 2.95rem) × 6文字分を幅にし、縦横比はそのまま拡大 */
       .title-box-art svg {
-        width: clamp(12.6rem, 66vw, 19.8rem);
+        width: clamp(11.4rem, 59vw, 17.7rem);
         height: auto;
         display: block;
       }
@@ -213,6 +213,21 @@
       }
       .person-btn:active { transform: translateY(-50%) scale(0.92); }
       .person-btn svg { width: 27px; height: 27px; display: block; }
+      /* 設定ボタン：プロフィールボタンの右隣に置く歯車ボタン。サイズ・形は他の2ボタンと同じ46px丸ボタン。
+         タップで設定モーダル（BGM／効果音のオンオフなど）を開く */
+      .gear-btn {
+        position: absolute; left: 112px; top: 50%; transform: translateY(-50%);
+        width: 46px; height: 46px; min-height: 46px; padding: 0;
+        display: inline-flex; align-items: center; justify-content: center;
+        background: var(--card); border: 2px solid var(--card-line); border-radius: 50%;
+        color: var(--ink-soft);
+        box-shadow: var(--shadow);
+      }
+      .gear-btn:active { transform: translateY(-50%) scale(0.92); }
+      .gear-btn svg { width: 26px; height: 26px; display: block; }
+      /* 設定モーダル：項目を縦に並べるシンプルなリスト形式（今後項目が増える前提） */
+      .settings-list { display: flex; flex-direction: column; gap: 10px; margin-top: 6px; }
+      .settings-list .bgm-btn, .settings-list .sfx-btn { width: 100%; text-align: left; }
       /* 「引き抜く！」の箱イラストの下に小さく出すプレイヤー名＋装備バッジ（読み取り専用表示）。
          編集は左上の人のアイコンボタンから。長い名前は省略表示でレイアウトを崩さない */
       .title-player-line {
@@ -443,11 +458,7 @@
       .sheet .close-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--pink-deep); }
       .sheet .unknown-desc { color: var(--ink-soft); text-align: center; }
 
-      /* ---------- サウンドボタン ---------- */
-      .sound-controls {
-        position: fixed; right: 14px; bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 40;
-        display: flex; flex-direction: column; gap: 8px; align-items: flex-end;
-      }
+      /* ---------- サウンド オン/オフボタン（設定モーダルの中だけに置く） ---------- */
       .bgm-btn, .sfx-btn {
         background: var(--card); color: var(--ink);
         border: 2px solid var(--card-line); border-radius: 999px;
@@ -961,26 +972,12 @@
       }
       .coin-pill .num { color: var(--gold-deep); font-size: 1.1rem; }
       .coin-pill svg { display: block; }
-      @media (prefers-reduced-motion: no-preference) {
-        .coin-pill.bump { animation: coin-pill-bump 0.55s cubic-bezier(0.2, 1.6, 0.4, 1); }
-        @keyframes coin-pill-bump {
-          0% { transform: scale(1); }
-          35% { transform: scale(1.22) rotate(-3deg); }
-          70% { transform: scale(0.96); }
-          100% { transform: scale(1); }
-        }
-      }
       /* 箱と出ている物の隙間から金貨がぽろっと出て、転がり落ちるアニメーション */
       .coin-drop {
         position: absolute; left: 50%; top: 24px; width: 46px; height: 46px; margin-left: -6px;
         pointer-events: none; z-index: 6;
       }
       .coin-drop svg { display: block; filter: drop-shadow(0 3px 4px rgba(140, 100, 0, 0.45)); }
-      .coin-drop .coin-plus {
-        position: absolute; left: 30px; top: -14px;
-        font-weight: 800; font-size: 1.05rem; color: var(--gold-deep);
-        text-shadow: 0 1px 0 #fff, 0 0 6px rgba(255, 220, 90, 0.9); white-space: nowrap;
-      }
       @media (prefers-reduced-motion: no-preference) {
         .coin-drop { animation: coin-pop-out 1.15s cubic-bezier(0.25, 0.7, 0.4, 1) forwards; }
         @keyframes coin-pop-out {
@@ -990,12 +987,6 @@
           58% { transform: translate(40px, 30px) rotate(168deg) scale(1); opacity: 1; }
           74% { transform: translate(52px, 16px) rotate(232deg) scale(1); opacity: 1; }
           100% { transform: translate(64px, 44px) rotate(320deg) scale(0.92); opacity: 0; }
-        }
-        .coin-drop .coin-plus { animation: coin-plus-float 1.15s ease-out forwards; }
-        @keyframes coin-plus-float {
-          0%, 22% { transform: translateY(4px); opacity: 0; }
-          40% { opacity: 1; }
-          100% { transform: translateY(-26px); opacity: 0; }
         }
       }
       @media (prefers-reduced-motion: reduce) {
@@ -1287,11 +1278,79 @@
       /* ---------- 背景・箱スキンの適用フック ----------
          適用は body の data-bg / data-skin 属性で行う（JS の applyAppearance が切り替える）。
          デフォルトは現在の見た目そのものなので、追加の上書きは無い。
-         将来の背景は  body[data-bg="<id>"] { --bg: ...; --bg-dot: ...; }  の形で足すと
+         背景は  body[data-bg="<id>"] { --bg: ...; --bg-dot: ...; }  の形で足すと
          タイトル画面・ゲーム画面を含む画面全体の背景が切り替わる。
-         将来の箱スキンは  body[data-skin="<id>"] .skin-body { fill: ... }  のように、
+         箱スキンは  body[data-skin="<id>"] .skin-body { fill: ... }  のように、
          箱SVGのパーツ（.skin-body 本体 / .skin-lid ふた / .skin-slot 取り出し口）に付けた
          クラスを差し替えて表現する。 */
+
+      /* ---------- 背景「鉄の背景」 ----------
+         暗めの銀色の鉄素材そのものの質感：板の継ぎ目やリベットは置かず、
+         金属の鈍い光沢（斜めに走る大きな光の帯）と細かいブラシ目（ヘアライン）、
+         わずかな明暗のむらだけで素材感を見せる静止画表現（アニメーションなし）。
+         暗い鉄の上でもボタン・小窓・文字が同化しないよう、カード地は明るめのグレーにし、
+         文字色は白系、ピンク／金は暗い地でも読める明るい色へ差し替える */
+      body[data-bg="iron"] {
+        --bg: #33373d;
+        --bg-dot: transparent;
+        --ink: #f5f7f9;
+        --ink-soft: #ccd3db;
+        --card: #4b5159;
+        --card-line: #7a828d;
+        --pink-deep: #ff9ec0;
+        --pink-soft: #5d4653;
+        --gold-deep: #f5c863;
+        --crystal-deep: #a8e2f2;
+        --shadow: 0 10px 24px rgba(0, 0, 0, 0.55);
+        --toast-bg: rgba(245, 247, 249, 0.96);
+        --toast-ink: #2f3339;
+        background-color: #33373d;
+        background-image:
+          linear-gradient(112deg, transparent 22%, rgba(255, 255, 255, 0.10) 38%, rgba(255, 255, 255, 0.03) 50%, transparent 66%),
+          linear-gradient(248deg, transparent 60%, rgba(0, 0, 0, 0.14) 78%, transparent 92%),
+          radial-gradient(ellipse 90% 55% at 18% 8%, rgba(255, 255, 255, 0.07), transparent 60%),
+          radial-gradient(ellipse 80% 60% at 88% 96%, rgba(0, 0, 0, 0.16), transparent 62%),
+          repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.028) 0 1px, transparent 1px 3px),
+          repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.012) 0 1px, transparent 1px 4px),
+          linear-gradient(158deg, #565d66 0%, #43484f 34%, #33373d 58%, #3e434a 82%, #2e3237 100%);
+      }
+      /* 背景スウォッチ「鉄」（プロフィール行・変更画面・ショップ・購入確認で共用。
+         継ぎ目やリベットは無くし、斜めの光沢とブラシ目だけで鉄素材の質感が伝わるようにする） */
+      .bg-swatch-iron {
+        background-color: #3a3f46;
+        background-image:
+          linear-gradient(112deg, transparent 25%, rgba(255, 255, 255, 0.14) 42%, rgba(255, 255, 255, 0.04) 54%, transparent 70%),
+          repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 3px),
+          linear-gradient(158deg, #596069 0%, #454a52 40%, #34383e 68%, #40464e 100%);
+        border: 1px solid #1d2024;
+      }
+      .profile-row-current .bg-swatch-iron { width: 54px; height: 34px; border-radius: 9px; flex: none; }
+      /* ショップの商品行・購入確認モーダルでのプレビュー寸法 */
+      .cr-bg-swatch { width: 56px; height: 40px; border-radius: 8px; flex: none; }
+      .cr-skin-swatch { display: block; width: 64px; flex: none; }
+      .cr-skin-swatch svg { width: 100%; height: auto; display: block; }
+      .shop-confirm-swatch { width: 160px; height: 90px; border-radius: 12px; }
+      .shop-confirm-skinprev { display: block; width: 176px; }
+      .shop-confirm-skinprev svg { width: 100%; height: auto; display: block; }
+
+      /* ---------- 箱スキン「鉄のティッシュ箱」 ----------
+         タイトル画面の引き抜く！ボタンとゲーム画面の箱、両方の .skin-* パーツを
+         暗めの銀色の鉄素材（body 直下の隠しSVG定義 #iron-plate-pattern）へ差し替える。
+         板の継ぎ目やリベットは無くし、光沢とブラシ目で素材感を見せる。
+         同じ鉄素材の背景と並んでも箱の輪郭が埋もれないよう、箱には黒いアウトライン
+         （輪郭線）を引く。アウトラインは鉄スキン適用時の箱だけに付け、
+         デフォルトの箱は従来どおり変更しない。
+         引き抜く部分（スロット・ティッシュ）の形は変えない */
+      body[data-skin="iron"] .skin-body { fill: url("#iron-plate-pattern"); stroke: #0b0b0d; stroke-width: 3.2; }
+      body[data-skin="iron"] .skin-lid { fill: url("#iron-lid-grad"); stroke: #0b0b0d; stroke-width: 3.2; }
+      /* タイトル画面の箱は viewBox の座標系が小さい分、線の太さを座標に合わせて調整する
+         （見た目の太さがゲーム画面の箱と揃うように） */
+      body[data-skin="iron"] .title-box-art .skin-body,
+      body[data-skin="iron"] .title-box-art .skin-lid { stroke-width: 1.9; }
+      body[data-skin="iron"] .skin-slot { fill: #17191c; }
+      /* ゲーム画面の箱：取り出し口内側の楕円と飾りの丸も鉄の色味に合わせる */
+      body[data-skin="iron"] .box-svg ellipse:not(.skin-slot) { fill: #2c3036; }
+      body[data-skin="iron"] .box-svg circle { fill: #aeb8c2; }
 
       /* ---------- ランキング（図鑑コンプ率） ---------- */
       .rank-sub { font-size: 0.82rem; color: var(--ink-soft); font-weight: 700; margin: 4px 0 0; line-height: 1.6; }
@@ -1505,6 +1564,40 @@
     </style>
   </head>
   <body>
+    <!-- 箱スキン「鉄」用の塗り定義（鉄素材のグラデーション＋ブラシ目パターン）。表示はせず、
+         body[data-skin="iron"] のとき CSS の fill: url(...) から参照される。
+         板の継ぎ目・リベットは入れず、斜めの光沢と細かいブラシ目で鉄素材の質感を出す -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="iron-grad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#7d858f" />
+          <stop offset="0.5" stop-color="#565d66" />
+          <stop offset="1" stop-color="#3c4148" />
+        </linearGradient>
+        <linearGradient id="iron-lid-grad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#8f97a1" />
+          <stop offset="1" stop-color="#4e555f" />
+        </linearGradient>
+        <linearGradient id="iron-sheen" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#ffffff" stop-opacity="0" />
+          <stop offset="0.38" stop-color="#ffffff" stop-opacity="0.13" />
+          <stop offset="0.55" stop-color="#ffffff" stop-opacity="0.03" />
+          <stop offset="0.75" stop-color="#ffffff" stop-opacity="0" />
+        </linearGradient>
+        <pattern id="iron-plate-pattern" width="76" height="56" patternUnits="userSpaceOnUse">
+          <rect width="76" height="56" fill="url(#iron-grad)" />
+          <rect width="76" height="56" fill="url(#iron-sheen)" />
+          <g stroke="rgba(255,255,255,0.055)" stroke-width="1">
+            <line x1="0" y1="7" x2="76" y2="7" /><line x1="0" y1="21" x2="76" y2="21" />
+            <line x1="0" y1="35" x2="76" y2="35" /><line x1="0" y1="49" x2="76" y2="49" />
+          </g>
+          <g stroke="rgba(0,0,0,0.05)" stroke-width="1">
+            <line x1="0" y1="14" x2="76" y2="14" /><line x1="0" y1="28" x2="76" y2="28" />
+            <line x1="0" y1="42" x2="76" y2="42" />
+          </g>
+        </pattern>
+      </defs>
+    </svg>
     <div class="app">
 
       <!-- ============ タイトル画面 ============ -->
@@ -1514,10 +1607,13 @@
           <button class="person-btn" id="btn-player-name" type="button" aria-label="プロフィールを編集する（名前・バッジ・背景・スキン）">
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.6" r="4.1" fill="currentColor"/><path d="M3.6 20.6c.9-4.3 4.1-6.4 8.4-6.4s7.5 2.1 8.4 6.4z" fill="currentColor"/></svg>
           </button>
+          <button class="gear-btn" id="btn-settings" type="button" aria-label="設定を開く">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><rect x="10.7" y="2" width="2.6" height="4.4" rx="1.1"/><rect x="10.7" y="2" width="2.6" height="4.4" rx="1.1" transform="rotate(45 12 12)"/><rect x="10.7" y="2" width="2.6" height="4.4" rx="1.1" transform="rotate(90 12 12)"/><rect x="10.7" y="2" width="2.6" height="4.4" rx="1.1" transform="rotate(135 12 12)"/><rect x="10.7" y="2" width="2.6" height="4.4" rx="1.1" transform="rotate(180 12 12)"/><rect x="10.7" y="2" width="2.6" height="4.4" rx="1.1" transform="rotate(225 12 12)"/><rect x="10.7" y="2" width="2.6" height="4.4" rx="1.1" transform="rotate(270 12 12)"/><rect x="10.7" y="2" width="2.6" height="4.4" rx="1.1" transform="rotate(315 12 12)"/><circle cx="12" cy="12" r="6.6"/></g><circle cx="12" cy="12" r="2.6" style="fill:var(--card)"/></svg>
+          </button>
           <div class="title-badge title-badge-spacer" aria-hidden="true">&nbsp;</div>
         </div>
         <h1 class="game-title">4次元<br /><span class="accent line2">箱ティッシュ</span></h1>
-        <p class="game-subtitle">〜ティッシュ取ってたら億万長者になってた件〜</p>
+        <p class="game-subtitle">〜伝説のティッシュを求めて、、〜</p>
 
         <button class="title-box-art" id="btn-title-pull" type="button" aria-label="引き抜く！（ゲームをはじめる）">
           <svg viewBox="0 0 170 96" aria-hidden="true">
@@ -1547,7 +1643,6 @@
       <section class="screen" id="screen-game">
         <div class="top-row">
           <button class="back-btn" id="btn-game-back" type="button">‹ もどる</button>
-          <span class="coin-pill" id="coin-pill-game"><span data-coin-icon></span>コイン <span class="num" data-coin-num>0</span> 枚</span>
           <span class="stock-pill" data-stock-pill>ストック <span class="num" data-stock-num>50</span> / 50</span>
         </div>
         <div class="regen-note" data-regen-note></div>
@@ -1666,12 +1761,6 @@
         <div class="cutin-text">！！！！！</div>
         <div class="cutin-sub">レアな予感…！</div>
       </div>
-    </div>
-
-    <!-- ============ サウンド オン/オフ ============ -->
-    <div class="sound-controls">
-      <button class="sfx-btn" id="sfx-btn" type="button" aria-pressed="true">🔊 効果音 オン</button>
-      <button class="bgm-btn" id="bgm-btn" type="button" aria-pressed="true">🎵 BGM オン</button>
     </div>
 
     <!-- ============ ストック全回復（ゲーム画面の左下・時間帯ごとに3回まで） ============ -->
@@ -1861,6 +1950,18 @@
         <h3 id="notice-title" style="margin-top:0;">✉️ お知らせ</h3>
         <div id="notice-list"></div>
         <button class="close-btn" id="notice-close" type="button">とじる</button>
+      </div>
+    </div>
+
+    <!-- ============ 設定（タイトル画面の歯車ボタンから開く。BGM／効果音のオンオフを格納） ============ -->
+    <div class="overlay" id="settings-overlay">
+      <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+        <h3 id="settings-title" style="margin-top:0;">⚙️ 設定</h3>
+        <div class="settings-list">
+          <button class="bgm-btn" id="bgm-btn" type="button" aria-pressed="true">🎵 BGM オン</button>
+          <button class="sfx-btn" id="sfx-btn" type="button" aria-pressed="true">🔊 効果音 オン</button>
+        </div>
+        <button class="close-btn" id="settings-close" type="button">とじる</button>
       </div>
     </div>
 
@@ -4136,17 +4237,22 @@
       }
 
       /* ================= 背景・ティッシュ箱スキン（着せ替え）の定義 =================
-         今回は試作としてデフォルトのみ所持。将来ショップで購入した背景・スキンは
-         ここに定義を足し、購入時にセーブの所持リスト（ownedBackgrounds / ownedSkins）へ
-         IDを追加するだけで、プロフィールの変更画面に自動で並ぶ。
-         背景の適用先はタイトル画面・ゲーム画面（＝画面全体の背景）、
-         箱スキンの適用先はタイトル画面の箱とゲーム画面の箱。
+         price を持つ定義はコインショップの買い切り商品として並ぶ（進化なし）。
+         購入するとセーブの所持リスト（ownedBackgrounds / ownedSkins）へIDが追加され、
+         プロフィールの変更画面に自動で並ぶ。購入しただけでは適用されず、
+         適用はプロフィールの変更画面から行う。
+         背景の適用先は全画面共通の一番後ろの背景（＋それに合わせたボタン・小窓・文字色）、
+         箱スキンの適用先はタイトル画面の引き抜く！ボタンとゲーム画面の箱。
          デフォルトは現在の見た目そのもの（追加の上書きなし）。 */
       var BACKGROUNDS = [
-        { id: "default", name: "デフォルト" }
+        { id: "default", name: "デフォルト" },
+        { id: "iron", name: "鉄の背景", price: 30,
+          desc: "暗めの銀色の鉄素材の背景。画面ぜんぶが重厚な鉄の質感になるよ" }
       ];
       var BOX_SKINS = [
-        { id: "default", name: "デフォルト" }
+        { id: "default", name: "デフォルト" },
+        { id: "iron", name: "鉄のティッシュ箱", price: 30,
+          desc: "暗めの銀色の鉄素材のティッシュ箱。黒い輪郭線でくっきり見えるよ" }
       ];
       function backgroundById(id) {
         for (var i = 0; i < BACKGROUNDS.length; i++) if (BACKGROUNDS[i].id === id) return BACKGROUNDS[i];
@@ -4983,21 +5089,15 @@
         sfxTone(2090, 2090, t + 0.07, 0.18, 0.14, "square");
       }
       /* コイン出現演出：箱と出ている物（ティッシュ／宝剣）の隙間から金貨がぽろっと出て転がり落ちる。
-         あわせてゲーム画面のコイン表示を光らせて、増えたことが分かるようにする */
+         文字は出さず、金貨だけが出現する演出にする（効果音はそのまま） */
       function spawnCoin() {
         playCoinSfx();
         var el = document.createElement("div");
         el.className = "coin-drop";
-        el.innerHTML = coinSVG(46) + '<span class="coin-plus">コイン +1！</span>';
+        el.innerHTML = coinSVG(46);
         boxWrap.appendChild(el);
         setTimeout(function () { el.remove(); }, 1300);
         renderCoinCounts();
-        var pill = document.getElementById("coin-pill-game");
-        if (pill) {
-          pill.classList.remove("bump");
-          void pill.offsetWidth; // アニメーションをリスタート
-          pill.classList.add("bump");
-        }
       }
 
       var pulling = false;
@@ -5485,6 +5585,42 @@
           var row = coinShopLineRow(line);
           if (row) coinShopList.appendChild(row);
         });
+        /* 買い切りの着せ替え商品（背景・箱スキン）：進化バッジの下に同じ1列リスト形式で並べる。
+           購入済みは「所持中」表示にして再購入できない */
+        BACKGROUNDS.forEach(function (def) {
+          if (def.price) coinShopList.appendChild(coinShopCosmeRow("bg", def));
+        });
+        BOX_SKINS.forEach(function (def) {
+          if (def.price) coinShopList.appendChild(coinShopCosmeRow("skin", def));
+        });
+      }
+      /* 着せ替え商品の行：左=プレビュー、中央=名前と説明、右=価格（バッジ行と同じ形式） */
+      function coinShopCosmeRow(kind, def) {
+        var ownedList = kind === "bg" ? save.ownedBackgrounds : save.ownedSkins;
+        var owned = ownedList.indexOf(def.id) !== -1;
+        var coins = save.coins || 0;
+        var short = !owned && coins < def.price;
+        var row = document.createElement(!owned && !short ? "button" : "div");
+        row.className = "coin-row" + (owned ? " done" : "");
+        var icon = kind === "bg"
+          ? backgroundSwatchHTML(def, "cr-bg-swatch")
+          : '<span class="cr-skin-swatch">' + boxSkinSwatchSVG(def) + "</span>";
+        var right = owned
+          ? '<span class="cr-state done" style="font-size:0.92rem;">✓ 所持中</span>'
+          : '<span class="cr-price">' + coinSVG(18) + def.price + " 枚</span>" +
+            (short
+              ? '<span class="cr-state short">あと ' + (def.price - coins) + " 枚足りない</span>"
+              : '<span class="cr-state">タップで交換 ›</span>');
+        row.innerHTML =
+          '<span class="cr-icon">' + icon + "</span>" +
+          '<span class="cr-main"><span class="cr-name" style="display:block;">' + def.name + "</span>" +
+          '<span class="cr-desc" style="display:block;">' + def.desc + "</span></span>" +
+          '<span class="cr-right">' + right + "</span>";
+        if (row.tagName === "BUTTON") {
+          row.type = "button";
+          row.addEventListener("click", function () { openCosmeConfirm(kind, def); });
+        }
+        return row;
       }
       function coinShopLineRow(line) {
         var highest = shopLineHighest(line);
@@ -5515,13 +5651,24 @@
         }
         return row;
       }
-      /* 交換確認モーダル */
+      /* 交換確認モーダル（バッジ・着せ替え商品で共用） */
       var shopConfirmOverlay = document.getElementById("shop-confirm-overlay");
       var shopConfirmBadge = document.getElementById("shop-confirm-badge");
       var shopConfirmLines = document.getElementById("shop-confirm-lines");
+      var shopConfirmTitle = document.getElementById("shop-confirm-title");
+      var shopConfirmOkBtn = document.getElementById("shop-confirm-ok");
+      var shopConfirmCancelBtn = document.getElementById("shop-confirm-cancel");
       var pendingShopDef = null;
+      var pendingCosme = null; // { kind: "bg"|"skin", def, bought: bool }
+      function resetShopConfirmView() {
+        shopConfirmTitle.textContent = "バッジと交換する？";
+        shopConfirmOkBtn.textContent = "交換する";
+        shopConfirmCancelBtn.style.display = "";
+      }
       function openShopConfirm(def) {
         pendingShopDef = def;
+        pendingCosme = null;
+        resetShopConfirmView();
         shopConfirmBadge.innerHTML = specialBadgeHTML(def, 110);
         var prev = shopPrevDef(def);
         var lines = "「" + def.name + "」と交換する？<br>" +
@@ -5533,8 +5680,47 @@
         shopConfirmLines.innerHTML = lines;
         shopConfirmOverlay.classList.add("open");
       }
+      /* 着せ替え商品の交換確認。買っても自動では適用されず、プロフィールから
+         変更する仕組みなので、その案内（プロフィールから変更可能！）を
+         確認画面と購入完了画面の両方に必ず出す */
+      function openCosmeConfirm(kind, def) {
+        pendingShopDef = null;
+        pendingCosme = { kind: kind, def: def, bought: false };
+        resetShopConfirmView();
+        shopConfirmTitle.textContent = "アイテムと交換する？";
+        shopConfirmBadge.innerHTML = kind === "bg"
+          ? backgroundSwatchHTML(def, "shop-confirm-swatch")
+          : '<span class="shop-confirm-skinprev">' + boxSkinSwatchSVG(def) + "</span>";
+        shopConfirmLines.innerHTML = "「" + def.name + "」と交換する？<br>" +
+          "必要なコイン：<span class=\"hl\">" + def.price + " 枚</span>（今 " + (save.coins || 0) + " 枚持ってるよ）<br>" +
+          "交換後の残り：<span class=\"hl\">" + ((save.coins || 0) - def.price) + " 枚</span><br>" +
+          "※買っただけでは見た目は変わらないよ。<span class=\"hl\">プロフィールから変更可能！</span>";
+        shopConfirmOverlay.classList.add("open");
+      }
+      /* 着せ替え商品の購入：コインを引いて所持リストへ追加するだけ（自動適用はしない） */
+      function buyCosmeItem(kind, def) {
+        var ownedList = kind === "bg" ? save.ownedBackgrounds : save.ownedSkins;
+        if (ownedList.indexOf(def.id) !== -1) return false;
+        if ((save.coins || 0) < def.price) return false;
+        save.coins -= def.price;
+        ownedList.push(def.id);
+        persist();
+        renderCoinCounts();
+        renderCoinShop();
+        return true;
+      }
+      /* 着せ替えの購入完了表示：同じモーダルを完了画面に切り替える */
+      function showCosmeBought(pc) {
+        shopConfirmTitle.textContent = "ゲットしました！";
+        shopConfirmLines.innerHTML = "「" + pc.def.name + "」を手に入れたよ！<br>" +
+          "<span class=\"hl\">プロフィールから変更可能！</span><br>" +
+          "プロフィール画面の「変更」ボタンから切り替えられるよ";
+        shopConfirmOkBtn.textContent = "とじる";
+        shopConfirmCancelBtn.style.display = "none";
+      }
       function closeShopConfirm() {
         pendingShopDef = null;
+        pendingCosme = null;
         shopConfirmOverlay.classList.remove("open");
       }
       function buyShopBadge(def) {
@@ -5571,6 +5757,17 @@
         showSpecialCelebration(def);
       }
       document.getElementById("shop-confirm-ok").addEventListener("click", function () {
+        if (pendingCosme) {
+          if (pendingCosme.bought) { closeShopConfirm(); return; } // 完了画面の「とじる」
+          var pc = pendingCosme;
+          if (buyCosmeItem(pc.kind, pc.def)) {
+            pc.bought = true;
+            showCosmeBought(pc);
+          } else {
+            closeShopConfirm();
+          }
+          return;
+        }
         var def = pendingShopDef;
         closeShopConfirm();
         if (def) buyShopBadge(def);
@@ -5739,6 +5936,11 @@
         if (e.key === "Enter") { e.preventDefault(); submitName(); }
       });
       document.getElementById("btn-player-name").addEventListener("click", function () { openNameSetup(hasName()); });
+      /* 設定モーダル（歯車ボタン）：BGM／効果音のオンオフ切り替えはここに格納する */
+      var settingsOverlay = document.getElementById("settings-overlay");
+      document.getElementById("btn-settings").addEventListener("click", function () { settingsOverlay.classList.add("open"); });
+      document.getElementById("settings-close").addEventListener("click", function () { settingsOverlay.classList.remove("open"); });
+      settingsOverlay.addEventListener("click", function (e) { if (e.target === settingsOverlay) settingsOverlay.classList.remove("open"); });
 
       /* ================= 背景・ティッシュ箱スキン（着せ替え）の変更画面 =================
          プロフィール編集画面の各行には現在のものを表示し、「変更」ボタンで専用画面を開く。
@@ -5759,8 +5961,26 @@
       function backgroundSwatchHTML(def, cls) {
         return '<div class="' + cls + " bg-swatch-" + def.id + '" aria-hidden="true"></div>';
       }
-      /* ティッシュ箱スキンのミニプレビュー（デフォルト＝今のピンクの箱） */
+      /* ティッシュ箱スキンのミニプレビュー（デフォルト＝今のピンクの箱。
+         鉄スキンは自己完結の defs を持つ鉄素材デザインで描く。本体と同じく黒い輪郭線付き） */
       function boxSkinSwatchSVG(def) {
+        if (def && def.id === "iron") {
+          return '<svg viewBox="0 0 320 190" aria-hidden="true">' +
+            '<defs>' +
+              '<linearGradient id="iron-sw-grad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d858f"/><stop offset="0.5" stop-color="#565d66"/><stop offset="1" stop-color="#3c4148"/></linearGradient>' +
+              '<linearGradient id="iron-sw-lid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8f97a1"/><stop offset="1" stop-color="#4e555f"/></linearGradient>' +
+              '<linearGradient id="iron-sw-sheen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0"/><stop offset="0.38" stop-color="#ffffff" stop-opacity="0.13"/><stop offset="0.55" stop-color="#ffffff" stop-opacity="0.03"/><stop offset="0.75" stop-color="#ffffff" stop-opacity="0"/></linearGradient>' +
+              '<pattern id="iron-sw-pattern" width="76" height="56" patternUnits="userSpaceOnUse"><rect width="76" height="56" fill="url(#iron-sw-grad)"/><rect width="76" height="56" fill="url(#iron-sw-sheen)"/><g stroke="rgba(255,255,255,0.055)"><line x1="0" y1="7" x2="76" y2="7"/><line x1="0" y1="21" x2="76" y2="21"/><line x1="0" y1="35" x2="76" y2="35"/><line x1="0" y1="49" x2="76" y2="49"/></g><g stroke="rgba(0,0,0,0.05)"><line x1="0" y1="14" x2="76" y2="14"/><line x1="0" y1="28" x2="76" y2="28"/><line x1="0" y1="42" x2="76" y2="42"/></g></pattern>' +
+            '</defs>' +
+            '<path d="M118 62 C112 30 132 12 148 26 C154 8 182 8 186 28 C202 14 218 32 210 62 Z" fill="#ffffff" stroke="#e8b7c8" stroke-width="3"/>' +
+            '<rect x="10" y="62" width="300" height="118" rx="18" fill="url(#iron-sw-pattern)" stroke="#0b0b0d" stroke-width="6"/>' +
+            '<rect x="10" y="62" width="300" height="30" rx="15" fill="url(#iron-sw-lid)" stroke="#0b0b0d" stroke-width="6"/>' +
+            '<ellipse cx="160" cy="74" rx="72" ry="9" fill="#17191c"/>' +
+            '<ellipse cx="160" cy="72" rx="72" ry="8" fill="#2c3036"/>' +
+            '<text x="160" y="128" text-anchor="middle" font-size="25" font-weight="800" fill="#ffffff" letter-spacing="6">4次元箱</text>' +
+            '<text x="160" y="154" text-anchor="middle" font-size="13" font-weight="700" fill="#ffd9e7" letter-spacing="4">TISSUE</text>' +
+            "</svg>";
+        }
         return '<svg viewBox="0 0 320 190" aria-hidden="true">' +
           '<path d="M118 62 C112 30 132 12 148 26 C154 8 182 8 186 28 C202 14 218 32 210 62 Z" fill="#ffffff" stroke="#e8b7c8" stroke-width="3"/>' +
           '<rect x="10" y="62" width="300" height="118" rx="18" fill="#f0568c"/>' +
