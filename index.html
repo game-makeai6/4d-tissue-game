@@ -119,7 +119,7 @@
         color: var(--pink-deep); background: var(--pink-soft);
         padding: 6px 14px; border-radius: 999px; margin-bottom: 18px;
       }
-      /* タイトル上部：左にお知らせボタン、その右隣にプレイヤー名チップ（タップで編集画面へ）。
+      /* タイトル上部：左にお知らせボタン、その右隣にプロフィールボタン（人のアイコン）。
          中央の「コレクションゲーム」バッジは文字を削除し、スペースだけ残す */
       .title-top-row {
         /* 下マージン = 従来の18px + サブタイトル1行分の余白（窮屈さ解消のため） */
@@ -200,18 +200,27 @@
       .btn-zukan { background: var(--card); color: var(--ink); border: 3px solid var(--card-line); box-shadow: var(--shadow); }
       .title-stats { margin-top: 30px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
       .title-total { font-size: 0.85rem; font-weight: 700; color: var(--ink-soft); }
-      /* プレイヤー名チップ：タイトル左上のお知らせボタン（46px）の右隣に置き、縦幅をボタンにそろえた
-         コンパクトな表示。タップすると名前変更＋バッジ装備の編集画面が直接開く */
-      .player-name-btn {
+      /* プロフィールボタン：お知らせボタンと同じ46px丸ボタン。人のアイコン（丸い頭＋肩だけの
+         シンプルなシルエット）を表示し、タップでプロフィール編集画面を開く。
+         プレイヤー名と装備バッジの表示は「引き抜く！」の下の .title-player-line へ移した */
+      .person-btn {
         position: absolute; left: 56px; top: 50%; transform: translateY(-50%);
-        height: 46px; max-width: calc(100% - 56px);
-        display: inline-flex; align-items: center; gap: 6px;
-        background: var(--card); border: 2px solid var(--card-line); border-radius: 999px;
-        padding: 0 12px; font-weight: 800; font-size: 0.85rem; color: var(--ink);
-        box-shadow: var(--shadow); white-space: nowrap;
+        width: 46px; height: 46px; min-height: 46px; padding: 0;
+        display: inline-flex; align-items: center; justify-content: center;
+        background: var(--card); border: 2px solid var(--card-line); border-radius: 50%;
+        color: var(--ink-soft);
+        box-shadow: var(--shadow);
       }
-      .player-name-btn:active { transform: translateY(-50%) scale(0.96); }
-      .player-name-btn .pname { color: var(--pink-deep); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 110px; min-width: 0; }
+      .person-btn:active { transform: translateY(-50%) scale(0.92); }
+      .person-btn svg { width: 27px; height: 27px; display: block; }
+      /* 「引き抜く！」の箱イラストの下に小さく出すプレイヤー名＋装備バッジ（読み取り専用表示）。
+         編集は左上の人のアイコンボタンから。長い名前は省略表示でレイアウトを崩さない */
+      .title-player-line {
+        margin-top: 4px; max-width: 100%;
+        display: inline-flex; align-items: center; gap: 6px;
+        font-size: 0.82rem; font-weight: 800; color: var(--ink);
+      }
+      .title-player-line .pname { color: var(--pink-deep); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 140px; min-width: 0; }
       .equipped-badge-slot { display: inline-flex; align-items: center; gap: 4px; flex: none; }
       .equipped-badge-slot:empty { display: none; }
 
@@ -1210,6 +1219,80 @@
         text-align: center; margin: 0; line-height: 1.65;
       }
 
+      /* ---------- プロフィール編集：バッジ／背景／箱スキンの行＋「変更」ボタン ---------- */
+      .profile-rows {
+        margin-top: 18px; padding-top: 14px; border-top: 2px dashed var(--card-line);
+        display: flex; flex-direction: column; gap: 10px; text-align: left;
+      }
+      .profile-row {
+        display: flex; align-items: center; gap: 10px;
+        background: var(--bg); border: 2px solid var(--card-line); border-radius: 16px;
+        padding: 10px 12px;
+      }
+      .profile-row-main { flex: 1; min-width: 0; }
+      .profile-row-label { font-size: 0.76rem; font-weight: 800; color: var(--ink-soft); letter-spacing: 0.04em; }
+      .profile-row-current { margin-top: 5px; display: flex; align-items: center; gap: 8px; min-height: 34px; }
+      .profile-row-current .pr-name { font-weight: 800; font-size: 0.92rem; }
+      .profile-row-current .pr-none { font-weight: 800; font-size: 0.88rem; color: var(--ink-soft); }
+      .profile-row-current .pr-badges { display: inline-flex; align-items: center; gap: 4px; }
+      .profile-change-btn {
+        flex: none; min-height: 40px; padding: 8px 18px;
+        background: var(--pink); color: #fff; font-weight: 800; font-size: 0.9rem;
+        border-radius: 999px; box-shadow: 0 3px 0 var(--pink-deep);
+      }
+      .profile-change-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--pink-deep); }
+
+      /* ---------- 背景・箱スキンの変更専用画面 ---------- */
+      .cosme-overlay { z-index: 70; }
+      /* バッジ変更画面では、元のプロフィール画面内向けの区切り線を消してそのまま使う */
+      .cosme-overlay .badge-pick-zone { margin-top: 4px; padding-top: 0; border-top: none; }
+      .cosme-note { font-size: 0.8rem; color: var(--ink-soft); font-weight: 700; margin: 5px 0 0; line-height: 1.65; text-align: center; }
+      .cosme-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+      .cosme-card {
+        position: relative; background: var(--card); border: 2px solid var(--card-line); border-radius: 16px;
+        padding: 10px; display: flex; flex-direction: column; align-items: center; gap: 8px;
+        transition: transform 0.08s ease;
+      }
+      .cosme-card:active { transform: scale(0.96); }
+      .cosme-card.selected { border-color: var(--pink); background: var(--pink-soft); }
+      .cosme-card.selected::after {
+        content: "✓"; position: absolute; top: -8px; left: -8px;
+        width: 24px; height: 24px; border-radius: 50%;
+        background: var(--pink); color: #fff; font-weight: 800; font-size: 0.85rem;
+        display: flex; align-items: center; justify-content: center;
+        box-shadow: var(--shadow);
+      }
+      .cosme-preview {
+        width: 100%; height: 64px; border-radius: 10px; overflow: hidden;
+        display: flex; align-items: center; justify-content: center;
+      }
+      .cosme-preview svg { height: 100%; width: auto; max-width: 100%; display: block; }
+      .cosme-card .cosme-name { font-size: 0.82rem; font-weight: 800; text-align: center; line-height: 1.3; }
+      .cosme-using {
+        position: absolute; top: 6px; right: 6px; z-index: 2;
+        background: var(--pink); color: #fff; font-size: 0.64rem; font-weight: 800;
+        padding: 2px 8px; border-radius: 999px; letter-spacing: 0.04em;
+      }
+      /* 背景スウォッチ（デフォルト＝今の水玉模様そのまま） */
+      .bg-swatch-default {
+        background-color: var(--bg);
+        background-image: radial-gradient(var(--bg-dot) 2px, transparent 2.3px);
+        background-size: 13px 13px;
+        border: 1px solid var(--card-line);
+      }
+      .profile-row-current .bg-swatch-default { width: 54px; height: 34px; border-radius: 9px; flex: none; }
+      .profile-row-current .skin-swatch { height: 36px; flex: none; display: inline-flex; }
+      .profile-row-current .skin-swatch svg { height: 100%; width: auto; display: block; }
+
+      /* ---------- 背景・箱スキンの適用フック ----------
+         適用は body の data-bg / data-skin 属性で行う（JS の applyAppearance が切り替える）。
+         デフォルトは現在の見た目そのものなので、追加の上書きは無い。
+         将来の背景は  body[data-bg="<id>"] { --bg: ...; --bg-dot: ...; }  の形で足すと
+         タイトル画面・ゲーム画面を含む画面全体の背景が切り替わる。
+         将来の箱スキンは  body[data-skin="<id>"] .skin-body { fill: ... }  のように、
+         箱SVGのパーツ（.skin-body 本体 / .skin-lid ふた / .skin-slot 取り出し口）に付けた
+         クラスを差し替えて表現する。 */
+
       /* ---------- ランキング（図鑑コンプ率） ---------- */
       .rank-sub { font-size: 0.82rem; color: var(--ink-soft); font-weight: 700; margin: 4px 0 0; line-height: 1.6; }
       .rank-list { margin-top: 14px; display: flex; flex-direction: column; gap: 8px; text-align: left; }
@@ -1428,7 +1511,9 @@
       <section class="screen active" id="screen-title">
         <div class="title-top-row">
           <button class="notice-btn" id="btn-notice" type="button" aria-label="お知らせを開く">✉️</button>
-          <button class="player-name-btn" id="btn-player-name" type="button" aria-label="プレイヤーネームとバッジを編集する">プレイヤー：<span class="pname" id="player-name-text">未設定</span><span class="equipped-badge-slot" id="equipped-badge-slot"></span></button>
+          <button class="person-btn" id="btn-player-name" type="button" aria-label="プロフィールを編集する（名前・バッジ・背景・スキン）">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.6" r="4.1" fill="currentColor"/><path d="M3.6 20.6c.9-4.3 4.1-6.4 8.4-6.4s7.5 2.1 8.4 6.4z" fill="currentColor"/></svg>
+          </button>
           <div class="title-badge title-badge-spacer" aria-hidden="true">&nbsp;</div>
         </div>
         <h1 class="game-title">4次元<br /><span class="accent line2">箱ティッシュ</span></h1>
@@ -1437,12 +1522,14 @@
         <button class="title-box-art" id="btn-title-pull" type="button" aria-label="引き抜く！（ゲームをはじめる）">
           <svg viewBox="0 0 170 96" aria-hidden="true">
             <path class="title-tissue" d="M62 34 C58 16 70 6 78 14 C82 4 96 4 98 16 C108 8 118 18 112 34 Z" fill="#ffffff" stroke="#e8b7c8" stroke-width="2"/>
-            <rect x="18" y="34" width="134" height="52" rx="10" fill="#f0568c"/>
-            <rect x="18" y="34" width="134" height="14" rx="7" fill="#d63a72"/>
-            <ellipse cx="85" cy="41" rx="30" ry="5" fill="#7c1d3f"/>
+            <rect class="skin-body" x="18" y="34" width="134" height="52" rx="10" fill="#f0568c"/>
+            <rect class="skin-lid" x="18" y="34" width="134" height="14" rx="7" fill="#d63a72"/>
+            <ellipse class="skin-slot" cx="85" cy="41" rx="30" ry="5" fill="#7c1d3f"/>
             <text x="85" y="72" text-anchor="middle" font-size="13" font-weight="800" fill="#ffffff" letter-spacing="3">引き抜く！</text>
           </svg>
         </button>
+
+        <div class="title-player-line">プレイヤー：<span class="pname" id="player-name-text">未設定</span><span class="equipped-badge-slot" id="equipped-badge-slot"></span></div>
 
         <div class="title-menu">
           <button class="btn-big btn-zukan" id="btn-to-zukan" type="button">📖 図鑑</button>
@@ -1474,9 +1561,9 @@
               <!-- 次に出るティッシュがここに表示される -->
             </div>
             <svg class="box-svg" viewBox="0 0 320 190" aria-hidden="true">
-              <rect x="10" y="30" width="300" height="150" rx="18" fill="#f0568c"/>
-              <rect x="10" y="30" width="300" height="34" rx="17" fill="#e0447e"/>
-              <ellipse cx="160" cy="44" rx="72" ry="10" fill="#7c1d3f"/>
+              <rect class="skin-body" x="10" y="30" width="300" height="150" rx="18" fill="#f0568c"/>
+              <rect class="skin-lid" x="10" y="30" width="300" height="34" rx="17" fill="#e0447e"/>
+              <ellipse class="skin-slot" cx="160" cy="44" rx="72" ry="10" fill="#7c1d3f"/>
               <ellipse cx="160" cy="42" rx="72" ry="9" fill="#93264e"/>
               <text x="160" y="118" text-anchor="middle" font-size="25" font-weight="800" fill="#ffffff" letter-spacing="6">4次元箱</text>
               <text x="160" y="148" text-anchor="middle" font-size="13" font-weight="700" fill="#ffd9e7" letter-spacing="4">TISSUE</text>
@@ -1660,13 +1747,63 @@
         <p class="name-lead" id="name-lead">ゲームを始める前に、あなたの名前を教えてね。</p>
         <input class="name-input" id="name-input" type="text" maxlength="12" placeholder="名前を入力（12文字まで）" autocomplete="off" enterkeyhint="done" aria-label="プレイヤーネーム" />
         <p class="name-error" id="name-error" role="alert"></p>
-        <div class="badge-pick-zone">
-          <div class="badge-pick-title">🏅 名前の横に付けるバッジ</div>
-          <p class="badge-pick-note">集めたバッジを最大3個まで選んで、名前の横に表示できるよ。2個目の枠は累計10000回、3個目の枠は累計30000回引き抜くと解放されるよ。</p>
-          <div class="badge-pick-grid" id="badge-pick-grid"></div>
+        <div class="profile-rows">
+          <div class="profile-row">
+            <div class="profile-row-main">
+              <div class="profile-row-label">🏅 バッジ</div>
+              <div class="profile-row-current" id="profile-badge-preview"></div>
+            </div>
+            <button class="profile-change-btn" id="btn-edit-badges" type="button">変更</button>
+          </div>
+          <div class="profile-row">
+            <div class="profile-row-main">
+              <div class="profile-row-label">🖼️ 背景</div>
+              <div class="profile-row-current" id="profile-bg-preview"></div>
+            </div>
+            <button class="profile-change-btn" id="btn-edit-bg" type="button">変更</button>
+          </div>
+          <div class="profile-row">
+            <div class="profile-row-main">
+              <div class="profile-row-label">🧻 ティッシュ箱スキン</div>
+              <div class="profile-row-current" id="profile-skin-preview"></div>
+            </div>
+            <button class="profile-change-btn" id="btn-edit-skin" type="button">変更</button>
+          </div>
         </div>
         <button class="close-btn" id="name-save" type="button">この名前ではじめる</button>
         <button class="name-cancel" id="name-cancel" type="button" style="display:none;">キャンセル</button>
+      </div>
+    </div>
+
+    <!-- ============ バッジ変更専用画面（プロフィール編集から開く） ============ -->
+    <div class="overlay cosme-overlay" id="badge-edit-overlay">
+      <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="badge-edit-title">
+        <h3 id="badge-edit-title" style="margin-top:0;">🏅 バッジを変更</h3>
+        <div class="badge-pick-zone">
+          <p class="badge-pick-note">集めたバッジを最大3個まで選んで、名前の横に表示できるよ。2個目の枠は累計10000回、3個目の枠は累計30000回引き抜くと解放されるよ。</p>
+          <div class="badge-pick-grid" id="badge-pick-grid"></div>
+        </div>
+        <button class="name-cancel" id="badge-edit-back" type="button" style="margin-top:16px;">‹ もどる</button>
+      </div>
+    </div>
+
+    <!-- ============ 背景変更専用画面（プロフィール編集から開く） ============ -->
+    <div class="overlay cosme-overlay" id="bg-edit-overlay">
+      <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="bg-edit-title">
+        <h3 id="bg-edit-title" style="margin-top:0;">🖼️ 背景を変更</h3>
+        <p class="cosme-note">持っている背景から選べるよ。タップするとすぐに切り替わるよ。</p>
+        <div class="cosme-grid" id="bg-pick-grid"></div>
+        <button class="name-cancel" id="bg-edit-back" type="button" style="margin-top:16px;">‹ もどる</button>
+      </div>
+    </div>
+
+    <!-- ============ ティッシュ箱スキン変更専用画面（プロフィール編集から開く） ============ -->
+    <div class="overlay cosme-overlay" id="skin-edit-overlay">
+      <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="skin-edit-title">
+        <h3 id="skin-edit-title" style="margin-top:0;">🧻 ティッシュ箱スキンを変更</h3>
+        <p class="cosme-note">持っているスキンから選べるよ。タップするとすぐに切り替わるよ。</p>
+        <div class="cosme-grid" id="skin-pick-grid"></div>
+        <button class="name-cancel" id="skin-edit-back" type="button" style="margin-top:16px;">‹ もどる</button>
       </div>
     </div>
 
@@ -3998,6 +4135,39 @@
           '</svg>';
       }
 
+      /* ================= 背景・ティッシュ箱スキン（着せ替え）の定義 =================
+         今回は試作としてデフォルトのみ所持。将来ショップで購入した背景・スキンは
+         ここに定義を足し、購入時にセーブの所持リスト（ownedBackgrounds / ownedSkins）へ
+         IDを追加するだけで、プロフィールの変更画面に自動で並ぶ。
+         背景の適用先はタイトル画面・ゲーム画面（＝画面全体の背景）、
+         箱スキンの適用先はタイトル画面の箱とゲーム画面の箱。
+         デフォルトは現在の見た目そのもの（追加の上書きなし）。 */
+      var BACKGROUNDS = [
+        { id: "default", name: "デフォルト" }
+      ];
+      var BOX_SKINS = [
+        { id: "default", name: "デフォルト" }
+      ];
+      function backgroundById(id) {
+        for (var i = 0; i < BACKGROUNDS.length; i++) if (BACKGROUNDS[i].id === id) return BACKGROUNDS[i];
+        return null;
+      }
+      function boxSkinById(id) {
+        for (var i = 0; i < BOX_SKINS.length; i++) if (BOX_SKINS[i].id === id) return BOX_SKINS[i];
+        return null;
+      }
+      /* 所持リストを正規化する：定義に実在するIDだけを残し、デフォルトは必ず含める */
+      function normalizeOwnedIds(list, byId) {
+        var out = [];
+        if (Array.isArray(list)) {
+          for (var i = 0; i < list.length; i++) {
+            if (typeof list[i] === "string" && byId(list[i]) && out.indexOf(list[i]) === -1) out.push(list[i]);
+          }
+        }
+        if (out.indexOf("default") === -1) out.unshift("default");
+        return out;
+      }
+
       /* ================= セーブデータ（この端末に保存） =================
          保存先を3か所（localStorage / Cookie / IndexedDB）に多重化し、
          読み込み時は「累計が一番大きい＝一番進んでいる」データを採用する。
@@ -4019,7 +4189,7 @@
       }
       function defaultSave() {
         var n = rollNext();
-        return { stock: MAX_STOCK, nextRegenAt: null, counts: {}, total: 0, nextId: n.id, nextRarity: n.rarity, bgmOn: true, sfxOn: true, playerName: null, legendaryMovieSeen: false, yearbookMovieSeen: false, catMovieSeen: false, alienMovieSeen: false, konbiniMovieSeen: false, equippedBadgeId: null, equippedBadgeIds: [null, null, null], stockRefillDate: null, stockRefillUsed: 0, playerId: genPlayerId(), idSwapDone: true, specialCelebrated: {}, coins: 0, shopBadges: {} };
+        return { stock: MAX_STOCK, nextRegenAt: null, counts: {}, total: 0, nextId: n.id, nextRarity: n.rarity, bgmOn: true, sfxOn: true, playerName: null, legendaryMovieSeen: false, yearbookMovieSeen: false, catMovieSeen: false, alienMovieSeen: false, konbiniMovieSeen: false, equippedBadgeId: null, equippedBadgeIds: [null, null, null], stockRefillDate: null, stockRefillUsed: 0, playerId: genPlayerId(), idSwapDone: true, specialCelebrated: {}, coins: 0, shopBadges: {}, ownedBackgrounds: ["default"], bgId: "default", ownedSkins: ["default"], skinId: "default" };
       }
       /* 装備バッジ枠（最大3個）を [id|null, id|null, id|null] に正規化する。
          旧セーブの equippedBadgeId（1個だけの形式）は1個目の枠に引き継ぐ。
@@ -4064,6 +4234,12 @@
             s.coins = Math.floor(s.coins);
             // コインショップで購入したバッジの記録（限定バッジの key → true）。旧セーブには無いので空扱い
             if (!s.shopBadges || typeof s.shopBadges !== "object" || Array.isArray(s.shopBadges)) s.shopBadges = {};
+            // 背景・ティッシュ箱スキンの所持リストと選択中ID（旧セーブには無いのでデフォルトのみ所持扱い）。
+            // セーブ本体に含まれるため、3か所保存と引き継ぎコードのどちらでも引き継がれる
+            s.ownedBackgrounds = normalizeOwnedIds(s.ownedBackgrounds, backgroundById);
+            if (typeof s.bgId !== "string" || s.ownedBackgrounds.indexOf(s.bgId) === -1) s.bgId = "default";
+            s.ownedSkins = normalizeOwnedIds(s.ownedSkins, boxSkinById);
+            if (typeof s.skinId !== "string" || s.ownedSkins.indexOf(s.skinId) === -1) s.skinId = "default";
             // 装備中バッジのアイテムID（旧セーブには無いので null 扱い）。バッジ自体は累計獲得数から自動判定される
             if (typeof s.equippedBadgeId !== "number") s.equippedBadgeId = null;
             // 装備バッジ枠（最大3個）：旧セーブの1個は1個目の枠に引き継ぎ、equippedBadgeId は1個目の枠の控えとして同期しておく
@@ -4751,6 +4927,7 @@
         renderPlayerName();
         renderRefill();
         renderCoinCounts();
+        applyAppearance();
       }
 
       /* 1秒ごとに回復チェック＆表示更新（閉じていた分は applyRegen が一括計算） */
@@ -5169,7 +5346,8 @@
       /* ================= プレイヤーネーム =================
          セーブデータの playerName に保存し、他の記録と同じ3か所多重保存で保持する。
          未設定（初回起動・旧セーブ）のときはゲーム開始前に入力モーダルを出す。
-         タイトル画面の名前表示をタップすると後から変更できる。 */
+         名前と装備バッジはタイトル画面の「引き抜く！」の下に小さく表示され、
+         左上の人のアイコンボタンをタップすると編集画面が開く。 */
       var nameOverlay = document.getElementById("name-overlay");
       var nameTitle = document.getElementById("name-title");
       var nameLead = document.getElementById("name-lead");
@@ -5223,7 +5401,7 @@
       }
       function renderPlayerName() {
         playerNameText.textContent = hasName() ? save.playerName : "未設定";
-        equippedBadgeSlot.innerHTML = equippedBadges().map(function (b) { return anyBadgeHTML(b, 34); }).join("");
+        equippedBadgeSlot.innerHTML = equippedBadges().map(function (b) { return anyBadgeHTML(b, 28); }).join("");
       }
       /* ================= 限定バッジ獲得のお祝い =================
          限定バッジを獲得した後、初めて図鑑を開いたときに1回だけお祝いモーダルを出す。
@@ -5522,7 +5700,7 @@
       }
       function openNameSetup(isRename) {
         nameTitle.textContent = isRename ? "プレイヤーネームを変更" : "プレイヤーネームを決めよう！";
-        nameLead.textContent = isRename ? "名前の変更と、名前の横に付けるバッジを選べるよ。" : "ゲームを始める前に、あなたの名前を教えてね。";
+        nameLead.textContent = isRename ? "名前の変更と、バッジ・背景・ティッシュ箱スキンの変更ができるよ。" : "ゲームを始める前に、あなたの名前を教えてね。";
         nameSaveBtn.textContent = isRename ? "変更する" : "この名前ではじめる";
         nameCancelBtn.style.display = isRename ? "block" : "none";
         nameInput.value = isRename && hasName() ? save.playerName : "";
@@ -5532,7 +5710,7 @@
         for (var pi = 0; pi < 3; pi++) pendingBadgeIds[pi] = (typeof savedIds[pi] === "number" || typeof savedIds[pi] === "string") ? savedIds[pi] : null;
         activeBadgeSlot = 0;
         openSlotHelp = -1;
-        renderBadgePick();
+        renderProfileRows();
         nameOverlay.classList.add("open");
         setTimeout(function () { try { nameInput.focus(); } catch (e) { /* フォーカスできなくても問題なし */ } }, 60);
       }
@@ -5561,6 +5739,108 @@
         if (e.key === "Enter") { e.preventDefault(); submitName(); }
       });
       document.getElementById("btn-player-name").addEventListener("click", function () { openNameSetup(hasName()); });
+
+      /* ================= 背景・ティッシュ箱スキン（着せ替え）の変更画面 =================
+         プロフィール編集画面の各行には現在のものを表示し、「変更」ボタンで専用画面を開く。
+         バッジの付け替えUI（3枠＋限定バッジ一覧）も専用画面へ移し、プロフィール画面には置かない。
+         バッジの選択は従来どおり編集中の控え（pendingBadgeIds）に対して行い、
+         プロフィール画面の保存ボタンで確定する。背景・スキンはタップした時点で
+         保存され、その場で画面に反映される。 */
+      var badgeEditOverlay = document.getElementById("badge-edit-overlay");
+      var bgEditOverlay = document.getElementById("bg-edit-overlay");
+      var skinEditOverlay = document.getElementById("skin-edit-overlay");
+      var profileBadgePreview = document.getElementById("profile-badge-preview");
+      var profileBgPreview = document.getElementById("profile-bg-preview");
+      var profileSkinPreview = document.getElementById("profile-skin-preview");
+      var bgPickGrid = document.getElementById("bg-pick-grid");
+      var skinPickGrid = document.getElementById("skin-pick-grid");
+
+      /* 背景のスウォッチ（デフォルト＝今の水玉模様そのまま） */
+      function backgroundSwatchHTML(def, cls) {
+        return '<div class="' + cls + " bg-swatch-" + def.id + '" aria-hidden="true"></div>';
+      }
+      /* ティッシュ箱スキンのミニプレビュー（デフォルト＝今のピンクの箱） */
+      function boxSkinSwatchSVG(def) {
+        return '<svg viewBox="0 0 320 190" aria-hidden="true">' +
+          '<path d="M118 62 C112 30 132 12 148 26 C154 8 182 8 186 28 C202 14 218 32 210 62 Z" fill="#ffffff" stroke="#e8b7c8" stroke-width="3"/>' +
+          '<rect x="10" y="62" width="300" height="118" rx="18" fill="#f0568c"/>' +
+          '<rect x="10" y="62" width="300" height="30" rx="15" fill="#e0447e"/>' +
+          '<ellipse cx="160" cy="74" rx="72" ry="9" fill="#7c1d3f"/>' +
+          '<ellipse cx="160" cy="72" rx="72" ry="8" fill="#93264e"/>' +
+          '<text x="160" y="128" text-anchor="middle" font-size="25" font-weight="800" fill="#ffffff" letter-spacing="6">4次元箱</text>' +
+          '<text x="160" y="154" text-anchor="middle" font-size="13" font-weight="700" fill="#ffd9e7" letter-spacing="4">TISSUE</text>' +
+          "</svg>";
+      }
+      /* 選択中の背景・箱スキンを画面へ反映する（body の data 属性を切り替えるだけ。
+         デフォルトは現在の見た目そのものなので、見た目は変わらない） */
+      function applyAppearance() {
+        document.body.setAttribute("data-bg", save.bgId || "default");
+        document.body.setAttribute("data-skin", save.skinId || "default");
+      }
+      /* プロフィール編集画面の3行（バッジ／背景／箱スキン）の現在表示を描き直す。
+         バッジは編集中の選択（pendingBadgeIds）を、背景・スキンは保存済みの選択を表示する */
+      function renderProfileRows() {
+        var picked = [];
+        for (var i = 0; i < 3; i++) {
+          if (!badgeSlotUnlocked(i)) continue;
+          var b = badgeById(pendingBadgeIds[i]);
+          if (b) picked.push(b);
+        }
+        profileBadgePreview.innerHTML = picked.length
+          ? '<span class="pr-badges">' + picked.map(function (b) { return anyBadgeHTML(b, 30); }).join("") + "</span>"
+          : '<span class="pr-none">なし</span>';
+        var bgDef = backgroundById(save.bgId) || BACKGROUNDS[0];
+        profileBgPreview.innerHTML = backgroundSwatchHTML(bgDef, "") + '<span class="pr-name">' + bgDef.name + "</span>";
+        var skinDef = boxSkinById(save.skinId) || BOX_SKINS[0];
+        profileSkinPreview.innerHTML = '<span class="skin-swatch">' + boxSkinSwatchSVG(skinDef) + '</span><span class="pr-name">' + skinDef.name + "</span>";
+      }
+      /* 変更専用画面のカード一覧（所持しているものだけ。使用中には目印を付ける） */
+      function renderCosmePick(kind) {
+        var isBg = kind === "bg";
+        var grid = isBg ? bgPickGrid : skinPickGrid;
+        var owned = isBg ? save.ownedBackgrounds : save.ownedSkins;
+        var current = isBg ? save.bgId : save.skinId;
+        var byId = isBg ? backgroundById : boxSkinById;
+        grid.innerHTML = "";
+        owned.forEach(function (id) {
+          var def = byId(id);
+          if (!def) return;
+          var card = document.createElement("button");
+          card.type = "button";
+          card.className = "cosme-card" + (id === current ? " selected" : "");
+          card.setAttribute("aria-label", def.name + (id === current ? "（使用中）" : "に変更する"));
+          var preview = isBg
+            ? backgroundSwatchHTML(def, "cosme-preview")
+            : '<div class="cosme-preview">' + boxSkinSwatchSVG(def) + "</div>";
+          card.innerHTML = (id === current ? '<span class="cosme-using">使用中</span>' : "") + preview + '<span class="cosme-name">' + def.name + "</span>";
+          card.addEventListener("click", function () {
+            if (isBg) { save.bgId = id; } else { save.skinId = id; }
+            persist();
+            applyAppearance();
+            renderCosmePick(kind);
+            renderProfileRows();
+          });
+          grid.appendChild(card);
+        });
+      }
+      document.getElementById("btn-edit-badges").addEventListener("click", function () {
+        renderBadgePick();
+        badgeEditOverlay.classList.add("open");
+      });
+      document.getElementById("badge-edit-back").addEventListener("click", function () {
+        badgeEditOverlay.classList.remove("open");
+        renderProfileRows();
+      });
+      document.getElementById("btn-edit-bg").addEventListener("click", function () {
+        renderCosmePick("bg");
+        bgEditOverlay.classList.add("open");
+      });
+      document.getElementById("bg-edit-back").addEventListener("click", function () { bgEditOverlay.classList.remove("open"); });
+      document.getElementById("btn-edit-skin").addEventListener("click", function () {
+        renderCosmePick("skin");
+        skinEditOverlay.classList.add("open");
+      });
+      document.getElementById("skin-edit-back").addEventListener("click", function () { skinEditOverlay.classList.remove("open"); });
 
       /* ================= リセット ================= */
       var resetBtn = document.getElementById("btn-reset");
