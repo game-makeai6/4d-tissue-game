@@ -160,6 +160,7 @@
       }
       /* タイトル画面の箱ティッシュ：イラスト全体が「引き抜く」ボタン */
       .title-box-art {
+        position: relative;
         margin: 30px 0 6px; padding: 0; min-height: 0;
         border-radius: 18px;
         transition: transform 0.08s ease;
@@ -174,10 +175,22 @@
         display: block;
       }
       /* ===== タイトル：ティッシュがシュッと抜けるアニメーション（後で外す場合はこのブロックと
-         JSの titlePull 関連を削除し、クリックで即 showScreen("game") に戻すだけ） ===== */
-      .title-box-art .title-tissue { transform-box: fill-box; transform-origin: 50% 100%; }
+         JSの titlePull 関連を削除し、クリックで即 showScreen("game") に戻すだけ） =====
+         レイヤーの仕組み：箱のSVG内にある元のティッシュ（.title-tissue）は通常時、
+         箱の後ろから顔を出す並びが正解なので描画順は変えない。アニメーション中は
+         元のティッシュを隠し、代わりにボタンより上の階層のオーバーレイ
+         （.title-fly：ボタンに重ねる独立したSVG。overflow: visible でボタンの
+         枠の外＝上方向にも描ける）の中のティッシュを飛ばす。これなら箱本体や
+         スキンの雲の膨らみに隠れることも、SVGの表示範囲で切り取られることもない */
+      .title-box-art.pulling .title-tissue { visibility: hidden; }
+      .title-fly {
+        position: absolute; inset: 0; z-index: 5;
+        width: 100%; height: 100%; display: block;
+        overflow: visible; pointer-events: none;
+      }
+      .title-fly .title-fly-tissue { transform-box: fill-box; transform-origin: 50% 100%; }
       @media (prefers-reduced-motion: no-preference) {
-        .title-box-art.pulling .title-tissue { animation: title-tissue-pull 0.45s ease-in forwards; }
+        .title-fly .title-fly-tissue { animation: title-tissue-pull 0.45s ease-in forwards; }
         @keyframes title-tissue-pull {
           0% { transform: translateY(0) scaleY(1); opacity: 1; }
           30% { transform: translateY(-7px) scaleY(1.07); opacity: 1; }
@@ -185,7 +198,7 @@
         }
       }
       @media (prefers-reduced-motion: reduce) {
-        .title-box-art.pulling .title-tissue { animation: title-tissue-fade 0.15s linear forwards; }
+        .title-fly .title-fly-tissue { animation: title-tissue-fade 0.15s linear forwards; }
         @keyframes title-tissue-fade { to { opacity: 0; } }
       }
       /* ===== /タイトル引き抜きアニメーション ===== */
@@ -1352,6 +1365,185 @@
       body[data-skin="iron"] .box-svg ellipse:not(.skin-slot) { fill: #2c3036; }
       body[data-skin="iron"] .box-svg circle { fill: #aeb8c2; }
 
+      /* ---------- 背景「もこもこの夢」 ----------
+         羊をイメージしたモコモコ質感の明るいクリーム色の背景。
+         かわいい羊の顔（眠そうな閉じ目＋ほっぺ）をデータURIのSVGで作り、
+         460pxタイルの中に2つだけ、小さく（scale 0.2＝以前の0.8の4分の1）描いて並べる。
+         2つ目はタイルの半分だけ右下へずらしてあるので、タイルを敷き詰めると
+         上の段と下の段で顔の横位置がずれた千鳥状の配置になり、密度は
+         1画面に4つくらい見える程度に抑えてある。横位置はタイル内の顔中心が
+         左右ともタイル中央（x=230）から115ずつ離れた対称配置で、さらに
+         タイルの敷き始めを画面中央基準（background-position-x: 50%）にする
+         ことで、画面の真ん中に縦線を引いたとき左右の顔が中央線から同じ
+         距離だけ離れて見える（以前の左上6px起点だと画面幅によって右の顔が
+         中央から遠く、全体も右寄りに見えていた）。その下に白いモコモコの塊
+         （角の取れたラジアルグラデーションの重なり）を敷いてふわふわ感を出す。
+         明るい背景なので文字は従来寄りの濃い茶系で読みやすく保ち、
+         カード地はほぼ白、枠線は温かいクリーム色にする（ダークモードでも
+         この配色で固定し、背景と文字が同化しないようにする） */
+      body[data-bg="mokomoko"] {
+        --bg: #fdf6ea;
+        --bg-dot: transparent;
+        --ink: #503a2a;
+        --ink-soft: #9a7a5c;
+        --card: #fffdf8;
+        --card-line: #eeddc0;
+        --pink-deep: #d63a72;
+        --pink-soft: #fdeeda;
+        --gold-deep: #b97e0e;
+        --crystal-deep: #14748f;
+        --shadow: 0 10px 24px rgba(186, 138, 76, 0.20);
+        --toast-bg: rgba(80, 58, 42, 0.92);
+        --toast-ink: #fff8ee;
+        background-color: #fdf6ea;
+        background-image:
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 460 460'%3E%3Cg transform='translate(115 118) scale(0.2) translate(-110 -110)'%3E%3Cellipse cx='79' cy='118' rx='13' ry='7' fill='%238a6a54' transform='rotate(-22 79 118)'/%3E%3Cellipse cx='141' cy='118' rx='13' ry='7' fill='%238a6a54' transform='rotate(22 141 118)'/%3E%3Cellipse cx='110' cy='120' rx='28' ry='32' fill='%237a5c48'/%3E%3Cg fill='%23ffffff' stroke='%23ecd9c0' stroke-width='2'%3E%3Ccircle cx='86' cy='92' r='14'/%3E%3Ccircle cx='110' cy='84' r='17'/%3E%3Ccircle cx='134' cy='92' r='14'/%3E%3Ccircle cx='76' cy='104' r='11'/%3E%3Ccircle cx='144' cy='104' r='11'/%3E%3Ccircle cx='97' cy='95' r='13'/%3E%3Ccircle cx='123' cy='95' r='13'/%3E%3C/g%3E%3Ccircle cx='88' cy='130' r='6' fill='%23f7a8bc' opacity='.8'/%3E%3Ccircle cx='132' cy='130' r='6' fill='%23f7a8bc' opacity='.8'/%3E%3Cpath d='M95 118 q5 -6 10 0' stroke='%233d2b1e' stroke-width='3.4' fill='none' stroke-linecap='round'/%3E%3Cpath d='M115 118 q5 -6 10 0' stroke='%233d2b1e' stroke-width='3.4' fill='none' stroke-linecap='round'/%3E%3Cpath d='M104 134 q6 5 12 0' stroke='%233d2b1e' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/g%3E%3Cg transform='translate(345 348) scale(0.2) translate(-110 -110)'%3E%3Cellipse cx='79' cy='118' rx='13' ry='7' fill='%238a6a54' transform='rotate(-22 79 118)'/%3E%3Cellipse cx='141' cy='118' rx='13' ry='7' fill='%238a6a54' transform='rotate(22 141 118)'/%3E%3Cellipse cx='110' cy='120' rx='28' ry='32' fill='%237a5c48'/%3E%3Cg fill='%23ffffff' stroke='%23ecd9c0' stroke-width='2'%3E%3Ccircle cx='86' cy='92' r='14'/%3E%3Ccircle cx='110' cy='84' r='17'/%3E%3Ccircle cx='134' cy='92' r='14'/%3E%3Ccircle cx='76' cy='104' r='11'/%3E%3Ccircle cx='144' cy='104' r='11'/%3E%3Ccircle cx='97' cy='95' r='13'/%3E%3Ccircle cx='123' cy='95' r='13'/%3E%3C/g%3E%3Ccircle cx='88' cy='130' r='6' fill='%23f7a8bc' opacity='.8'/%3E%3Ccircle cx='132' cy='130' r='6' fill='%23f7a8bc' opacity='.8'/%3E%3Cpath d='M95 118 q5 -6 10 0' stroke='%233d2b1e' stroke-width='3.4' fill='none' stroke-linecap='round'/%3E%3Cpath d='M115 118 q5 -6 10 0' stroke='%233d2b1e' stroke-width='3.4' fill='none' stroke-linecap='round'/%3E%3Cpath d='M104 134 q6 5 12 0' stroke='%233d2b1e' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/g%3E%3C/svg%3E"),
+          radial-gradient(circle at 40px 60px, rgba(255, 255, 255, 0.85) 0 34px, rgba(255, 255, 255, 0) 58px),
+          radial-gradient(circle at 210px 150px, rgba(255, 255, 255, 0.8) 0 44px, rgba(255, 255, 255, 0) 74px),
+          radial-gradient(circle at 120px 235px, rgba(255, 255, 255, 0.7) 0 30px, rgba(255, 255, 255, 0) 52px),
+          linear-gradient(168deg, #fffaf0 0%, #fdf3e0 55%, #fbeed6 100%);
+        background-size: 460px 460px, 300px 300px, 300px 300px, 300px 300px, 100% 100%;
+        background-position: 50% 10px, 0 0, 0 0, 0 0, 0 0;
+      }
+      /* 背景スウォッチ「もこもこ」（プロフィール行・変更画面・ショップ・購入確認で共用。
+         小さな枠の中に羊の顔が1つ見えるよう、顔1つだけのデータURIを小さく敷く
+         （本体背景は千鳥配置の2つ入りタイルなので、スウォッチはこちらで独立に持つ） */
+      .bg-swatch-mokomoko {
+        background-color: #fdf6ea;
+        background-image:
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 220'%3E%3Cellipse cx='79' cy='118' rx='13' ry='7' fill='%238a6a54' transform='rotate(-22 79 118)'/%3E%3Cellipse cx='141' cy='118' rx='13' ry='7' fill='%238a6a54' transform='rotate(22 141 118)'/%3E%3Cellipse cx='110' cy='120' rx='28' ry='32' fill='%237a5c48'/%3E%3Cg fill='%23ffffff' stroke='%23ecd9c0' stroke-width='2'%3E%3Ccircle cx='86' cy='92' r='14'/%3E%3Ccircle cx='110' cy='84' r='17'/%3E%3Ccircle cx='134' cy='92' r='14'/%3E%3Ccircle cx='76' cy='104' r='11'/%3E%3Ccircle cx='144' cy='104' r='11'/%3E%3Ccircle cx='97' cy='95' r='13'/%3E%3Ccircle cx='123' cy='95' r='13'/%3E%3C/g%3E%3Ccircle cx='88' cy='130' r='6' fill='%23f7a8bc' opacity='.8'/%3E%3Ccircle cx='132' cy='130' r='6' fill='%23f7a8bc' opacity='.8'/%3E%3Cpath d='M95 118 q5 -6 10 0' stroke='%233d2b1e' stroke-width='3.4' fill='none' stroke-linecap='round'/%3E%3Cpath d='M115 118 q5 -6 10 0' stroke='%233d2b1e' stroke-width='3.4' fill='none' stroke-linecap='round'/%3E%3Cpath d='M104 134 q6 5 12 0' stroke='%233d2b1e' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"),
+          linear-gradient(168deg, #fffaf0 0%, #fbeed6 100%);
+        background-size: 56px 56px, cover;
+        background-position: center, center;
+        border: 1px solid #e3cda6;
+      }
+      .profile-row-current .bg-swatch-mokomoko { width: 54px; height: 34px; border-radius: 9px; flex: none; }
+
+      /* ---------- 箱スキン「もこもこの扉」 ----------
+         箱の形そのものを変えるスキン：長方形の .skin-body / .skin-lid は隠し、
+         代わりに各箱SVGへ仕込んだ .skin-cloud（モコモコ吹き出し＝雲のような
+         丸い膨らみが連なった輪郭のパス）を表示する。雲は「ふた部分＝ピンクの雲を
+         本体の形で敷き、その上に白い雲を少し下げて重ねる」ことで表現し、
+         最後に輪郭線だけのパスを重ねて、もこもこ背景の上でも箱の輪郭が
+         埋もれないようにする。ティッシュの出る位置（スロット）と
+         引き抜きの仕組みは従来どおりで、箱のシルエットだけが変わる */
+      .skin-cloud { display: none; }
+      body[data-skin="mokomoko"] .skin-body,
+      body[data-skin="mokomoko"] .skin-lid { display: none; }
+      body[data-skin="mokomoko"] .skin-cloud { display: block; }
+      /* タイトル画面の箱だけの差し替え：もこもこ時は、雲の膨らみ（ピンクのふた部分）の
+         後ろに隠れてしまう元のティッシュ（.title-tissue）を消し、雲より手前に描く
+         専用ティッシュ（.title-tissue-moko：タイトルSVG内で雲の後に配置）を見せる。
+         他スキンの静止画の描画順は従来どおり変えない。引き抜きアニメーション中は
+         従来どおりオーバーレイ（.title-fly）が主役なので、このティッシュも一緒に隠す */
+      .title-tissue-moko { display: none; }
+      body[data-skin="mokomoko"] .title-tissue { display: none; }
+      body[data-skin="mokomoko"] .title-tissue-moko { display: block; }
+      .title-box-art.pulling .title-tissue-moko { visibility: hidden; }
+      /* もこもこ時は箱が大きく見えすぎるため、タイトル画面の箱イラスト全体を
+         約15%小さくする（形・色はそのまま、SVGの表示幅だけを絞る）。
+         引き抜きアニメーションのオーバーレイ（.title-fly）はボタンに重なる
+         設計なので、ボタンごと小さくなれば位置関係はそのまま保たれる */
+      body[data-skin="mokomoko"] .title-box-art svg { width: clamp(9.7rem, 50vw, 15rem); }
+      body[data-skin="mokomoko"] .skin-slot { fill: #cf6f9d; }
+      /* ゲーム画面の箱：取り出し口内側の楕円・飾りの丸・文字も雲の色味に合わせる
+         （白い雲の上で白文字が消えないよう、文字は濃いピンクにする） */
+      body[data-skin="mokomoko"] .box-svg ellipse:not(.skin-slot) { fill: #e79ec0; }
+      body[data-skin="mokomoko"] .box-svg circle { fill: #f0a9c6; }
+      body[data-skin="mokomoko"] .box-svg text { fill: #a8496f; }
+      body[data-skin="mokomoko"] .box-svg text + text { fill: #cf7ba1; }
+      body[data-skin="mokomoko"] .title-box-art text { fill: #a8496f; }
+      /* ゲーム画面の箱もタイトル画面と同様に、もこもこ時は出ているティッシュが
+         ピンクの雲（ふた部分）の後ろに隠れて見えないようにする。ゲーム画面の
+         ティッシュは箱SVGより上の階層（.tissue-zone）に描かれてはいるが、
+         下端がピンクの膨らみの上端付近で止まってしまい、膨らみの方が高く
+         見えて「後ろに隠れている」ように見えていた。そこで、もこもこ時に
+         限りティッシュ全体を少し下げ、下端がピンクの膨らみを手前で覆った
+         まま取り出し口へ差し込まれる見た目にする。引き抜きアニメーション
+         のティッシュ（.fly-tissue）も同じ量だけ下げ、静止画と飛び出し位置
+         がずれないようにする。他スキンの見た目は従来どおり変えない。
+         あわせて、もこもこ時は箱が大きく見えすぎるため .box-wrap の幅を
+         約15%絞って箱全体を小さくする。箱が縮む分、取り出し口の位置も
+         約7px上がるので、ティッシュ側の top も -82px から -89px へ
+         同じだけずらし、差し込みの重なり具合が従来と変わらないようにする */
+      body[data-skin="mokomoko"] .box-wrap { width: min(272px, 73vw); }
+      body[data-skin="mokomoko"] .tissue-zone { top: -89px; }
+      body[data-skin="mokomoko"] .fly-tissue { top: -89px; }
+
+      /* ---------- 背景「宇宙の背景」 ----------
+         デフォルト背景の点々模様を星々に変えたような、宇宙を表現する全画面背景。
+         深い紺色の地に、大きさと色の違う星のドット層（3層）とキラキラ星の
+         タイルを重ねて星空にし、さらに画面右下には大きな地球のイラストを、
+         中心が画面の外にはみ出す位置に置いて扇形（円の一部）に見切れて
+         見えるようにする。背景は画面に固定（fixed）し、スクロールしても
+         地球が常に画面右下に来るようにする。
+         暗い宇宙の上でもボタン・小窓・文字が同化しないよう、カード地は
+         明るめの紺にし、文字色は白系、ピンク／金は暗い地でも読める
+         明るい色へ差し替える */
+      body[data-bg="space"] {
+        --bg: #0a0f24;
+        --bg-dot: transparent;
+        --ink: #f2f5ff;
+        --ink-soft: #a9b4d8;
+        --card: #1e2748;
+        --card-line: #4a5891;
+        --pink-deep: #ff9ec0;
+        --pink-soft: #3d3358;
+        --gold-deep: #f5c863;
+        --crystal-deep: #a8e2f2;
+        --shadow: 0 10px 24px rgba(0, 0, 0, 0.55);
+        --toast-bg: rgba(242, 245, 255, 0.96);
+        --toast-ink: #1b2340;
+        background-color: #0a0f24;
+        background-image:
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 480 480'%3E%3Cdefs%3E%3CradialGradient id='eg' cx='0.38' cy='0.34' r='0.9'%3E%3Cstop offset='0' stop-color='%23a5dcff'/%3E%3Cstop offset='0.45' stop-color='%234aa3e8'/%3E%3Cstop offset='0.8' stop-color='%231d63c8'/%3E%3Cstop offset='1' stop-color='%23123f8f'/%3E%3C/radialGradient%3E%3ClinearGradient id='es' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0.55' stop-color='%23000000' stop-opacity='0'/%3E%3Cstop offset='1' stop-color='%23030820' stop-opacity='0.38'/%3E%3C/linearGradient%3E%3CclipPath id='ec'%3E%3Ccircle cx='240' cy='240' r='196'/%3E%3C/clipPath%3E%3C/defs%3E%3Ccircle cx='240' cy='240' r='214' fill='%237db9ff' opacity='0.13'/%3E%3Ccircle cx='240' cy='240' r='196' fill='url(%23eg)'/%3E%3Cg clip-path='url(%23ec)'%3E%3Cg fill='%233fae6a'%3E%3Cellipse cx='168' cy='182' rx='64' ry='44' transform='rotate(-20 168 182)'/%3E%3Cpath d='M296 138 q54 -20 72 12 q16 30 -12 48 q-32 20 -56 -2 q-22 -22 -4 -58 Z'/%3E%3Cellipse cx='322' cy='302' rx='56' ry='38' transform='rotate(24 322 302)'/%3E%3Cellipse cx='178' cy='322' rx='42' ry='26' transform='rotate(-12 178 322)'/%3E%3Cellipse cx='252' cy='228' rx='26' ry='15' transform='rotate(14 252 228)'/%3E%3C/g%3E%3Cg fill='%236cc487'%3E%3Cellipse cx='150' cy='168' rx='34' ry='20' transform='rotate(-18 150 168)'/%3E%3Cellipse cx='330' cy='292' rx='28' ry='16' transform='rotate(22 330 292)'/%3E%3C/g%3E%3Cg fill='%23ffffff' opacity='0.5'%3E%3Cellipse cx='150' cy='138' rx='72' ry='13' transform='rotate(-8 150 138)'/%3E%3Cellipse cx='306' cy='214' rx='86' ry='15' transform='rotate(-6 306 214)'/%3E%3Cellipse cx='206' cy='292' rx='64' ry='11' transform='rotate(-10 206 292)'/%3E%3Cellipse cx='336' cy='348' rx='52' ry='10' transform='rotate(-6 336 348)'/%3E%3C/g%3E%3Ccircle cx='240' cy='240' r='196' fill='url(%23es)'/%3E%3C/g%3E%3Ccircle cx='240' cy='240' r='196' fill='none' stroke='%23bfe0ff' stroke-width='3' opacity='0.45'/%3E%3C/svg%3E"),
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 300'%3E%3Cpath d='M70 56 L76.5 73.5 L94 80 L76.5 86.5 L70 104 L63.5 86.5 L46 80 L63.5 73.5 Z' fill='%23ffffff' opacity='0.95'/%3E%3Cpath d='M226 190 L230 201 L241 205 L230 209 L226 220 L222 209 L211 205 L222 201 Z' fill='%23cfe2ff' opacity='0.9'/%3E%3Cpath d='M258 48 L261 56 L269 59 L261 62 L258 70 L255 62 L247 59 L255 56 Z' fill='%23ffe9b0' opacity='0.9'/%3E%3Ccircle cx='150' cy='142' r='2.1' fill='%23ffffff' opacity='0.85'/%3E%3Ccircle cx='42' cy='238' r='1.6' fill='%23ffffff' opacity='0.7'/%3E%3Ccircle cx='182' cy='38' r='1.8' fill='%23cfe2ff' opacity='0.8'/%3E%3Ccircle cx='118' cy='272' r='1.4' fill='%23ffffff' opacity='0.65'/%3E%3Ccircle cx='284' cy='142' r='1.7' fill='%23ffffff' opacity='0.75'/%3E%3Ccircle cx='96' cy='196' r='1.3' fill='%23ffe9b0' opacity='0.7'/%3E%3C/svg%3E"),
+          radial-gradient(rgba(255, 255, 255, 0.95) 1.3px, transparent 1.7px),
+          radial-gradient(rgba(190, 214, 255, 0.8) 1px, transparent 1.4px),
+          radial-gradient(rgba(255, 240, 200, 0.7) 1.7px, transparent 2.1px),
+          radial-gradient(ellipse 70% 45% at 18% 12%, rgba(70, 110, 200, 0.16), transparent 65%),
+          linear-gradient(168deg, #141d42 0%, #0a0f24 48%, #04060e 100%);
+        background-size: 440px 440px, 300px 300px, 110px 110px, 170px 170px, 260px 260px, 100% 100%, 100% 100%;
+        background-position: right -230px bottom -230px, 0 0, 12px 30px, 60px 90px, 30px 150px, 0 0, 0 0;
+        background-repeat: no-repeat, repeat, repeat, repeat, repeat, no-repeat, no-repeat;
+        background-attachment: fixed;
+      }
+      /* 背景スウォッチ「宇宙」（プロフィール行・変更画面・ショップ・購入確認で共用。
+         星のドットと、右下に地球の見切れた丸みを持たせる） */
+      .bg-swatch-space {
+        background-color: #0a0f24;
+        background-image:
+          radial-gradient(circle at 96% 112%, #6cc487 0 10%, transparent 26%),
+          radial-gradient(circle at 102% 118%, #4aa3e8 0 30%, #1d63c8 46%, transparent 62%),
+          radial-gradient(rgba(255, 255, 255, 0.95) 1.2px, transparent 1.6px),
+          radial-gradient(rgba(190, 214, 255, 0.8) 1px, transparent 1.4px),
+          linear-gradient(168deg, #141d42 0%, #04060e 100%);
+        background-size: 100% 100%, 100% 100%, 30px 30px, 46px 46px, 100% 100%;
+        background-position: 0 0, 0 0, 3px 5px, 14px 18px, 0 0;
+        border: 1px solid #2c3a6e;
+      }
+      .profile-row-current .bg-swatch-space { width: 54px; height: 34px; border-radius: 9px; flex: none; }
+
+      /* ---------- 箱スキン「月のティッシュ箱」 ----------
+         月の表面のような質感のティッシュ箱：グレーの地にクレーターの凹凸を
+         パターン（body 直下の隠しSVG定義 #moon-surface）で敷く。
+         タイトル画面の引き抜く！ボタンとゲーム画面の箱、両方に適用する。
+         箱のアウトラインは細い濃い灰色の線にする（鉄スキンの黒い線より細く）。
+         引き抜く部分（スロット・ティッシュ）の形は変えない */
+      body[data-skin="moon"] .skin-body { fill: url("#moon-surface"); stroke: #3d4046; stroke-width: 2.4; }
+      body[data-skin="moon"] .skin-lid { fill: url("#moon-lid-grad"); stroke: #3d4046; stroke-width: 2.4; }
+      /* タイトル画面の箱は viewBox の座標系が小さい分、線の太さを座標に合わせて調整する */
+      body[data-skin="moon"] .title-box-art .skin-body,
+      body[data-skin="moon"] .title-box-art .skin-lid { stroke-width: 1.4; }
+      body[data-skin="moon"] .skin-slot { fill: #4c5158; }
+      /* ゲーム画面の箱：取り出し口内側の楕円・飾りの丸・文字も月の色味に合わせる
+         （明るいグレーの地で白文字が消えないよう、文字は濃いグレーにする） */
+      body[data-skin="moon"] .box-svg ellipse:not(.skin-slot) { fill: #767c85; }
+      body[data-skin="moon"] .box-svg circle { fill: #e6e9ed; }
+      body[data-skin="moon"] .box-svg text { fill: #33373d; }
+      body[data-skin="moon"] .box-svg text + text { fill: #5a6068; }
+      body[data-skin="moon"] .title-box-art text { fill: #33373d; }
+
       /* ---------- ランキング（図鑑コンプ率） ---------- */
       .rank-sub { font-size: 0.82rem; color: var(--ink-soft); font-weight: 700; margin: 4px 0 0; line-height: 1.6; }
       .rank-list { margin-top: 14px; display: flex; flex-direction: column; gap: 8px; text-align: left; }
@@ -1596,6 +1788,46 @@
             <line x1="0" y1="42" x2="76" y2="42" />
           </g>
         </pattern>
+        <!-- 箱スキン「月のティッシュ箱」用の塗り定義（月の表面のグラデーション＋クレーターのパターン）。
+             body[data-skin="moon"] のとき CSS の fill: url(...) から参照される。
+             クレーターは濃いグレーの円に白い縁取りを少しずらして重ね、凹凸感を出す -->
+        <linearGradient id="moon-grad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#cbced4" />
+          <stop offset="0.5" stop-color="#a9aeb6" />
+          <stop offset="1" stop-color="#878d96" />
+        </linearGradient>
+        <linearGradient id="moon-lid-grad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#d8dbdf" />
+          <stop offset="1" stop-color="#9aa0a8" />
+        </linearGradient>
+        <pattern id="moon-surface" width="150" height="110" patternUnits="userSpaceOnUse">
+          <rect width="150" height="110" fill="url(#moon-grad)" />
+          <g fill="rgba(62,66,74,0.20)">
+            <circle cx="34" cy="30" r="13" /><circle cx="97" cy="18" r="8" />
+            <circle cx="128" cy="62" r="16" /><circle cx="56" cy="84" r="10" />
+            <circle cx="112" cy="96" r="6" /><circle cx="16" cy="70" r="6" />
+          </g>
+          <g fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="2">
+            <circle cx="34" cy="31" r="13" /><circle cx="97" cy="19" r="8" />
+            <circle cx="128" cy="63" r="16" /><circle cx="56" cy="85" r="10" />
+            <circle cx="112" cy="97" r="6" /><circle cx="16" cy="71" r="6" />
+          </g>
+          <g fill="rgba(62,66,74,0.14)">
+            <circle cx="34" cy="28" r="6" /><circle cx="128" cy="59" r="8" /><circle cx="56" cy="82" r="5" />
+          </g>
+          <g fill="rgba(255,255,255,0.10)">
+            <circle cx="70" cy="46" r="2" /><circle cx="140" cy="34" r="1.6" /><circle cx="24" cy="98" r="1.8" /><circle cx="88" cy="66" r="1.5" />
+          </g>
+        </pattern>
+        <!-- 箱スキン「もこもこの扉」用のクリップ定義：雲の輪郭パスで切り抜き、
+             白い雲を少し下げて重ねることでピンクのふた部分を表現する。
+             パスはゲーム画面の箱（320×190）とタイトル画面の箱（170×96）の座標系に合わせたもの -->
+        <clipPath id="moko-game-clip">
+          <path d="M 16 32 a 16 16 0 0 1 32 0 a 16 16 0 0 1 32 0 a 16 16 0 0 1 32 0 a 16 16 0 0 1 32 0 a 16 16 0 0 1 32 0 a 16 16 0 0 1 32 0 a 16 16 0 0 1 32 0 a 16 16 0 0 1 32 0 a 16 16 0 0 1 32 0 a 14 14 0 0 1 0 28 a 14 14 0 0 1 0 28 a 14 14 0 0 1 0 28 a 14 14 0 0 1 0 28 a 14 14 0 0 1 0 28 a 16 16 0 0 1 -32 0 a 16 16 0 0 1 -32 0 a 16 16 0 0 1 -32 0 a 16 16 0 0 1 -32 0 a 16 16 0 0 1 -32 0 a 16 16 0 0 1 -32 0 a 16 16 0 0 1 -32 0 a 16 16 0 0 1 -32 0 a 16 16 0 0 1 -32 0 a 14 14 0 0 1 0 -28 a 14 14 0 0 1 0 -28 a 14 14 0 0 1 0 -28 a 14 14 0 0 1 0 -28 a 14 14 0 0 1 0 -28 Z" />
+        </clipPath>
+        <clipPath id="moko-title-clip">
+          <path d="M 21 37 a 10.7 10.7 0 0 1 21.3 0 a 10.7 10.7 0 0 1 21.3 0 a 10.7 10.7 0 0 1 21.3 0 a 10.7 10.7 0 0 1 21.3 0 a 10.7 10.7 0 0 1 21.3 0 a 10.7 10.7 0 0 1 21.3 0 a 8 8 0 0 1 0 16 a 8 8 0 0 1 0 16 a 8 8 0 0 1 0 16 a 10.7 10.7 0 0 1 -21.3 0 a 10.7 10.7 0 0 1 -21.3 0 a 10.7 10.7 0 0 1 -21.3 0 a 10.7 10.7 0 0 1 -21.3 0 a 10.7 10.7 0 0 1 -21.3 0 a 10.7 10.7 0 0 1 -21.3 0 a 8 8 0 0 1 0 -16 a 8 8 0 0 1 0 -16 a 8 8 0 0 1 0 -16 Z" />
+        </clipPath>
       </defs>
     </svg>
     <div class="app">
@@ -1620,6 +1852,16 @@
             <path class="title-tissue" d="M62 34 C58 16 70 6 78 14 C82 4 96 4 98 16 C108 8 118 18 112 34 Z" fill="#ffffff" stroke="#e8b7c8" stroke-width="2"/>
             <rect class="skin-body" x="18" y="34" width="134" height="52" rx="10" fill="#f0568c"/>
             <rect class="skin-lid" x="18" y="34" width="134" height="14" rx="7" fill="#d63a72"/>
+            <!-- スキン「もこもこの扉」専用の雲の形（通常は CSS で非表示。data-skin="mokomoko" のときだけ四角い箱と入れ替わる） -->
+            <g class="skin-cloud" aria-hidden="true">
+              <path d="M 21 37 a 10.7 10.7 0 0 1 21.3 0 a 10.7 10.7 0 0 1 21.3 0 a 10.7 10.7 0 0 1 21.3 0 a 10.7 10.7 0 0 1 21.3 0 a 10.7 10.7 0 0 1 21.3 0 a 10.7 10.7 0 0 1 21.3 0 a 8 8 0 0 1 0 16 a 8 8 0 0 1 0 16 a 8 8 0 0 1 0 16 a 10.7 10.7 0 0 1 -21.3 0 a 10.7 10.7 0 0 1 -21.3 0 a 10.7 10.7 0 0 1 -21.3 0 a 10.7 10.7 0 0 1 -21.3 0 a 10.7 10.7 0 0 1 -21.3 0 a 10.7 10.7 0 0 1 -21.3 0 a 8 8 0 0 1 0 -16 a 8 8 0 0 1 0 -16 a 8 8 0 0 1 0 -16 Z" fill="#ffd9e7"/>
+              <g clip-path="url(#moko-title-clip)">
+                <path d="M 21 37 a 10.7 10.7 0 0 1 21.3 0 a 10.7 10.7 0 0 1 21.3 0 a 10.7 10.7 0 0 1 21.3 0 a 10.7 10.7 0 0 1 21.3 0 a 10.7 10.7 0 0 1 21.3 0 a 10.7 10.7 0 0 1 21.3 0 a 8 8 0 0 1 0 16 a 8 8 0 0 1 0 16 a 8 8 0 0 1 0 16 a 10.7 10.7 0 0 1 -21.3 0 a 10.7 10.7 0 0 1 -21.3 0 a 10.7 10.7 0 0 1 -21.3 0 a 10.7 10.7 0 0 1 -21.3 0 a 10.7 10.7 0 0 1 -21.3 0 a 10.7 10.7 0 0 1 -21.3 0 a 8 8 0 0 1 0 -16 a 8 8 0 0 1 0 -16 a 8 8 0 0 1 0 -16 Z" transform="translate(0 14)" fill="#fffdf8"/>
+              </g>
+              <path d="M 21 37 a 10.7 10.7 0 0 1 21.3 0 a 10.7 10.7 0 0 1 21.3 0 a 10.7 10.7 0 0 1 21.3 0 a 10.7 10.7 0 0 1 21.3 0 a 10.7 10.7 0 0 1 21.3 0 a 10.7 10.7 0 0 1 21.3 0 a 8 8 0 0 1 0 16 a 8 8 0 0 1 0 16 a 8 8 0 0 1 0 16 a 10.7 10.7 0 0 1 -21.3 0 a 10.7 10.7 0 0 1 -21.3 0 a 10.7 10.7 0 0 1 -21.3 0 a 10.7 10.7 0 0 1 -21.3 0 a 10.7 10.7 0 0 1 -21.3 0 a 10.7 10.7 0 0 1 -21.3 0 a 8 8 0 0 1 0 -16 a 8 8 0 0 1 0 -16 a 8 8 0 0 1 0 -16 Z" fill="none" stroke="#e08bb0" stroke-width="1.9"/>
+            </g>
+            <!-- スキン「もこもこの扉」のときだけ CSS で表示：雲（ピンクのふた部分）より手前に描くタイトル用ティッシュ（元の .title-tissue と同形） -->
+            <path class="title-tissue-moko" d="M62 34 C58 16 70 6 78 14 C82 4 96 4 98 16 C108 8 118 18 112 34 Z" fill="#ffffff" stroke="#e8b7c8" stroke-width="2"/>
             <ellipse class="skin-slot" cx="85" cy="41" rx="30" ry="5" fill="#7c1d3f"/>
             <text x="85" y="72" text-anchor="middle" font-size="13" font-weight="800" fill="#ffffff" letter-spacing="3">引き抜く！</text>
           </svg>
@@ -1658,6 +1900,14 @@
             <svg class="box-svg" viewBox="0 0 320 190" aria-hidden="true">
               <rect class="skin-body" x="10" y="30" width="300" height="150" rx="18" fill="#f0568c"/>
               <rect class="skin-lid" x="10" y="30" width="300" height="34" rx="17" fill="#e0447e"/>
+              <!-- スキン「もこもこの扉」専用の雲の形（通常は CSS で非表示。data-skin="mokomoko" のときだけ四角い箱と入れ替わる） -->
+              <g class="skin-cloud" aria-hidden="true">
+                <path d="M 16 32 a 16 16 0 0 1 32 0 a 16 16 0 0 1 32 0 a 16 16 0 0 1 32 0 a 16 16 0 0 1 32 0 a 16 16 0 0 1 32 0 a 16 16 0 0 1 32 0 a 16 16 0 0 1 32 0 a 16 16 0 0 1 32 0 a 16 16 0 0 1 32 0 a 14 14 0 0 1 0 28 a 14 14 0 0 1 0 28 a 14 14 0 0 1 0 28 a 14 14 0 0 1 0 28 a 14 14 0 0 1 0 28 a 16 16 0 0 1 -32 0 a 16 16 0 0 1 -32 0 a 16 16 0 0 1 -32 0 a 16 16 0 0 1 -32 0 a 16 16 0 0 1 -32 0 a 16 16 0 0 1 -32 0 a 16 16 0 0 1 -32 0 a 16 16 0 0 1 -32 0 a 16 16 0 0 1 -32 0 a 14 14 0 0 1 0 -28 a 14 14 0 0 1 0 -28 a 14 14 0 0 1 0 -28 a 14 14 0 0 1 0 -28 a 14 14 0 0 1 0 -28 Z" fill="#ffd9e7"/>
+                <g clip-path="url(#moko-game-clip)">
+                  <path d="M 16 32 a 16 16 0 0 1 32 0 a 16 16 0 0 1 32 0 a 16 16 0 0 1 32 0 a 16 16 0 0 1 32 0 a 16 16 0 0 1 32 0 a 16 16 0 0 1 32 0 a 16 16 0 0 1 32 0 a 16 16 0 0 1 32 0 a 16 16 0 0 1 32 0 a 14 14 0 0 1 0 28 a 14 14 0 0 1 0 28 a 14 14 0 0 1 0 28 a 14 14 0 0 1 0 28 a 14 14 0 0 1 0 28 a 16 16 0 0 1 -32 0 a 16 16 0 0 1 -32 0 a 16 16 0 0 1 -32 0 a 16 16 0 0 1 -32 0 a 16 16 0 0 1 -32 0 a 16 16 0 0 1 -32 0 a 16 16 0 0 1 -32 0 a 16 16 0 0 1 -32 0 a 16 16 0 0 1 -32 0 a 14 14 0 0 1 0 -28 a 14 14 0 0 1 0 -28 a 14 14 0 0 1 0 -28 a 14 14 0 0 1 0 -28 a 14 14 0 0 1 0 -28 Z" transform="translate(0 30)" fill="#fffdf8"/>
+                </g>
+                <path d="M 16 32 a 16 16 0 0 1 32 0 a 16 16 0 0 1 32 0 a 16 16 0 0 1 32 0 a 16 16 0 0 1 32 0 a 16 16 0 0 1 32 0 a 16 16 0 0 1 32 0 a 16 16 0 0 1 32 0 a 16 16 0 0 1 32 0 a 16 16 0 0 1 32 0 a 14 14 0 0 1 0 28 a 14 14 0 0 1 0 28 a 14 14 0 0 1 0 28 a 14 14 0 0 1 0 28 a 14 14 0 0 1 0 28 a 16 16 0 0 1 -32 0 a 16 16 0 0 1 -32 0 a 16 16 0 0 1 -32 0 a 16 16 0 0 1 -32 0 a 16 16 0 0 1 -32 0 a 16 16 0 0 1 -32 0 a 16 16 0 0 1 -32 0 a 16 16 0 0 1 -32 0 a 16 16 0 0 1 -32 0 a 14 14 0 0 1 0 -28 a 14 14 0 0 1 0 -28 a 14 14 0 0 1 0 -28 a 14 14 0 0 1 0 -28 a 14 14 0 0 1 0 -28 Z" fill="none" stroke="#e08bb0" stroke-width="3.2"/>
+              </g>
               <ellipse class="skin-slot" cx="160" cy="44" rx="72" ry="10" fill="#7c1d3f"/>
               <ellipse cx="160" cy="42" rx="72" ry="9" fill="#93264e"/>
               <text x="160" y="118" text-anchor="middle" font-size="25" font-weight="800" fill="#ffffff" letter-spacing="6">4次元箱</text>
@@ -4246,13 +4496,21 @@
          デフォルトは現在の見た目そのもの（追加の上書きなし）。 */
       var BACKGROUNDS = [
         { id: "default", name: "デフォルト" },
-        { id: "iron", name: "鉄の背景", price: 30,
-          desc: "暗めの銀色の鉄素材の背景。画面ぜんぶが重厚な鉄の質感になるよ" }
+        { id: "iron", name: "鉄の背景", price: 20,
+          desc: "重厚な鉄の質感に、、渋くて、、イイ！" },
+        { id: "mokomoko", name: "もこもこの夢", price: 30,
+          desc: "もこもこな羊に包まれて、癒されながら無心でティッシュを引き抜いちゃおう！" },
+        { id: "space", name: "宇宙の背景", price: 30,
+          desc: "宇宙に来ちゃった！！地球を見下ろしてるよーー" }
       ];
       var BOX_SKINS = [
         { id: "default", name: "デフォルト" },
-        { id: "iron", name: "鉄のティッシュ箱", price: 30,
-          desc: "暗めの銀色の鉄素材のティッシュ箱。黒い輪郭線でくっきり見えるよ" }
+        { id: "iron", name: "鉄のティッシュ箱", price: 20,
+          desc: "重厚感のあるティッシュ箱！持ち上げることは不可能。。" },
+        { id: "mokomoko", name: "もこもこの扉", price: 30,
+          desc: "モコモコで手触りのいいティッシュ箱！いい夢が見れそう〜" },
+        { id: "moon", name: "月のティッシュ箱", price: 30,
+          desc: "次からティッシュが！？無重力ティッシュを体験しよう！" }
       ];
       function backgroundById(id) {
         for (var i = 0; i < BACKGROUNDS.length; i++) if (BACKGROUNDS[i].id === id) return BACKGROUNDS[i];
@@ -5421,17 +5679,33 @@
       /* ================= 画面遷移 ================= */
       /* タイトル画面：箱ティッシュのイラスト自体が「引き抜く」ボタン。
          押すと上のティッシュがシュッと抜けるアニメーションを再生してからゲーム画面へ遷移する。
-         ※アニメーションを外す場合は、.pulling の付与と setTimeout を消して即 showScreen("game") に戻すだけ */
+         ※アニメーションを外す場合は、.pulling の付与と setTimeout を消して即 showScreen("game") に戻すだけ
+         レイヤー調整：通常時は箱のSVG内のティッシュが箱の後ろから顔を出す並び
+         （箱から出ている見た目）が正解で、描画順は変えない。アニメーション中は
+         元のティッシュを .pulling で隠し、ボタンより上の階層のオーバーレイ
+         （.title-fly：ボタンと同サイズ・同座標系の独立SVG。CSS側で
+         overflow: visible にしてあるので、ボタンの枠より上へ飛んでも
+         切り取られず、箱やスキンの雲の手前を抜けていく）の中のティッシュを
+         飛ばす。終わったらオーバーレイを取り除く。通常時の見た目は
+         全スキンとも従来どおり変わらない */
       var titlePullBusy = false;
+      var TITLE_TISSUE_PATH = "M62 34 C58 16 70 6 78 14 C82 4 96 4 98 16 C108 8 118 18 112 34 Z";
       document.getElementById("btn-title-pull").addEventListener("click", function () {
         if (titlePullBusy) return;
         titlePullBusy = true;
         var art = document.getElementById("btn-title-pull");
+        var fly = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        fly.setAttribute("viewBox", "0 0 170 96");
+        fly.setAttribute("class", "title-fly");
+        fly.setAttribute("aria-hidden", "true");
+        fly.innerHTML = '<path class="title-fly-tissue" d="' + TITLE_TISSUE_PATH + '" fill="#ffffff" stroke="#e8b7c8" stroke-width="2"/>';
+        art.appendChild(fly);
         art.classList.add("pulling");
         var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         setTimeout(function () {
           showScreen("game");
           art.classList.remove("pulling");
+          fly.remove();
           titlePullBusy = false;
         }, reduceMotion ? 60 : 430);
       });
@@ -5962,8 +6236,44 @@
         return '<div class="' + cls + " bg-swatch-" + def.id + '" aria-hidden="true"></div>';
       }
       /* ティッシュ箱スキンのミニプレビュー（デフォルト＝今のピンクの箱。
-         鉄スキンは自己完結の defs を持つ鉄素材デザインで描く。本体と同じく黒い輪郭線付き） */
+         鉄スキンは自己完結の defs を持つ鉄素材デザインで描く。本体と同じく黒い輪郭線付き。
+         もこもこスキンは本体と同じ雲の輪郭パスで描く（ふた＝ピンクの雲＋白い雲を重ねる表現も本体と共通）。
+         月スキンは自己完結の defs を持つ月面デザインで描く。本体と同じく細い濃い灰色の輪郭線とクレーター付き */
       function boxSkinSwatchSVG(def) {
+        if (def && def.id === "mokomoko") {
+          var mokoD = "M 16 32 a 16 16 0 0 1 32 0 a 16 16 0 0 1 32 0 a 16 16 0 0 1 32 0 a 16 16 0 0 1 32 0 a 16 16 0 0 1 32 0 a 16 16 0 0 1 32 0 a 16 16 0 0 1 32 0 a 16 16 0 0 1 32 0 a 16 16 0 0 1 32 0 a 14 14 0 0 1 0 28 a 14 14 0 0 1 0 28 a 14 14 0 0 1 0 28 a 14 14 0 0 1 0 28 a 14 14 0 0 1 0 28 a 16 16 0 0 1 -32 0 a 16 16 0 0 1 -32 0 a 16 16 0 0 1 -32 0 a 16 16 0 0 1 -32 0 a 16 16 0 0 1 -32 0 a 16 16 0 0 1 -32 0 a 16 16 0 0 1 -32 0 a 16 16 0 0 1 -32 0 a 16 16 0 0 1 -32 0 a 14 14 0 0 1 0 -28 a 14 14 0 0 1 0 -28 a 14 14 0 0 1 0 -28 a 14 14 0 0 1 0 -28 a 14 14 0 0 1 0 -28 Z";
+          /* ミニティッシュは雲（ピンクのふた部分）より手前に見えるよう、
+             雲一式を描いた後に重ねる（本体タイトル画面の .title-tissue-moko と同じ描画順）。
+             先に描くと上部のピンクの膨らみに下半分が隠れてしまう */
+          return '<svg viewBox="0 0 320 190" aria-hidden="true">' +
+            '<defs><clipPath id="moko-sw-clip"><path d="' + mokoD + '"/></clipPath></defs>' +
+            '<path d="' + mokoD + '" fill="#ffd9e7"/>' +
+            '<g clip-path="url(#moko-sw-clip)"><path d="' + mokoD + '" transform="translate(0 30)" fill="#fffdf8"/></g>' +
+            '<path d="' + mokoD + '" fill="none" stroke="#e08bb0" stroke-width="6"/>' +
+            '<path d="M122 46 C118 22 134 8 146 20 C151 4 177 4 182 22 C196 10 210 24 204 46 Z" fill="#ffffff" stroke="#e8b7c8" stroke-width="3"/>' +
+            '<ellipse cx="160" cy="44" rx="72" ry="10" fill="#cf6f9d"/>' +
+            '<ellipse cx="160" cy="42" rx="72" ry="9" fill="#e79ec0"/>' +
+            '<text x="160" y="118" text-anchor="middle" font-size="25" font-weight="800" fill="#a8496f" letter-spacing="6">4次元箱</text>' +
+            '<text x="160" y="148" text-anchor="middle" font-size="13" font-weight="700" fill="#cf7ba1" letter-spacing="4">TISSUE</text>' +
+            "</svg>";
+        }
+        if (def && def.id === "moon") {
+          return '<svg viewBox="0 0 320 190" aria-hidden="true">' +
+            '<defs>' +
+              '<linearGradient id="moon-sw-grad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cbced4"/><stop offset="0.5" stop-color="#a9aeb6"/><stop offset="1" stop-color="#878d96"/></linearGradient>' +
+              '<linearGradient id="moon-sw-lid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d8dbdf"/><stop offset="1" stop-color="#9aa0a8"/></linearGradient>' +
+            '</defs>' +
+            '<path d="M118 62 C112 30 132 12 148 26 C154 8 182 8 186 28 C202 14 218 32 210 62 Z" fill="#ffffff" stroke="#e8b7c8" stroke-width="3"/>' +
+            '<rect x="10" y="62" width="300" height="118" rx="18" fill="url(#moon-sw-grad)" stroke="#3d4046" stroke-width="4"/>' +
+            '<rect x="10" y="62" width="300" height="30" rx="15" fill="url(#moon-sw-lid)" stroke="#3d4046" stroke-width="4"/>' +
+            '<g fill="rgba(62,66,74,0.20)"><circle cx="56" cy="130" r="13"/><circle cx="140" cy="160" r="9"/><circle cx="240" cy="134" r="17"/><circle cx="284" cy="102" r="8"/><circle cx="98" cy="112" r="7"/></g>' +
+            '<g fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="2"><circle cx="56" cy="131" r="13"/><circle cx="140" cy="161" r="9"/><circle cx="240" cy="135" r="17"/><circle cx="284" cy="103" r="8"/><circle cx="98" cy="113" r="7"/></g>' +
+            '<ellipse cx="160" cy="74" rx="72" ry="9" fill="#4c5158"/>' +
+            '<ellipse cx="160" cy="72" rx="72" ry="8" fill="#767c85"/>' +
+            '<text x="160" y="128" text-anchor="middle" font-size="25" font-weight="800" fill="#33373d" letter-spacing="6">4次元箱</text>' +
+            '<text x="160" y="154" text-anchor="middle" font-size="13" font-weight="700" fill="#5a6068" letter-spacing="4">TISSUE</text>' +
+            "</svg>";
+        }
         if (def && def.id === "iron") {
           return '<svg viewBox="0 0 320 190" aria-hidden="true">' +
             '<defs>' +
