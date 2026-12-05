@@ -1421,25 +1421,40 @@
 
       /* ---------- 箱スキン「もこもこの扉」 ----------
          形は他のスキンと同じ通常のティッシュ箱（.skin-body / .skin-lid）にし、
-         もこもこ感は質感と模様で表現する：柔らかいクリームイエロー〜黄色の地に、
-         羊毛フェルトのような丸い膨らみのパターン（body 直下の隠しSVG
-         定義 #moko-felt）を敷いてふんわりした質感にし、アウトラインは
-         黄色系で柔らかく引く。箱の形・大きさ・ティッシュの出る位置は
-         他スキンと完全に同じなので、スロットから出るティッシュは他の箱と
-         同じように箱の手前にしっかりはみ出て見える */
-      body[data-skin="mokomoko"] .skin-body { fill: url("#moko-felt"); stroke: #e3b34e; stroke-width: 2.4; }
-      body[data-skin="mokomoko"] .skin-lid { fill: url("#moko-lid-grad"); stroke: #e3b34e; stroke-width: 2.4; }
+         もこもこ感は質感と模様で表現する：地の色は白にし、羊毛の丸い房が
+         連なった輪郭のあるもこもこ模様のパターン（body 直下の隠しSVG
+         定義 #moko-felt）を本体とふたに敷いて、ふわふわ感が一目で伝わる
+         ようにする。さらに箱の正面の左右には眠そうな羊の顔（.moko-sheep）を
+         1つずつ置く。箱の形・大きさ・ティッシュの出る位置は他スキンと
+         完全に同じなので、スロットから出るティッシュは他の箱と同じように
+         箱の手前にしっかりはみ出て見える */
+      body[data-skin="mokomoko"] .skin-body { fill: url("#moko-felt"); stroke: #bfa06a; stroke-width: 2.4; }
+      body[data-skin="mokomoko"] .skin-lid { fill: url("#moko-felt"); stroke: #bfa06a; stroke-width: 2.4; }
       /* タイトル画面の箱は viewBox の座標系が小さい分、線の太さを座標に合わせて調整する */
       body[data-skin="mokomoko"] .title-box-art .skin-body,
       body[data-skin="mokomoko"] .title-box-art .skin-lid { stroke-width: 1.4; }
-      body[data-skin="mokomoko"] .skin-slot { fill: #c99327; }
-      /* ゲーム画面の箱：取り出し口内側の楕円・飾りの丸・文字もフェルトの色味に合わせる
-         （明るいクリームイエローの地で白文字が消えないよう、文字は濃い金茶色にする） */
-      body[data-skin="mokomoko"] .box-svg ellipse:not(.skin-slot) { fill: #f2c14e; }
-      body[data-skin="mokomoko"] .box-svg circle { fill: #f7cf6a; }
+      body[data-skin="mokomoko"] .skin-slot { fill: #a8895a; }
+      /* ゲーム画面の箱：取り出し口内側の楕円・飾りの丸は羊毛の輪郭色に合わせ、
+         文字は白い地でも読める濃い金茶色にする */
+      body[data-skin="mokomoko"] .box-svg ellipse:not(.skin-slot) { fill: #d9c096; }
+      body[data-skin="mokomoko"] .box-svg circle { fill: #e6d7b8; }
       body[data-skin="mokomoko"] .box-svg text { fill: #8a6104; }
       body[data-skin="mokomoko"] .box-svg text + text { fill: #b07f14; }
       body[data-skin="mokomoko"] .title-box-art text { fill: #8a6104; }
+      /* 箱の正面左右の羊の顔：もこもこスキンのときだけ表示する。
+         ゲーム画面の箱では上の汎用ルール（楕円・丸の一律塗り）に上書きされないよう、
+         羊パーツ専用の指定を優先度高めで用意する */
+      .moko-sheep { display: none; }
+      body[data-skin="mokomoko"] .moko-sheep { display: block; }
+      .moko-sheep .sf-ear { fill: #8a6a54; }
+      .moko-sheep .sf-face { fill: #7a5c48; }
+      .moko-sheep .sf-wool circle { fill: #ffffff; stroke: #d9c096; stroke-width: 2.4; }
+      .moko-sheep .sf-cheek { fill: #f7a8bc; opacity: 0.85; }
+      .moko-sheep .sf-line { fill: none; stroke: #3d2b1e; stroke-linecap: round; }
+      body[data-skin="mokomoko"] .box-svg .moko-sheep .sf-ear { fill: #8a6a54; }
+      body[data-skin="mokomoko"] .box-svg .moko-sheep .sf-face { fill: #7a5c48; }
+      body[data-skin="mokomoko"] .box-svg .moko-sheep .sf-wool circle { fill: #ffffff; stroke: #d9c096; }
+      body[data-skin="mokomoko"] .box-svg .moko-sheep .sf-cheek { fill: #f7a8bc; }
 
       /* ---------- 背景「宇宙の背景」 ----------
          デフォルト背景の点々模様を星々に変えたような、宇宙を表現する全画面背景。
@@ -1621,15 +1636,15 @@
 
       /* ---------- 言語切替（設定モーダル） ---------- */
       .lang-row {
-        display: flex; align-items: center; justify-content: space-between; gap: 10px;
+        display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
         background: var(--card); border: 2px solid var(--card-line); border-radius: 999px;
-        padding: 6px 8px 6px 16px; min-height: 44px; box-shadow: var(--shadow);
+        padding: 5px 6px 5px 12px; min-height: 44px; box-shadow: var(--shadow);
       }
-      .lang-label { font-weight: 800; font-size: 0.85rem; white-space: nowrap; }
-      .lang-btns { display: inline-flex; gap: 6px; flex: none; }
+      .lang-label { font-weight: 800; font-size: 0.8rem; white-space: nowrap; }
+      .lang-btns { display: inline-flex; gap: 4px; flex: none; }
       .lang-btn {
-        border-radius: 999px; padding: 7px 13px; min-height: 36px;
-        font-weight: 800; font-size: 0.85rem; color: var(--ink-soft);
+        border-radius: 999px; padding: 5px 9px; min-height: 32px; white-space: nowrap;
+        font-weight: 800; font-size: 0.76rem; color: var(--ink-soft);
         border: 2px solid var(--card-line); background: var(--bg);
       }
       .lang-btn.active { background: var(--pink); border-color: var(--pink); color: #fff; }
@@ -1915,45 +1930,51 @@
             <circle cx="70" cy="46" r="2" /><circle cx="140" cy="34" r="1.6" /><circle cx="24" cy="98" r="1.8" /><circle cx="88" cy="66" r="1.5" />
           </g>
         </pattern>
-        <!-- 箱スキン「もこもこの扉」用の塗り定義（羊毛フェルトのような質感の
-             グラデーション＋丸い膨らみのパターン）。
+        <!-- 箱スキン「もこもこの扉」用の塗り定義（白い地に、羊毛の丸い房が
+             連なった輪郭のあるもこもこ模様のパターン）。
              body[data-skin="mokomoko"] のとき CSS の fill: url(...) から参照される。
-             膨らみは黄色の丸に、暖色の影を下へ大きくずらし、白いハイライトを
-             上へずらして重ね、影と光のコントラストを強めてふわふわ感を際立たせる -->
+             房は白い丸に柔らかいベージュの輪郭線を引き、下へずらした影の層を
+             重ねて密度高く敷き詰め、羊の毛並みのふわふわ感を出す -->
         <linearGradient id="moko-felt-grad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#fffbe9" />
-          <stop offset="0.55" stop-color="#fdf0b8" />
-          <stop offset="1" stop-color="#fbe38d" />
+          <stop offset="0" stop-color="#ffffff" />
+          <stop offset="0.55" stop-color="#fdf8ee" />
+          <stop offset="1" stop-color="#f7ecd7" />
         </linearGradient>
         <linearGradient id="moko-lid-grad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#ffedb3" />
-          <stop offset="1" stop-color="#f9d95c" />
+          <stop offset="0" stop-color="#ffffff" />
+          <stop offset="1" stop-color="#f3e8d0" />
         </linearGradient>
-        <pattern id="moko-felt" width="150" height="110" patternUnits="userSpaceOnUse">
-          <rect width="150" height="110" fill="url(#moko-felt-grad)" />
-          <g fill="rgba(198,140,20,0.32)">
-            <circle cx="34" cy="34" r="14" /><circle cx="86" cy="22" r="10" />
-            <circle cx="132" cy="40" r="13" /><circle cx="60" cy="68" r="12" />
-            <circle cx="116" cy="84" r="14" /><circle cx="26" cy="98" r="10" />
-            <circle cx="144" cy="108" r="9" /><circle cx="82" cy="106" r="8" />
-            <circle cx="106" cy="57" r="8" /><circle cx="46" cy="47" r="7" />
-            <circle cx="71" cy="90" r="7" /><circle cx="136" cy="72" r="7" />
+        <pattern id="moko-felt" width="120" height="90" patternUnits="userSpaceOnUse">
+          <rect width="120" height="90" fill="url(#moko-felt-grad)" />
+          <g fill="#eadfc6" transform="translate(0,3)">
+            <circle cx="10" cy="14" r="12" /><circle cx="38" cy="8" r="10" />
+            <circle cx="66" cy="14" r="13" /><circle cx="94" cy="8" r="10" />
+            <circle cx="116" cy="16" r="11" /><circle cx="-4" cy="16" r="11" />
+            <circle cx="24" cy="38" r="13" /><circle cx="54" cy="32" r="11" />
+            <circle cx="84" cy="38" r="12" /><circle cx="110" cy="32" r="10" />
+            <circle cx="0" cy="34" r="9" /><circle cx="120" cy="34" r="9" />
+            <circle cx="12" cy="64" r="11" /><circle cx="42" cy="58" r="13" />
+            <circle cx="72" cy="64" r="10" /><circle cx="100" cy="58" r="12" />
+            <circle cx="0" cy="68" r="9" /><circle cx="120" cy="68" r="9" />
+            <circle cx="26" cy="84" r="12" /><circle cx="58" cy="88" r="10" />
+            <circle cx="88" cy="84" r="12" /><circle cx="114" cy="88" r="9" />
+            <circle cx="26" cy="-6" r="12" /><circle cx="58" cy="-2" r="10" />
+            <circle cx="88" cy="-6" r="12" /><circle cx="114" cy="-2" r="9" />
           </g>
-          <g fill="rgba(253,222,120,0.85)">
-            <circle cx="30" cy="28" r="13" /><circle cx="82" cy="16" r="9" />
-            <circle cx="128" cy="34" r="12" /><circle cx="56" cy="62" r="11" />
-            <circle cx="112" cy="78" r="13" /><circle cx="22" cy="92" r="9" />
-            <circle cx="140" cy="102" r="8" /><circle cx="78" cy="100" r="7" />
-            <circle cx="102" cy="51" r="7" /><circle cx="42" cy="41" r="6" />
-            <circle cx="67" cy="84" r="6" /><circle cx="132" cy="66" r="6" />
-          </g>
-          <g fill="rgba(255,255,255,0.8)">
-            <circle cx="25" cy="22" r="6.5" /><circle cx="77" cy="10" r="4.5" />
-            <circle cx="123" cy="28" r="6" /><circle cx="51" cy="56" r="5.5" />
-            <circle cx="107" cy="72" r="6.5" /><circle cx="17" cy="86" r="4.5" />
-            <circle cx="135" cy="96" r="4" /><circle cx="73" cy="94" r="3.5" />
-            <circle cx="98" cy="46" r="3.5" /><circle cx="38" cy="36" r="3" />
-            <circle cx="63" cy="79" r="3" /><circle cx="128" cy="61" r="3" />
+          <g fill="#ffffff" stroke="#d9c096" stroke-width="2">
+            <circle cx="10" cy="14" r="12" /><circle cx="38" cy="8" r="10" />
+            <circle cx="66" cy="14" r="13" /><circle cx="94" cy="8" r="10" />
+            <circle cx="116" cy="16" r="11" /><circle cx="-4" cy="16" r="11" />
+            <circle cx="24" cy="38" r="13" /><circle cx="54" cy="32" r="11" />
+            <circle cx="84" cy="38" r="12" /><circle cx="110" cy="32" r="10" />
+            <circle cx="0" cy="34" r="9" /><circle cx="120" cy="34" r="9" />
+            <circle cx="12" cy="64" r="11" /><circle cx="42" cy="58" r="13" />
+            <circle cx="72" cy="64" r="10" /><circle cx="100" cy="58" r="12" />
+            <circle cx="0" cy="68" r="9" /><circle cx="120" cy="68" r="9" />
+            <circle cx="26" cy="84" r="12" /><circle cx="58" cy="88" r="10" />
+            <circle cx="88" cy="84" r="12" /><circle cx="114" cy="88" r="9" />
+            <circle cx="26" cy="-6" r="12" /><circle cx="58" cy="-2" r="10" />
+            <circle cx="88" cy="-6" r="12" /><circle cx="114" cy="-2" r="9" />
           </g>
         </pattern>
       </defs>
@@ -1982,6 +2003,28 @@
             <rect class="skin-lid" x="18" y="34" width="134" height="14" rx="7" fill="#d63a72"/>
             <ellipse class="skin-slot" cx="85" cy="41" rx="30" ry="5" fill="#7c1d3f"/>
             <text x="85" y="72" text-anchor="middle" font-size="13" font-weight="800" fill="#ffffff" letter-spacing="3" class="pull-text">引き抜く！</text>
+            <g class="moko-sheep" transform="translate(37,67) scale(0.5)" aria-hidden="true">
+              <ellipse class="sf-ear" cx="-21" cy="-4" rx="10" ry="5.5" transform="rotate(-28 -21 -4)"/>
+              <ellipse class="sf-ear" cx="21" cy="-4" rx="10" ry="5.5" transform="rotate(28 21 -4)"/>
+              <ellipse class="sf-face" cx="0" cy="5" rx="18" ry="20"/>
+              <g class="sf-wool"><circle cx="-12" cy="-13" r="8.5"/><circle cx="0" cy="-17" r="10.5"/><circle cx="12" cy="-13" r="8.5"/><circle cx="-6" cy="-10" r="7.5"/><circle cx="7" cy="-10" r="7.5"/></g>
+              <path class="sf-line" d="M-12 3 q4.5 4.5 9 0" stroke-width="3"/>
+              <path class="sf-line" d="M3 3 q4.5 4.5 9 0" stroke-width="3"/>
+              <path class="sf-line" d="M-3.5 13 q3.5 3.5 7 0" stroke-width="2.6"/>
+              <circle class="sf-cheek" cx="-11" cy="10" r="4"/>
+              <circle class="sf-cheek" cx="11" cy="10" r="4"/>
+            </g>
+            <g class="moko-sheep" transform="translate(133,67) scale(0.5)" aria-hidden="true">
+              <ellipse class="sf-ear" cx="-21" cy="-4" rx="10" ry="5.5" transform="rotate(-28 -21 -4)"/>
+              <ellipse class="sf-ear" cx="21" cy="-4" rx="10" ry="5.5" transform="rotate(28 21 -4)"/>
+              <ellipse class="sf-face" cx="0" cy="5" rx="18" ry="20"/>
+              <g class="sf-wool"><circle cx="-12" cy="-13" r="8.5"/><circle cx="0" cy="-17" r="10.5"/><circle cx="12" cy="-13" r="8.5"/><circle cx="-6" cy="-10" r="7.5"/><circle cx="7" cy="-10" r="7.5"/></g>
+              <path class="sf-line" d="M-12 3 q4.5 4.5 9 0" stroke-width="3"/>
+              <path class="sf-line" d="M3 3 q4.5 4.5 9 0" stroke-width="3"/>
+              <path class="sf-line" d="M-3.5 13 q3.5 3.5 7 0" stroke-width="2.6"/>
+              <circle class="sf-cheek" cx="-11" cy="10" r="4"/>
+              <circle class="sf-cheek" cx="11" cy="10" r="4"/>
+            </g>
           </svg>
         </button>
 
@@ -2026,6 +2069,28 @@
               <circle cx="278" cy="150" r="5" fill="#ffd9e7" opacity="0.7"/>
               <circle cx="42" cy="86" r="4" fill="#ffd9e7" opacity="0.5"/>
               <circle cx="278" cy="86" r="4" fill="#ffd9e7" opacity="0.5"/>
+              <g class="moko-sheep" transform="translate(58,118) scale(1.05)" aria-hidden="true">
+                <ellipse class="sf-ear" cx="-21" cy="-4" rx="10" ry="5.5" transform="rotate(-28 -21 -4)"/>
+                <ellipse class="sf-ear" cx="21" cy="-4" rx="10" ry="5.5" transform="rotate(28 21 -4)"/>
+                <ellipse class="sf-face" cx="0" cy="5" rx="18" ry="20"/>
+                <g class="sf-wool"><circle cx="-12" cy="-13" r="8.5"/><circle cx="0" cy="-17" r="10.5"/><circle cx="12" cy="-13" r="8.5"/><circle cx="-6" cy="-10" r="7.5"/><circle cx="7" cy="-10" r="7.5"/></g>
+                <path class="sf-line" d="M-12 3 q4.5 4.5 9 0" stroke-width="3"/>
+                <path class="sf-line" d="M3 3 q4.5 4.5 9 0" stroke-width="3"/>
+                <path class="sf-line" d="M-3.5 13 q3.5 3.5 7 0" stroke-width="2.6"/>
+                <circle class="sf-cheek" cx="-11" cy="10" r="4"/>
+                <circle class="sf-cheek" cx="11" cy="10" r="4"/>
+              </g>
+              <g class="moko-sheep" transform="translate(262,118) scale(1.05)" aria-hidden="true">
+                <ellipse class="sf-ear" cx="-21" cy="-4" rx="10" ry="5.5" transform="rotate(-28 -21 -4)"/>
+                <ellipse class="sf-ear" cx="21" cy="-4" rx="10" ry="5.5" transform="rotate(28 21 -4)"/>
+                <ellipse class="sf-face" cx="0" cy="5" rx="18" ry="20"/>
+                <g class="sf-wool"><circle cx="-12" cy="-13" r="8.5"/><circle cx="0" cy="-17" r="10.5"/><circle cx="12" cy="-13" r="8.5"/><circle cx="-6" cy="-10" r="7.5"/><circle cx="7" cy="-10" r="7.5"/></g>
+                <path class="sf-line" d="M-12 3 q4.5 4.5 9 0" stroke-width="3"/>
+                <path class="sf-line" d="M3 3 q4.5 4.5 9 0" stroke-width="3"/>
+                <path class="sf-line" d="M-3.5 13 q3.5 3.5 7 0" stroke-width="2.6"/>
+                <circle class="sf-cheek" cx="-11" cy="10" r="4"/>
+                <circle class="sf-cheek" cx="11" cy="10" r="4"/>
+              </g>
             </svg>
           </div>
           <p class="tap-hint" id="tap-hint" data-i18n-html="tapHintHtml">出てるティッシュをタップで引き抜き！<br /><span class="gold-note">色つきティッシュはレアの予感…！</span></p>
@@ -2365,9 +2430,9 @@
           desc: "花粉症の味方、これで溢れた水を拭くやつとは友達になれない", descEn: "A hay-fever sufferer's best friend. Never befriend anyone who'd use something this plush to wipe up spilled water." },
         { id: 3, name: "デスノートの切れ端", nameEn: "Scrap of a Death Note", rarity: 3,
           desc: "特に特徴のない白い紙切れ、名前を書くと人が死ぬらしい、知らんけど", descEn: "A plain white scrap of paper. Apparently, writing a name on it kills people. Or so they say." },
-        { id: 4, name: "こんにゃく", nameEn: "Konnyaku", rarity: 2,
-          desc: "うわっ！！誰だこんなもん入れたやつ！", descEn: "Gah!! Who put THIS in here?!" },
-        { id: 5, name: "在りし日のプリクラ", nameEn: "Purikura from Days Gone By", rarity: 2,
+        { id: 4, name: "こんにゃく", nameEn: "Konjac Jelly Brick", rarity: 2,
+          desc: "うわっ！！誰だこんなもん入れたやつ！", descEn: "Gah!! Who put THIS in here?! It's food. Allegedly." },
+        { id: 5, name: "在りし日のプリクラ", nameEn: "Photo Booth Pic from Days Gone By", rarity: 2,
           desc: "目がバケモンみたい、顎が鋭角、でも私ら可愛いじゃん！！", descEn: "Eyes like monsters, chins sharp as knives — but weren't we SO cute?!" },
         { id: 6, name: "新聞紙", nameEn: "Newspaper", rarity: 2,
           desc: "廃れゆく、、でも実際見聞深まるから読んだ方がいいよ", descEn: "A dying medium... but honestly, reading one broadens your horizons. Give it a try." },
@@ -2375,30 +2440,30 @@
           desc: "気になるあの人が外したマスク、、！？おまわりさんこいつです！", descEn: "The mask that special someone just took off...!? Officer, it's this person right here!" },
         { id: 8, name: "ハンカチ", nameEn: "Handkerchief", rarity: 2,
           desc: "んん！柔軟剤のいい香り！", descEn: "Mmm! Smells like lovely fabric softener!" },
-        { id: 9, name: "横綱の手形", nameEn: "Yokozuna's Handprint", rarity: 3,
-          desc: "浅昇竜という伝説の力士の力強い手形。ちゃんこの香りがする。", descEn: "The powerful handprint of a legendary yokozuna. It smells faintly of chanko stew." },
-        { id: 10, name: "源泉徴収票", nameEn: "Withholding Tax Statement", rarity: 3,
-          desc: "え、支給額に対して控除額高すぎないか！頼むよぉ日本！！", descEn: "Wait, aren't the deductions way too high compared to the pay?! Come on, Japan!!" },
+        { id: 9, name: "横綱の手形", nameEn: "Sumo Grand Champion's Handprint", rarity: 3,
+          desc: "浅昇竜という伝説の力士の力強い手形。ちゃんこの香りがする。", descEn: "The mighty handprint of a legendary sumo grand champion. It smells faintly of the wrestlers' hearty power stew." },
+        { id: 10, name: "源泉徴収票", nameEn: "The Dreaded Tax Form", rarity: 3,
+          desc: "え、支給額に対して控除額高すぎないか！頼むよぉ日本！！", descEn: "Wait, the deductions are HOW much compared to the pay?! Come on, taxman!!" },
         { id: 11, name: "破れた機密情報•上", nameEn: "Torn Classified Document (Top)", rarity: 4,
           desc: "重大な情報が書かれた極秘書類。破れて半分だけになっている「社◯の◯股◯発◯し◯し◯」と書かれている。", descEn: "A top-secret file, torn in half. You can just make out: 'the pre◯ident's sca◯dalous affa◯r has been expos◯d...'" },
         { id: 12, name: "破れた機密情報•下", nameEn: "Torn Classified Document (Bottom)", rarity: 4,
           desc: "重大な情報が書かれた極秘書類。破れて半分だけになっている「◯長◯15◯が◯覚◯ま◯た」と書かれている。", descEn: "A top-secret file, torn in half. You can just make out: '...the ◯aptain has ◯een a◯ake for ◯5 ◯ours...'" },
         { id: 13, name: "金の延べ棒", nameEn: "Gold Bar", rarity: 5,
           desc: "じ、時価換算2000万！？！？引き抜き続けてよかった、、", descEn: "W-worth 20 million yen at market price!?!? All that pulling finally paid off..." },
-        { id: 14, name: "回覧板", nameEn: "Circulation Board", rarity: 2,
+        { id: 14, name: "回覧板", nameEn: "Neighborhood Notice Board", rarity: 2,
           desc: "左隣の人から渡ってきた回覧板。右隣に住んでるの極道らしい、たはは、、", descEn: "The neighborhood notice board, passed on from the house on the left. Apparently the guy on the right is a yakuza. Uh oh..." },
         { id: 15, name: "お年玉のポチ袋", nameEn: "New Year's Money Envelope", rarity: 2,
           desc: "見つけるたびにもしかして中身入ってたり、、？と確認してしまう。", descEn: "Every time you find one, you can't help checking: 'Is there still money inside...?'" },
         { id: 16, name: "トイレットペーパー", nameEn: "Toilet Paper", rarity: 2,
           desc: "どわっ！長い！！そして水に流せる！？", descEn: "Whoa! So long!! And it's flushable!?" },
-        { id: 17, name: "誰かのマイナンバーカード", nameEn: "Someone's My Number Card", rarity: 3,
-          desc: "悪用、ダメ、絶対", descEn: "Misuse: absolutely, positively forbidden." },
+        { id: 17, name: "誰かのマイナンバーカード", nameEn: "Someone's National ID Card", rarity: 3,
+          desc: "悪用、ダメ、絶対", descEn: "Identity theft: absolutely, positively forbidden." },
         { id: 18, name: "宝くじ", nameEn: "Lottery Ticket", rarity: 3,
           desc: "当たらずとも、夢が詰まっている。夢があるから、人間は生きていけるのだ。", descEn: "It may never win, but it's stuffed with dreams. And dreams are what keep us going." },
         { id: 19, name: "ガキのラクガキ", nameEn: "A Kid's Scribble", rarity: 2,
           desc: "ガキだけに！なんつって///", descEn: "Drawn by a little brat. And boy, does it show. ///" },
         { id: 20, name: "コンビニのレシート", nameEn: "Convenience Store Receipt", rarity: 2,
-          desc: "コンビニおにぎりとサラダチキンにコーヒー1本。頑張る社会人の勲章。", descEn: "One onigiri, one salad chicken, one coffee. The medal of honor of the hard-working salaryman." },
+          desc: "コンビニおにぎりとサラダチキンにコーヒー1本。頑張る社会人の勲章。", descEn: "One rice ball, one protein chicken, one coffee. The medal of honor of the overworked office worker." },
         { id: 21, name: "貞子の髪の毛", nameEn: "Sadako's Hair", rarity: 4,
           desc: "ぎゃあああああああああああああああああ！！！！！ｸｰﾙｰｷｯﾄｸﾙｰ", descEn: "GYAAAAAAAAAAAAAAAH!!!!!! I-it's coooming...!" },
         { id: 22, name: "宅建士の合格証", nameEn: "Real Estate License Certificate", rarity: 4,
@@ -2408,7 +2473,7 @@
         { id: 24, name: "チョコレート工場への招待状", nameEn: "Invitation to a Chocolate Factory", rarity: 5,
           desc: "世界に5枚しかないとされる幻のチケット。心優しきものだけが、後継者になれるとかなれないとか。", descEn: "A legendary ticket, one of only five in the world. Only the pure of heart may become the heir. Or so they say. Maybe." },
         { id: 25, name: "黒騎士まさとのノート", nameEn: "Black Knight Masato's Notebook", rarity: 4,
-          desc: "厨二病の黒歴史を凝縮した一冊。剣のイラスト、考えた必殺技、詰め込んだ設定、ゾワゾワしてくる。", descEn: "A notebook condensing one boy's cringiest chuunibyou phase. Sword doodles, invented special moves, pages of lore... it gives you chills." },
+          desc: "厨二病の黒歴史を凝縮した一冊。剣のイラスト、考えた必殺技、詰め込んだ設定、ゾワゾワしてくる。", descEn: "A notebook condensing one boy's cringiest edgelord phase. Sword doodles, invented special moves, pages of lore... it gives you chills." },
         { id: 26, name: "真っ白の卒業アルバム", nameEn: "The Blank Graduation Yearbook", rarity: 6,
           desc: "俺の3年間はなんだったんだろうか。。まがいなりにも和気藹々やってきたつもりだ。ただのいい奴はただのいい奴でしかないんだよ、、！！", descEn: "What were those three years even for...? I thought we all got along so well. But a 'nice guy' is just a nice guy, and nothing more...!!" },
         { id: 27, name: "ポケットティッシュ", nameEn: "Pocket Tissues", rarity: 1,
@@ -2423,7 +2488,7 @@
           desc: "一人暮らしなのに1万！？四人家族の時より高いんだが！？！？冬のエアコンつけっぱに要注意。", descEn: "10,000 yen and I live ALONE!? More than when we were a family of four!?!? Beware leaving the AC on all winter." },
         { id: 32, name: "金色の折り紙", nameEn: "Golden Origami Paper", rarity: 3,
           desc: "1セットに一枚しか入っていない大切な1枚。ミスった時の絶望は計り知れない。", descEn: "The one precious sheet that comes in every set. The despair of messing it up is immeasurable." },
-        { id: 33, name: "くしゃくしゃな23点のテスト用紙", nameEn: "Crumpled 23-Point Test Paper", rarity: 3,
+        { id: 33, name: "くしゃくしゃな23点のテスト用紙", nameEn: "Crumpled Test Paper (23/100)", rarity: 3,
           desc: "落ちていたテスト用紙。どうやら数学がかなり苦手なようだ。親に見られたらなんと言われることやら、、", descEn: "A test paper someone dropped. Math clearly wasn't their strong suit. Imagine what their parents will say..." },
         { id: 34, name: "将軍のパンツ", nameEn: "The Shogun's Underpants", rarity: 4,
           desc: "まだ暖かい、、？んん！ｹﾞｳｫ、ｹﾞﾛｹﾞﾛｹﾞﾛｹﾞﾛｹﾞﾛ", descEn: "Still warm...? Mmph! Bleh, barf barf barf barf barf" },
@@ -2433,7 +2498,7 @@
           desc: "偶然電車の迎えの席に座っていた大物俳優からもらったサイン。大物なのに電車移動なのが好感度◎", descEn: "An autograph from the big-shot actor who happened to sit across from you on the train. A huge star who still rides trains — instant likability ◎" },
         { id: 37, name: "ズタボロティッシュ", nameEn: "Shredded Tissue", rarity: 2, selection: "cat",
           desc: "鋭い爪でズタズタにされたティッシュ。極悪非道な奴がやったに違いない、、", descEn: "A tissue torn to ribbons by sharp claws. Some truly evil creature must have done this..." },
-        { id: 38, name: "マタタビ粉付きダンボールシート", nameEn: "Cardboard Sheet with Silver Vine Powder", rarity: 3, selection: "cat",
+        { id: 38, name: "マタタビ粉付きダンボールシート", nameEn: "Cardboard Sheet with Catnip Powder", rarity: 3, selection: "cat",
           desc: "全ての猫様を虜にしてしまう、魔法のシート。がりっがりっがりっ、今日もお疲れ様です。", descEn: "A magic sheet no cat can resist. Scratch scratch scratch — another hard day's work done." },
         { id: 39, name: "肉球の手形", nameEn: "Paw-Print Handprint", rarity: 4, selection: "cat",
           desc: "肉球印の尊すぎる手形。嫌々押してくれたのが伝わってくる雑な手形。でも、それも良い。", descEn: "A divine handprint, stamped with a paw pad. You can tell the cat REALLY didn't want to do it. But that's what makes it great." },
@@ -2457,8 +2522,8 @@
           desc: "11月になってから、キッチンのカレンダーが4月なことに気がついた。恐怖を感じる。", descEn: "In November, you realize the kitchen calendar is still on April. A chill runs down your spine." },
         { id: 49, name: "ラーメン屋のポスター", nameEn: "Ramen Shop Posters", rarity: 2,
           desc: "2枚ある。本日ラーメン半額！と今までご愛顧いただきありがとうございました。商才がなかったみたいだ。", descEn: "There are two. 'Half-price ramen today!' and 'Thank you for all your patronage.' Seems they had no head for business." },
-        { id: 50, name: "ムーミーマン", nameEn: "Mamy Man", rarity: 2,
-          desc: "生きる特大爆弾を抱えたお母さんの味方。赤ちゃんのジェット噴射にも耐える耐久性が魅力。", descEn: "An ally to mothers carrying a living oversized bomb. Tough enough to withstand a baby's jet blast." },
+        { id: 50, name: "ムーミーマン", nameEn: "Pompers Man", rarity: 2,
+          desc: "生きる特大爆弾を抱えたお母さんの味方。赤ちゃんのジェット噴射にも耐える耐久性が魅力。", descEn: "A trusty ally for moms lugging around a living oversized bomb. This diaper is built tough enough to survive a baby's jet-blast blowout." },
         { id: 51, name: "水道水", nameEn: "Tap Water", rarity: 3,
           desc: "ついに液体まで出てくるようになってしまった。ティッシュずらして出てくるのやめろ", descEn: "It's finally come to pulling out liquids. Stop sliding out from behind the tissues." },
         { id: 52, name: "デパ地下土産屋の紙袋", nameEn: "Department Store Souvenir Bag", rarity: 3,
@@ -2467,21 +2532,21 @@
           desc: "俺ペア券持ってんだけど、行くって言ってたやつが行けなくなってさ、、一緒に行かね？？", descEn: "'Hey, I've got a pair ticket, and the person who was gonna go can't anymore... Wanna go with me??'" },
         { id: 54, name: "天皇陛下の写真集", nameEn: "The Emperor's Photo Book", rarity: 5,
           desc: "陛下？陛下！！！そんなあられもない姿で、、！！天皇「不敬だぞ、、♡」", descEn: "'Your Majesty? Your Majesty!!! In such an immodest pose...!!' The Emperor: 'How impertinent of you... ♡'" },
-        { id: 55, name: "ドパガキのハンカチ", nameEn: "Dopagaki's Handkerchief", rarity: 2, selection: "dopa",
+        { id: 55, name: "ドパガキのハンカチ", nameEn: "The Chronically Online Kid's Handkerchief", rarity: 2, selection: "dopa",
           desc: "自分の未来を憂いた少年の涙が染み込んでいる。スワイプする手はきっと本人の意思に関係なく動いているのだ", descEn: "Soaked with the tears of a boy who worries about his future. His swiping hand surely moves against his own will." },
         { id: 56, name: "ホルマリン漬けティッシュ", nameEn: "Formalin-Pickled Tissue", rarity: 3, selection: "dopa",
           desc: "300年も前からこの状態とされているティッシュ。300年前ってティッシュ工場あったの？？", descEn: "A tissue said to have been in this state for 300 years. Wait — did tissue factories even exist 300 years ago??" },
         { id: 57, name: "YouTubeプレミアム", nameEn: "YouTube Premium", rarity: 4, selection: "dopa",
-          desc: "ドパガキ御用達の最強コンテンツ。効率が違うんだよねぇと人生最低効率の人間は語る。", descEn: "The ultimate content, favored by dopagaki everywhere. 'It's just more efficient,' says the least efficient human alive." },
-        { id: 58, name: "ドパガキの骨髄", nameEn: "Dopagaki Bone Marrow", rarity: 5, selection: "dopa",
-          desc: "昨今急激に増加したドパガキの生態を調査するために摘出された骨髄。尊いドパガキの犠牲のもとにドパガキが救われて欲しい。", descEn: "Marrow extracted to study the ecology of the rapidly multiplying dopagaki. May their noble sacrifice save the dopagaki." },
+          desc: "ドパガキ御用達の最強コンテンツ。効率が違うんだよねぇと人生最低効率の人間は語る。", descEn: "The ultimate content, favored by the chronically online everywhere. 'It's just more efficient,' says the least efficient human alive." },
+        { id: 58, name: "ドパガキの骨髄", nameEn: "Chronically Online Bone Marrow", rarity: 5, selection: "dopa",
+          desc: "昨今急激に増加したドパガキの生態を調査するために摘出された骨髄。尊いドパガキの犠牲のもとにドパガキが救われて欲しい。", descEn: "Marrow extracted to study the habits of the rapidly multiplying chronically online. May this noble sacrifice save the terminally online." },
         { id: 59, name: "エイリアンの脳みそ", nameEn: "Alien Brain", rarity: 6, selection: "dopa",
-          desc: "アン◯ンマンみたいに取り替えれるから！と陽気なエイリアンがくれた脳みそ。地球人とはまるで構造が違う。", descEn: "A brain from a cheery alien who said, 'I can just swap it out, like An◯anman!' Its structure is nothing like a human's." },
+          desc: "アン◯ンマンみたいに取り替えれるから！と陽気なエイリアンがくれた脳みそ。地球人とはまるで構造が違う。", descEn: "A brain from a cheery alien who said, 'No worries — I can just swap in a new one!' Its structure is nothing like a human brain." },
         { id: 60, name: "給食の献立表", nameEn: "School Lunch Menu", rarity: 2,
-          desc: "月初めに渡される小学生のお楽しみ。「今月の第3金曜ジャージャー麺だぞ！！！」", descEn: "An elementary schooler's monthly delight. 'The third Friday is jajangmyeon day!!!'" },
+          desc: "月初めに渡される小学生のお楽しみ。「今月の第3金曜ジャージャー麺だぞ！！！」", descEn: "An elementary schooler's monthly delight. 'The third Friday is noodle day!!!'" },
         { id: 61, name: "世界地図", nameEn: "World Map", rarity: 3,
           desc: "日本小ささ、中国、ロシアのデカさに驚かされる。稀に面白すぎる名前の島があるので探してみよう。", descEn: "You're always struck by how small Japan is and how huge China and Russia are. Sometimes you'll find an island with a hilariously funny name — go look." },
-        { id: 62, name: "ゼク◯ィ", nameEn: "Bridal Magazine 'Zex◯y'", rarity: 3,
+        { id: 62, name: "ゼク◯ィ", nameEn: "Bridal Magazine", rarity: 3,
           desc: "52歳独身女性「私もそろそろ一人の男に落ち着こうかなって！」手遅れである。", descEn: "A 52-year-old single woman: 'Maybe it's time I settled down with one man!' ...It's a little late for that." },
         { id: 63, name: "宇宙海賊の指名手配書", nameEn: "Space Pirate Wanted Poster", rarity: 4,
           desc: "豪華絢爛な衣装を纏いおしろいをした海賊の指名手配書。マダガスカル旅行が趣味との記載がある。", descEn: "A wanted poster for a pirate in gorgeous attire and white face paint. It notes that their hobby is traveling to Madagascar." },
@@ -2492,9 +2557,9 @@
         { id: 66, name: "ティッシュ飛行機", nameEn: "Tissue Airplane", rarity: 3,
           desc: "ティッシュで折り紙に挑戦したことのある人間は少なからずいるはず。墜落が確定した虚しい飛行機。", descEn: "Plenty of people have tried origami with a tissue. A doomed little plane, guaranteed to crash." },
         { id: 67, name: "リトマス試験紙", nameEn: "Litmus Paper", rarity: 3,
-          desc: "ぴーえいちなのかぺーはーなのかはっきりしろ！", descEn: "Is it pronounced 'pee-aitch' or 'peh-hah'?! Pick one!" },
-        { id: 68, name: "二郎系ののれん", nameEn: "Jiro-Style Shop Curtain", rarity: 4,
-          desc: "マシマシカラメカタメオオメマシマシカラメマシオオメ、、触れると呪詛のような言葉が脳に直接流れ込んでくる。", descEn: "'Extra everything, extra garlic, firm noodles, extra extra...' Touch it, and chant-like words pour directly into your brain." },
+          desc: "ぴーえいちなのかぺーはーなのかはっきりしろ！", descEn: "Red means acid, blue means base. The most trusted fortune teller in science class." },
+        { id: 68, name: "二郎系ののれん", nameEn: "Ramen Shop Curtain", rarity: 4,
+          desc: "マシマシカラメカタメオオメマシマシカラメマシオオメ、、触れると呪詛のような言葉が脳に直接流れ込んでくる。", descEn: "Japanese ramen has a lot of complicated rules. Sometimes, they feel like a curse." },
         { id: 69, name: "角が汚れたプリント", nameEn: "Handout with a Dirty Corner", rarity: 5,
           desc: "チョーク触った手を舐めてプリントめくりする先生が渡してきたプリント。チョークの粉とよだれのコントラストが美しい", descEn: "A handout from a teacher who licks their chalky fingers to turn pages. The contrast of chalk dust and drool is simply beautiful." },
         { id: 70, name: "月影のレイピア", nameEn: "Moonshadow Rapier", rarity: 5, selection: "sword", weekday: 1,
@@ -2517,7 +2582,7 @@
           desc: "ノルマで生き延びる毎日。\n誰も認めてくれない世の中で自分だけが知ってる努力の証。", descEn: "Day after day, surviving on quotas alone.\nIn a world where no one acknowledges you, it's the proof of effort only you know." },
         { id: 79, name: "ゲームの攻略本", nameEn: "Game Strategy Guide", rarity: 4,
           desc: "昔は読むだけでも楽しかった。今は全部ネットに載ってる。", descEn: "It used to be fun just to read them. Now everything's on the internet." },
-        { id: 80, name: "パン祭りシール0.5点", nameEn: "Bread Festival Sticker (0.5 pts)", rarity: 2,
+        { id: 80, name: "パン祭りシール0.5点", nameEn: "Bread Points Sticker (0.5 pts)", rarity: 2,
           desc: "30点貯めるとお皿と交換できる。集めさえすれば、当落なく全員がもらえる非常に優しい仕様ににっこり。", descEn: "Collect 30 points to trade for a plate. No winning or losing — everyone who collects them gets one. Such a kind system makes you smile." },
         { id: 81, name: "ご祝儀袋", nameEn: "Ceremonial Gift Envelope", rarity: 3,
           desc: "金額、水引、お札の裏表、状態などなど面倒くさいルールにまみれた金袋。面倒臭かったら財布から直接1万渡そう。", descEn: "A money envelope bound by endless annoying rules: the amount, the knot, which way the bills face... If it's too much hassle, just hand over 10,000 yen straight from your wallet." },
@@ -2545,7 +2610,7 @@
          新しいセレクションはここに1行足して、アイテムに selection を付ければよい。 */
       var SELECTIONS = {
         cat: { name: "猫セレクション", nameEn: "Cat Selection" },
-        dopa: { name: "ドパガキセレクション", nameEn: "Dopagaki Selection" },
+        dopa: { name: "ドパガキセレクション", nameEn: "Chronically Online Selection" },
         sword: { name: "宝剣セレクション", nameEn: "Treasure Sword Selection" },
         konbini: { name: "コンビニセレクション", nameEn: "Convenience Store Selection" }
       };
@@ -3164,8 +3229,8 @@
       var SPECIAL_BADGES = [
         { key: "cat", name: "猫セレクション制覇バッジ", nameEn: "Cat Selection Champion Badge", items: [37, 38, 39, 40, 41], art: "cat",
           note: "猫セレクションのアイテムを全部集めた証！画面左上の名前をタップしてバッジ設定を開くと、このバッジを名前の横に付けられるよ。", noteEn: "Proof you collected every Cat Selection item! Tap your name at the top-left of the screen to open badge settings and wear it next to your name." },
-        { key: "dopa", name: "ドパガキセレクション制覇バッジ", nameEn: "Dopagaki Selection Champion Badge", items: [55, 56, 57, 58, 59], art: "dopa",
-          note: "ドパガキセレクションのアイテムを全部集めた証！画面左上の名前をタップしてバッジ設定を開くと、このバッジを名前の横に付けられるよ。", noteEn: "Proof you collected every Dopagaki Selection item! Tap your name at the top-left of the screen to open badge settings and wear it next to your name." },
+        { key: "dopa", name: "ドパガキセレクション制覇バッジ", nameEn: "Chronically Online Selection Champion Badge", items: [55, 56, 57, 58, 59], art: "dopa",
+          note: "ドパガキセレクションのアイテムを全部集めた証！画面左上の名前をタップしてバッジ設定を開くと、このバッジを名前の横に付けられるよ。", noteEn: "Proof you collected every Chronically Online Selection item! Tap your name at the top-left of the screen to open badge settings and wear it next to your name." },
         { key: "sword", name: "宝剣セレクション制覇バッジ", nameEn: "Treasure Sword Selection Champion Badge", items: [70, 71, 72, 73, 74, 75, 76], art: "sword",
           note: "宝剣セレクションのアイテムを全部集めた証！画面左上の名前をタップしてバッジ設定を開くと、このバッジを名前の横に付けられるよ。", noteEn: "Proof you collected every Treasure Sword Selection item! Tap your name at the top-left of the screen to open badge settings and wear it next to your name." },
         { key: "konbini", name: "コンビニセレクション制覇バッジ", nameEn: "Convenience Store Selection Champion Badge", items: [85, 86, 87, 88, 89], art: "konbini",
@@ -6842,24 +6907,42 @@
       }
       /* ティッシュ箱スキンのミニプレビュー（デフォルト＝今のピンクの箱。
          鉄スキンは自己完結の defs を持つ鉄素材デザインで描く。本体と同じく黒い輪郭線付き。
-         もこもこスキンは本体と同じ通常の箱の形で、自己完結の defs を持つフェルト模様で描く。本体と同じく黄色系の輪郭線付き。
+         もこもこスキンは本体と同じ通常の箱の形で、自己完結の defs を持つ白い羊毛もこもこ模様で描き、正面の左右に羊の顔も入れる。
          月スキンは自己完結の defs を持つ月面デザインで描く。本体と同じく細い濃い灰色の輪郭線とクレーター付き */
       function boxSkinSwatchSVG(def) {
         if (def && def.id === "mokomoko") {
+          var mokoTufts =
+            '<circle cx="10" cy="14" r="12"/><circle cx="38" cy="8" r="10"/><circle cx="66" cy="14" r="13"/><circle cx="94" cy="8" r="10"/><circle cx="116" cy="16" r="11"/><circle cx="-4" cy="16" r="11"/>' +
+            '<circle cx="24" cy="38" r="13"/><circle cx="54" cy="32" r="11"/><circle cx="84" cy="38" r="12"/><circle cx="110" cy="32" r="10"/><circle cx="0" cy="34" r="9"/><circle cx="120" cy="34" r="9"/>' +
+            '<circle cx="12" cy="64" r="11"/><circle cx="42" cy="58" r="13"/><circle cx="72" cy="64" r="10"/><circle cx="100" cy="58" r="12"/><circle cx="0" cy="68" r="9"/><circle cx="120" cy="68" r="9"/>' +
+            '<circle cx="26" cy="84" r="12"/><circle cx="58" cy="88" r="10"/><circle cx="88" cy="84" r="12"/><circle cx="114" cy="88" r="9"/><circle cx="26" cy="-6" r="12"/><circle cx="58" cy="-2" r="10"/><circle cx="88" cy="-6" r="12"/><circle cx="114" cy="-2" r="9"/>';
+          var mokoSheep = function (cx) {
+            return '<g transform="translate(' + cx + ',124)">' +
+              '<ellipse cx="-21" cy="-4" rx="10" ry="5.5" fill="#8a6a54" transform="rotate(-28 -21 -4)"/>' +
+              '<ellipse cx="21" cy="-4" rx="10" ry="5.5" fill="#8a6a54" transform="rotate(28 21 -4)"/>' +
+              '<ellipse cx="0" cy="5" rx="18" ry="20" fill="#7a5c48"/>' +
+              '<g fill="#ffffff" stroke="#d9c096" stroke-width="2.4"><circle cx="-12" cy="-13" r="8.5"/><circle cx="0" cy="-17" r="10.5"/><circle cx="12" cy="-13" r="8.5"/><circle cx="-6" cy="-10" r="7.5"/><circle cx="7" cy="-10" r="7.5"/></g>' +
+              '<path d="M-12 3 q4.5 4.5 9 0" fill="none" stroke="#3d2b1e" stroke-width="3" stroke-linecap="round"/>' +
+              '<path d="M3 3 q4.5 4.5 9 0" fill="none" stroke="#3d2b1e" stroke-width="3" stroke-linecap="round"/>' +
+              '<path d="M-3.5 13 q3.5 3.5 7 0" fill="none" stroke="#3d2b1e" stroke-width="2.6" stroke-linecap="round"/>' +
+              '<circle cx="-11" cy="10" r="4" fill="#f7a8bc" opacity="0.85"/>' +
+              '<circle cx="11" cy="10" r="4" fill="#f7a8bc" opacity="0.85"/>' +
+              '</g>';
+          };
           return '<svg viewBox="0 0 320 190" aria-hidden="true">' +
             '<defs>' +
-              '<linearGradient id="moko-sw-grad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffbe9"/><stop offset="0.55" stop-color="#fdf0b8"/><stop offset="1" stop-color="#fbe38d"/></linearGradient>' +
-              '<linearGradient id="moko-sw-lid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffedb3"/><stop offset="1" stop-color="#f9d95c"/></linearGradient>' +
-              '<pattern id="moko-sw-felt" width="150" height="110" patternUnits="userSpaceOnUse"><rect width="150" height="110" fill="url(#moko-sw-grad)"/><g fill="rgba(198,140,20,0.32)"><circle cx="34" cy="34" r="14"/><circle cx="86" cy="22" r="10"/><circle cx="132" cy="40" r="13"/><circle cx="60" cy="68" r="12"/><circle cx="116" cy="84" r="14"/><circle cx="26" cy="98" r="10"/><circle cx="144" cy="108" r="9"/><circle cx="82" cy="106" r="8"/><circle cx="106" cy="57" r="8"/><circle cx="46" cy="47" r="7"/><circle cx="71" cy="90" r="7"/><circle cx="136" cy="72" r="7"/></g><g fill="rgba(253,222,120,0.85)"><circle cx="30" cy="28" r="13"/><circle cx="82" cy="16" r="9"/><circle cx="128" cy="34" r="12"/><circle cx="56" cy="62" r="11"/><circle cx="112" cy="78" r="13"/><circle cx="22" cy="92" r="9"/><circle cx="140" cy="102" r="8"/><circle cx="78" cy="100" r="7"/><circle cx="102" cy="51" r="7"/><circle cx="42" cy="41" r="6"/><circle cx="67" cy="84" r="6"/><circle cx="132" cy="66" r="6"/></g><g fill="rgba(255,255,255,0.8)"><circle cx="25" cy="22" r="6.5"/><circle cx="77" cy="10" r="4.5"/><circle cx="123" cy="28" r="6"/><circle cx="51" cy="56" r="5.5"/><circle cx="107" cy="72" r="6.5"/><circle cx="17" cy="86" r="4.5"/><circle cx="135" cy="96" r="4"/><circle cx="73" cy="94" r="3.5"/><circle cx="98" cy="46" r="3.5"/><circle cx="38" cy="36" r="3"/><circle cx="63" cy="79" r="3"/><circle cx="128" cy="61" r="3"/></g></pattern>' +
+              '<linearGradient id="moko-sw-grad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="0.55" stop-color="#fdf8ee"/><stop offset="1" stop-color="#f7ecd7"/></linearGradient>' +
+              '<pattern id="moko-sw-felt" width="120" height="90" patternUnits="userSpaceOnUse"><rect width="120" height="90" fill="url(#moko-sw-grad)"/><g fill="#eadfc6" transform="translate(0,3)">' + mokoTufts + '</g><g fill="#ffffff" stroke="#d9c096" stroke-width="2">' + mokoTufts + '</g></pattern>' +
             '</defs>' +
             '<path d="M118 62 C112 30 132 12 148 26 C154 8 182 8 186 28 C202 14 218 32 210 62 Z" fill="#ffffff" stroke="#e8b7c8" stroke-width="3"/>' +
-            '<rect x="10" y="62" width="300" height="118" rx="18" fill="url(#moko-sw-felt)" stroke="#e3b34e" stroke-width="4"/>' +
-            '<rect x="10" y="62" width="300" height="30" rx="15" fill="url(#moko-sw-lid)" stroke="#e3b34e" stroke-width="4"/>' +
-            '<ellipse cx="160" cy="74" rx="72" ry="9" fill="#c99327"/>' +
-            '<ellipse cx="160" cy="72" rx="72" ry="8" fill="#f2c14e"/>' +
-            '<circle cx="42" cy="150" r="5" fill="#f7cf6a" opacity="0.7"/><circle cx="278" cy="150" r="5" fill="#f7cf6a" opacity="0.7"/><circle cx="42" cy="118" r="4" fill="#f7cf6a" opacity="0.5"/><circle cx="278" cy="118" r="4" fill="#f7cf6a" opacity="0.5"/>' +
+            '<rect x="10" y="62" width="300" height="118" rx="18" fill="url(#moko-sw-felt)" stroke="#bfa06a" stroke-width="4"/>' +
+            '<rect x="10" y="62" width="300" height="30" rx="15" fill="url(#moko-sw-felt)" stroke="#bfa06a" stroke-width="4"/>' +
+            '<ellipse cx="160" cy="74" rx="72" ry="9" fill="#a8895a"/>' +
+            '<ellipse cx="160" cy="72" rx="72" ry="8" fill="#d9c096"/>' +
+            '<circle cx="42" cy="150" r="5" fill="#e6d7b8" opacity="0.7"/><circle cx="278" cy="150" r="5" fill="#e6d7b8" opacity="0.7"/><circle cx="42" cy="118" r="4" fill="#e6d7b8" opacity="0.5"/><circle cx="278" cy="118" r="4" fill="#e6d7b8" opacity="0.5"/>' +
             '<text x="160" y="128" text-anchor="middle" font-size="25" font-weight="800" fill="#8a6104" letter-spacing="6">' + T("box4d") + '</text>' +
             '<text x="160" y="154" text-anchor="middle" font-size="13" font-weight="700" fill="#b07f14" letter-spacing="4">TISSUE</text>' +
+            mokoSheep(56) + mokoSheep(264) +
             "</svg>";
         }
         if (def && def.id === "moon") {
