@@ -1429,6 +1429,52 @@
         border: 1px solid #e3cda6;
       }
       .profile-row-current .bg-swatch-mokomoko { width: 54px; height: 34px; border-radius: 9px; flex: none; }
+      /* ---------- 背景「猫の壁紙」 ----------
+         猫をイメージした落ち着いたクリーム色の壁紙。茶色い猫のイラスト
+         4種類（おすわり／丸まって寝る／のび／あおむけ）を、羊の壁紙の
+         羊の顔と同程度の大きさで、260pxタイルの中に行ごとに種類を変えて
+         並べる。猫1匹の大きさはそのままに、間隔だけを横160px→130px・
+         縦80px→65pxに詰めて密度を約1.5倍にしてある。奇数行（1・3行目）と
+         偶数行（2・4行目）で横位置を半間隔（65px）ずらしてあるので、
+         タイルを敷き詰めると1行目と3行目、
+         2行目と4行目の縦位置が綺麗に揃ったひし形（千鳥）配置になり、
+         4行で4種類が一巡する繰り返しになる。明るい背景なので文字は
+         濃い茶系で読みやすく保ち、カード地はほぼ白、枠線は温かい
+         クリーム色にする（ダークモードでもこの配色で固定する） */
+      body[data-bg="cat"] {
+        --bg: #fbf2e2;
+        --bg-dot: transparent;
+        --ink: #4c3826;
+        --ink-soft: #96765a;
+        --card: #fffdf7;
+        --card-line: #f2e2c6;
+        --pink-deep: #d63a72;
+        --pink-soft: #fdeedd;
+        --gold-deep: #b97e0e;
+        --crystal-deep: #14748f;
+        --shadow: 0 10px 24px rgba(176, 128, 74, 0.14);
+        --toast-bg: rgba(76, 56, 38, 0.92);
+        --toast-ink: #fff8ee;
+        background-color: #fbf2e2;
+        background-image:
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 260'%3E%3Cg transform='translate(65 33) scale(0.24) translate(-110 -110)'%3E%3Cpath d='M134 168 Q174 162 166 118' fill='none' stroke='%23b07a45' stroke-width='14' stroke-linecap='round'/%3E%3Cpath d='M157 153 l12 -4 M165 135 l11 -5' stroke='%237d4e2c' stroke-width='3.4' stroke-linecap='round'/%3E%3Cellipse cx='110' cy='140' rx='35' ry='40' fill='%23b07a45'/%3E%3Cellipse cx='110' cy='150' rx='20' ry='27' fill='%23f2e0c4'/%3E%3Cpath d='M78 126 q-4 9 0 18 M142 126 q4 9 0 18' fill='none' stroke='%237d4e2c' stroke-width='3.2' stroke-linecap='round' opacity='.5'/%3E%3Cellipse cx='86' cy='178' rx='13' ry='6.5' fill='%23b07a45'/%3E%3Cellipse cx='134' cy='178' rx='13' ry='6.5' fill='%23b07a45'/%3E%3Cpath d='M83 68 L76 38 Q75 32 81 34 L105 49 Z' fill='%23b07a45'/%3E%3Cpath d='M137 68 L144 38 Q145 32 139 34 L115 49 Z' fill='%23b07a45'/%3E%3Cpath d='M85 60 L81 44 L99 53 Z' fill='%23f2a0b5'/%3E%3Cpath d='M135 60 L139 44 L121 53 Z' fill='%23f2a0b5'/%3E%3Ccircle cx='110' cy='88' r='31' fill='%23b07a45'/%3E%3Cpath d='M110 60 v9 M99 62 v7 M121 62 v7' stroke='%237d4e2c' stroke-width='3.4' stroke-linecap='round'/%3E%3Cpath d='M91 89 q6 -6 12 0 M117 89 q6 -6 12 0' fill='none' stroke='%234a2f1b' stroke-width='3.4' stroke-linecap='round'/%3E%3Cellipse cx='110' cy='101' rx='11' ry='8' fill='%23f2e0c4'/%3E%3Cpath d='M105.5 97 h9 l-4.5 5.5 z' fill='%23e2688a'/%3E%3Cpath d='M110 103 q-2 4.5 -6.5 3.8 M110 103 q2 4.5 6.5 3.8' fill='none' stroke='%234a2f1b' stroke-width='2.4' stroke-linecap='round'/%3E%3Ccircle cx='87' cy='100' r='5' fill='%23f2a0b5' opacity='.8'/%3E%3Ccircle cx='133' cy='100' r='5' fill='%23f2a0b5' opacity='.8'/%3E%3Cpath d='M82 97 L60 92 M82 103 L62 105 M138 97 L160 92 M138 103 L158 105' stroke='%237d4e2c' stroke-width='2' stroke-linecap='round' opacity='.6'/%3E%3C/g%3E%3Cg transform='translate(195 33) scale(0.24) translate(-110 -110)'%3E%3Cpath d='M134 168 Q174 162 166 118' fill='none' stroke='%23b07a45' stroke-width='14' stroke-linecap='round'/%3E%3Cpath d='M157 153 l12 -4 M165 135 l11 -5' stroke='%237d4e2c' stroke-width='3.4' stroke-linecap='round'/%3E%3Cellipse cx='110' cy='140' rx='35' ry='40' fill='%23b07a45'/%3E%3Cellipse cx='110' cy='150' rx='20' ry='27' fill='%23f2e0c4'/%3E%3Cpath d='M78 126 q-4 9 0 18 M142 126 q4 9 0 18' fill='none' stroke='%237d4e2c' stroke-width='3.2' stroke-linecap='round' opacity='.5'/%3E%3Cellipse cx='86' cy='178' rx='13' ry='6.5' fill='%23b07a45'/%3E%3Cellipse cx='134' cy='178' rx='13' ry='6.5' fill='%23b07a45'/%3E%3Cpath d='M83 68 L76 38 Q75 32 81 34 L105 49 Z' fill='%23b07a45'/%3E%3Cpath d='M137 68 L144 38 Q145 32 139 34 L115 49 Z' fill='%23b07a45'/%3E%3Cpath d='M85 60 L81 44 L99 53 Z' fill='%23f2a0b5'/%3E%3Cpath d='M135 60 L139 44 L121 53 Z' fill='%23f2a0b5'/%3E%3Ccircle cx='110' cy='88' r='31' fill='%23b07a45'/%3E%3Cpath d='M110 60 v9 M99 62 v7 M121 62 v7' stroke='%237d4e2c' stroke-width='3.4' stroke-linecap='round'/%3E%3Cpath d='M91 89 q6 -6 12 0 M117 89 q6 -6 12 0' fill='none' stroke='%234a2f1b' stroke-width='3.4' stroke-linecap='round'/%3E%3Cellipse cx='110' cy='101' rx='11' ry='8' fill='%23f2e0c4'/%3E%3Cpath d='M105.5 97 h9 l-4.5 5.5 z' fill='%23e2688a'/%3E%3Cpath d='M110 103 q-2 4.5 -6.5 3.8 M110 103 q2 4.5 6.5 3.8' fill='none' stroke='%234a2f1b' stroke-width='2.4' stroke-linecap='round'/%3E%3Ccircle cx='87' cy='100' r='5' fill='%23f2a0b5' opacity='.8'/%3E%3Ccircle cx='133' cy='100' r='5' fill='%23f2a0b5' opacity='.8'/%3E%3Cpath d='M82 97 L60 92 M82 103 L62 105 M138 97 L160 92 M138 103 L158 105' stroke='%237d4e2c' stroke-width='2' stroke-linecap='round' opacity='.6'/%3E%3C/g%3E%3Cg transform='translate(0 98) scale(0.24) translate(-110 -110)'%3E%3Ccircle cx='110' cy='116' r='47' fill='%23b07a45'/%3E%3Cpath d='M82 82 q5 10 1 20 M110 74 q6 10 2 22 M138 82 q5 10 1 20' fill='none' stroke='%237d4e2c' stroke-width='4' stroke-linecap='round' opacity='.5'/%3E%3Cpath d='M64 148 Q110 180 156 148' fill='none' stroke='%237d4e2c' stroke-width='15' stroke-linecap='round'/%3E%3Cpath d='M64 148 Q110 180 156 148' fill='none' stroke='%23b07a45' stroke-width='10' stroke-linecap='round'/%3E%3Cpath d='M92 165 l3 -9 M122 166 l3 -9' stroke='%237d4e2c' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M88 120 L70 98 Q67 92 74 93 L100 106 Z' fill='%239c6a36'/%3E%3Cpath d='M132 120 L150 98 Q153 92 146 93 L120 106 Z' fill='%239c6a36'/%3E%3Cpath d='M86 110 L78 100 L95 106 Z' fill='%23f2a0b5'/%3E%3Cpath d='M134 110 L142 100 L125 106 Z' fill='%23f2a0b5'/%3E%3Ccircle cx='110' cy='138' r='25' fill='%23b07a45'/%3E%3Cpath d='M89 153 Q110 165 131 153' fill='none' stroke='%237d4e2c' stroke-width='3' stroke-linecap='round' opacity='.35'/%3E%3Cpath d='M93 139 q5 -5 10 0 M117 139 q5 -5 10 0' fill='none' stroke='%234a2f1b' stroke-width='3.2' stroke-linecap='round'/%3E%3Cpath d='M106 148 h8 l-4 5 z' fill='%23e2688a'/%3E%3Ccircle cx='90' cy='148' r='4.4' fill='%23f2a0b5' opacity='.8'/%3E%3Ccircle cx='130' cy='148' r='4.4' fill='%23f2a0b5' opacity='.8'/%3E%3Cellipse cx='74' cy='156' rx='10' ry='5.5' fill='%23b07a45'/%3E%3C/g%3E%3Cg transform='translate(130 98) scale(0.24) translate(-110 -110)'%3E%3Ccircle cx='110' cy='116' r='47' fill='%23b07a45'/%3E%3Cpath d='M82 82 q5 10 1 20 M110 74 q6 10 2 22 M138 82 q5 10 1 20' fill='none' stroke='%237d4e2c' stroke-width='4' stroke-linecap='round' opacity='.5'/%3E%3Cpath d='M64 148 Q110 180 156 148' fill='none' stroke='%237d4e2c' stroke-width='15' stroke-linecap='round'/%3E%3Cpath d='M64 148 Q110 180 156 148' fill='none' stroke='%23b07a45' stroke-width='10' stroke-linecap='round'/%3E%3Cpath d='M92 165 l3 -9 M122 166 l3 -9' stroke='%237d4e2c' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M88 120 L70 98 Q67 92 74 93 L100 106 Z' fill='%239c6a36'/%3E%3Cpath d='M132 120 L150 98 Q153 92 146 93 L120 106 Z' fill='%239c6a36'/%3E%3Cpath d='M86 110 L78 100 L95 106 Z' fill='%23f2a0b5'/%3E%3Cpath d='M134 110 L142 100 L125 106 Z' fill='%23f2a0b5'/%3E%3Ccircle cx='110' cy='138' r='25' fill='%23b07a45'/%3E%3Cpath d='M89 153 Q110 165 131 153' fill='none' stroke='%237d4e2c' stroke-width='3' stroke-linecap='round' opacity='.35'/%3E%3Cpath d='M93 139 q5 -5 10 0 M117 139 q5 -5 10 0' fill='none' stroke='%234a2f1b' stroke-width='3.2' stroke-linecap='round'/%3E%3Cpath d='M106 148 h8 l-4 5 z' fill='%23e2688a'/%3E%3Ccircle cx='90' cy='148' r='4.4' fill='%23f2a0b5' opacity='.8'/%3E%3Ccircle cx='130' cy='148' r='4.4' fill='%23f2a0b5' opacity='.8'/%3E%3Cellipse cx='74' cy='156' rx='10' ry='5.5' fill='%23b07a45'/%3E%3C/g%3E%3Cg transform='translate(260 98) scale(0.24) translate(-110 -110)'%3E%3Ccircle cx='110' cy='116' r='47' fill='%23b07a45'/%3E%3Cpath d='M82 82 q5 10 1 20 M110 74 q6 10 2 22 M138 82 q5 10 1 20' fill='none' stroke='%237d4e2c' stroke-width='4' stroke-linecap='round' opacity='.5'/%3E%3Cpath d='M64 148 Q110 180 156 148' fill='none' stroke='%237d4e2c' stroke-width='15' stroke-linecap='round'/%3E%3Cpath d='M64 148 Q110 180 156 148' fill='none' stroke='%23b07a45' stroke-width='10' stroke-linecap='round'/%3E%3Cpath d='M92 165 l3 -9 M122 166 l3 -9' stroke='%237d4e2c' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M88 120 L70 98 Q67 92 74 93 L100 106 Z' fill='%239c6a36'/%3E%3Cpath d='M132 120 L150 98 Q153 92 146 93 L120 106 Z' fill='%239c6a36'/%3E%3Cpath d='M86 110 L78 100 L95 106 Z' fill='%23f2a0b5'/%3E%3Cpath d='M134 110 L142 100 L125 106 Z' fill='%23f2a0b5'/%3E%3Ccircle cx='110' cy='138' r='25' fill='%23b07a45'/%3E%3Cpath d='M89 153 Q110 165 131 153' fill='none' stroke='%237d4e2c' stroke-width='3' stroke-linecap='round' opacity='.35'/%3E%3Cpath d='M93 139 q5 -5 10 0 M117 139 q5 -5 10 0' fill='none' stroke='%234a2f1b' stroke-width='3.2' stroke-linecap='round'/%3E%3Cpath d='M106 148 h8 l-4 5 z' fill='%23e2688a'/%3E%3Ccircle cx='90' cy='148' r='4.4' fill='%23f2a0b5' opacity='.8'/%3E%3Ccircle cx='130' cy='148' r='4.4' fill='%23f2a0b5' opacity='.8'/%3E%3Cellipse cx='74' cy='156' rx='10' ry='5.5' fill='%23b07a45'/%3E%3C/g%3E%3Cg transform='translate(65 163) scale(0.24) translate(-110 -110)'%3E%3Cpath d='M162 108 Q192 100 186 64' fill='none' stroke='%23b07a45' stroke-width='12' stroke-linecap='round'/%3E%3Cpath d='M179 85 l11 -3 M185 70 l10 -4' stroke='%237d4e2c' stroke-width='3' stroke-linecap='round'/%3E%3Crect x='40' y='137' width='42' height='11' rx='5.5' fill='%239c6a36'/%3E%3Crect x='32' y='124' width='48' height='11' rx='5.5' fill='%23b07a45'/%3E%3Cellipse cx='114' cy='116' rx='57' ry='23' fill='%23b07a45'/%3E%3Cellipse cx='112' cy='126' rx='42' ry='12' fill='%23f2e0c4' opacity='.55'/%3E%3Cpath d='M96 98 q4 7 1 13 M118 96 q4 7 1 13 M140 100 q4 7 1 13' fill='none' stroke='%237d4e2c' stroke-width='3.6' stroke-linecap='round' opacity='.55'/%3E%3Cellipse cx='160' cy='132' rx='15' ry='9' fill='%23b07a45'/%3E%3Cpath d='M35 84 L28 58 Q27 52 33 54 L51 68 Z' fill='%23b07a45'/%3E%3Cpath d='M63 80 L74 55 Q76 49 81 53 L82 74 Z' fill='%23b07a45'/%3E%3Cpath d='M37 76 L33 62 L47 69 Z' fill='%23f2a0b5'/%3E%3Cpath d='M66 72 L73 60 L78 71 Z' fill='%23f2a0b5'/%3E%3Ccircle cx='54' cy='100' r='22' fill='%23b07a45'/%3E%3Cpath d='M54 79 v7 M45 81 v5 M63 81 v5' stroke='%237d4e2c' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M38 101 q5 -5 10 0 M58 101 q5 -5 10 0' fill='none' stroke='%234a2f1b' stroke-width='3.2' stroke-linecap='round'/%3E%3Cpath d='M50.5 108 h7 l-3.5 4.5 z' fill='%23e2688a'/%3E%3Ccircle cx='37' cy='109' r='3.8' fill='%23f2a0b5' opacity='.8'/%3E%3Ccircle cx='71' cy='109' r='3.8' fill='%23f2a0b5' opacity='.8'/%3E%3C/g%3E%3Cg transform='translate(195 163) scale(0.24) translate(-110 -110)'%3E%3Cpath d='M162 108 Q192 100 186 64' fill='none' stroke='%23b07a45' stroke-width='12' stroke-linecap='round'/%3E%3Cpath d='M179 85 l11 -3 M185 70 l10 -4' stroke='%237d4e2c' stroke-width='3' stroke-linecap='round'/%3E%3Crect x='40' y='137' width='42' height='11' rx='5.5' fill='%239c6a36'/%3E%3Crect x='32' y='124' width='48' height='11' rx='5.5' fill='%23b07a45'/%3E%3Cellipse cx='114' cy='116' rx='57' ry='23' fill='%23b07a45'/%3E%3Cellipse cx='112' cy='126' rx='42' ry='12' fill='%23f2e0c4' opacity='.55'/%3E%3Cpath d='M96 98 q4 7 1 13 M118 96 q4 7 1 13 M140 100 q4 7 1 13' fill='none' stroke='%237d4e2c' stroke-width='3.6' stroke-linecap='round' opacity='.55'/%3E%3Cellipse cx='160' cy='132' rx='15' ry='9' fill='%23b07a45'/%3E%3Cpath d='M35 84 L28 58 Q27 52 33 54 L51 68 Z' fill='%23b07a45'/%3E%3Cpath d='M63 80 L74 55 Q76 49 81 53 L82 74 Z' fill='%23b07a45'/%3E%3Cpath d='M37 76 L33 62 L47 69 Z' fill='%23f2a0b5'/%3E%3Cpath d='M66 72 L73 60 L78 71 Z' fill='%23f2a0b5'/%3E%3Ccircle cx='54' cy='100' r='22' fill='%23b07a45'/%3E%3Cpath d='M54 79 v7 M45 81 v5 M63 81 v5' stroke='%237d4e2c' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M38 101 q5 -5 10 0 M58 101 q5 -5 10 0' fill='none' stroke='%234a2f1b' stroke-width='3.2' stroke-linecap='round'/%3E%3Cpath d='M50.5 108 h7 l-3.5 4.5 z' fill='%23e2688a'/%3E%3Ccircle cx='37' cy='109' r='3.8' fill='%23f2a0b5' opacity='.8'/%3E%3Ccircle cx='71' cy='109' r='3.8' fill='%23f2a0b5' opacity='.8'/%3E%3C/g%3E%3Cg transform='translate(0 228) scale(0.24) translate(-110 -110)'%3E%3Cpath d='M144 158 Q172 152 166 124' fill='none' stroke='%23b07a45' stroke-width='11' stroke-linecap='round'/%3E%3Cpath d='M158 142 l10 -3' stroke='%237d4e2c' stroke-width='3' stroke-linecap='round'/%3E%3Cellipse cx='110' cy='124' rx='39' ry='43' fill='%23b07a45'/%3E%3Cellipse cx='110' cy='128' rx='25' ry='31' fill='%23f2e0c4'/%3E%3Cellipse cx='79' cy='157' rx='12' ry='8' fill='%23b07a45' transform='rotate(-24 79 157)'/%3E%3Cellipse cx='141' cy='157' rx='12' ry='8' fill='%23b07a45' transform='rotate(24 141 157)'/%3E%3Cellipse cx='76' cy='158' rx='5' ry='3.2' fill='%23f2a0b5' transform='rotate(-24 76 158)'/%3E%3Cellipse cx='144' cy='158' rx='5' ry='3.2' fill='%23f2a0b5' transform='rotate(24 144 158)'/%3E%3Cellipse cx='82' cy='94' rx='11' ry='16' fill='%23b07a45' transform='rotate(18 82 94)'/%3E%3Cellipse cx='138' cy='94' rx='11' ry='16' fill='%23b07a45' transform='rotate(-18 138 94)'/%3E%3Cellipse cx='80' cy='87' rx='4' ry='6.2' fill='%23f2a0b5' transform='rotate(18 80 87)'/%3E%3Cellipse cx='140' cy='87' rx='4' ry='6.2' fill='%23f2a0b5' transform='rotate(-18 140 87)'/%3E%3Cpath d='M86 52 L80 26 Q79 20 85 22 L104 35 Z' fill='%23b07a45'/%3E%3Cpath d='M134 52 L140 26 Q141 20 135 22 L116 35 Z' fill='%23b07a45'/%3E%3Cpath d='M87 44 L84 31 L98 38 Z' fill='%23f2a0b5'/%3E%3Cpath d='M133 44 L136 31 L122 38 Z' fill='%23f2a0b5'/%3E%3Ccircle cx='110' cy='62' r='25' fill='%23b07a45'/%3E%3Cpath d='M110 40 v8 M100 42 v6 M120 42 v6' stroke='%237d4e2c' stroke-width='3.2' stroke-linecap='round'/%3E%3Cpath d='M93 62 q5 -5 10 0 M117 62 q5 -5 10 0' fill='none' stroke='%234a2f1b' stroke-width='3.2' stroke-linecap='round'/%3E%3Cpath d='M106 70 h8 l-4 5 z' fill='%23e2688a'/%3E%3Ccircle cx='110' cy='82' r='3.6' fill='%234a2f1b'/%3E%3Ccircle cx='91' cy='72' r='4.4' fill='%23f2a0b5' opacity='.8'/%3E%3Ccircle cx='129' cy='72' r='4.4' fill='%23f2a0b5' opacity='.8'/%3E%3C/g%3E%3Cg transform='translate(130 228) scale(0.24) translate(-110 -110)'%3E%3Cpath d='M144 158 Q172 152 166 124' fill='none' stroke='%23b07a45' stroke-width='11' stroke-linecap='round'/%3E%3Cpath d='M158 142 l10 -3' stroke='%237d4e2c' stroke-width='3' stroke-linecap='round'/%3E%3Cellipse cx='110' cy='124' rx='39' ry='43' fill='%23b07a45'/%3E%3Cellipse cx='110' cy='128' rx='25' ry='31' fill='%23f2e0c4'/%3E%3Cellipse cx='79' cy='157' rx='12' ry='8' fill='%23b07a45' transform='rotate(-24 79 157)'/%3E%3Cellipse cx='141' cy='157' rx='12' ry='8' fill='%23b07a45' transform='rotate(24 141 157)'/%3E%3Cellipse cx='76' cy='158' rx='5' ry='3.2' fill='%23f2a0b5' transform='rotate(-24 76 158)'/%3E%3Cellipse cx='144' cy='158' rx='5' ry='3.2' fill='%23f2a0b5' transform='rotate(24 144 158)'/%3E%3Cellipse cx='82' cy='94' rx='11' ry='16' fill='%23b07a45' transform='rotate(18 82 94)'/%3E%3Cellipse cx='138' cy='94' rx='11' ry='16' fill='%23b07a45' transform='rotate(-18 138 94)'/%3E%3Cellipse cx='80' cy='87' rx='4' ry='6.2' fill='%23f2a0b5' transform='rotate(18 80 87)'/%3E%3Cellipse cx='140' cy='87' rx='4' ry='6.2' fill='%23f2a0b5' transform='rotate(-18 140 87)'/%3E%3Cpath d='M86 52 L80 26 Q79 20 85 22 L104 35 Z' fill='%23b07a45'/%3E%3Cpath d='M134 52 L140 26 Q141 20 135 22 L116 35 Z' fill='%23b07a45'/%3E%3Cpath d='M87 44 L84 31 L98 38 Z' fill='%23f2a0b5'/%3E%3Cpath d='M133 44 L136 31 L122 38 Z' fill='%23f2a0b5'/%3E%3Ccircle cx='110' cy='62' r='25' fill='%23b07a45'/%3E%3Cpath d='M110 40 v8 M100 42 v6 M120 42 v6' stroke='%237d4e2c' stroke-width='3.2' stroke-linecap='round'/%3E%3Cpath d='M93 62 q5 -5 10 0 M117 62 q5 -5 10 0' fill='none' stroke='%234a2f1b' stroke-width='3.2' stroke-linecap='round'/%3E%3Cpath d='M106 70 h8 l-4 5 z' fill='%23e2688a'/%3E%3Ccircle cx='110' cy='82' r='3.6' fill='%234a2f1b'/%3E%3Ccircle cx='91' cy='72' r='4.4' fill='%23f2a0b5' opacity='.8'/%3E%3Ccircle cx='129' cy='72' r='4.4' fill='%23f2a0b5' opacity='.8'/%3E%3C/g%3E%3Cg transform='translate(260 228) scale(0.24) translate(-110 -110)'%3E%3Cpath d='M144 158 Q172 152 166 124' fill='none' stroke='%23b07a45' stroke-width='11' stroke-linecap='round'/%3E%3Cpath d='M158 142 l10 -3' stroke='%237d4e2c' stroke-width='3' stroke-linecap='round'/%3E%3Cellipse cx='110' cy='124' rx='39' ry='43' fill='%23b07a45'/%3E%3Cellipse cx='110' cy='128' rx='25' ry='31' fill='%23f2e0c4'/%3E%3Cellipse cx='79' cy='157' rx='12' ry='8' fill='%23b07a45' transform='rotate(-24 79 157)'/%3E%3Cellipse cx='141' cy='157' rx='12' ry='8' fill='%23b07a45' transform='rotate(24 141 157)'/%3E%3Cellipse cx='76' cy='158' rx='5' ry='3.2' fill='%23f2a0b5' transform='rotate(-24 76 158)'/%3E%3Cellipse cx='144' cy='158' rx='5' ry='3.2' fill='%23f2a0b5' transform='rotate(24 144 158)'/%3E%3Cellipse cx='82' cy='94' rx='11' ry='16' fill='%23b07a45' transform='rotate(18 82 94)'/%3E%3Cellipse cx='138' cy='94' rx='11' ry='16' fill='%23b07a45' transform='rotate(-18 138 94)'/%3E%3Cellipse cx='80' cy='87' rx='4' ry='6.2' fill='%23f2a0b5' transform='rotate(18 80 87)'/%3E%3Cellipse cx='140' cy='87' rx='4' ry='6.2' fill='%23f2a0b5' transform='rotate(-18 140 87)'/%3E%3Cpath d='M86 52 L80 26 Q79 20 85 22 L104 35 Z' fill='%23b07a45'/%3E%3Cpath d='M134 52 L140 26 Q141 20 135 22 L116 35 Z' fill='%23b07a45'/%3E%3Cpath d='M87 44 L84 31 L98 38 Z' fill='%23f2a0b5'/%3E%3Cpath d='M133 44 L136 31 L122 38 Z' fill='%23f2a0b5'/%3E%3Ccircle cx='110' cy='62' r='25' fill='%23b07a45'/%3E%3Cpath d='M110 40 v8 M100 42 v6 M120 42 v6' stroke='%237d4e2c' stroke-width='3.2' stroke-linecap='round'/%3E%3Cpath d='M93 62 q5 -5 10 0 M117 62 q5 -5 10 0' fill='none' stroke='%234a2f1b' stroke-width='3.2' stroke-linecap='round'/%3E%3Cpath d='M106 70 h8 l-4 5 z' fill='%23e2688a'/%3E%3Ccircle cx='110' cy='82' r='3.6' fill='%234a2f1b'/%3E%3Ccircle cx='91' cy='72' r='4.4' fill='%23f2a0b5' opacity='.8'/%3E%3Ccircle cx='129' cy='72' r='4.4' fill='%23f2a0b5' opacity='.8'/%3E%3C/g%3E%3C/svg%3E"),
+          linear-gradient(168deg, #fefaf1 0%, #fbf2e2 55%, #f7ead3 100%);
+        background-size: 260px 260px, 100% 100%;
+        background-position: 50% 0, 0 0;
+      }
+      /* 背景スウォッチ「猫」（プロフィール行・変更画面で共用。
+         小さな枠の中におすわり猫が1匹見えるよう、猫1匹だけのデータURIを敷く） */
+      .bg-swatch-cat {
+        background-color: #fbf2e2;
+        background-image:
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 220'%3E%3Cpath d='M134 168 Q174 162 166 118' fill='none' stroke='%23b07a45' stroke-width='14' stroke-linecap='round'/%3E%3Cpath d='M157 153 l12 -4 M165 135 l11 -5' stroke='%237d4e2c' stroke-width='3.4' stroke-linecap='round'/%3E%3Cellipse cx='110' cy='140' rx='35' ry='40' fill='%23b07a45'/%3E%3Cellipse cx='110' cy='150' rx='20' ry='27' fill='%23f2e0c4'/%3E%3Cpath d='M78 126 q-4 9 0 18 M142 126 q4 9 0 18' fill='none' stroke='%237d4e2c' stroke-width='3.2' stroke-linecap='round' opacity='.5'/%3E%3Cellipse cx='86' cy='178' rx='13' ry='6.5' fill='%23b07a45'/%3E%3Cellipse cx='134' cy='178' rx='13' ry='6.5' fill='%23b07a45'/%3E%3Cpath d='M83 68 L76 38 Q75 32 81 34 L105 49 Z' fill='%23b07a45'/%3E%3Cpath d='M137 68 L144 38 Q145 32 139 34 L115 49 Z' fill='%23b07a45'/%3E%3Cpath d='M85 60 L81 44 L99 53 Z' fill='%23f2a0b5'/%3E%3Cpath d='M135 60 L139 44 L121 53 Z' fill='%23f2a0b5'/%3E%3Ccircle cx='110' cy='88' r='31' fill='%23b07a45'/%3E%3Cpath d='M110 60 v9 M99 62 v7 M121 62 v7' stroke='%237d4e2c' stroke-width='3.4' stroke-linecap='round'/%3E%3Cpath d='M91 89 q6 -6 12 0 M117 89 q6 -6 12 0' fill='none' stroke='%234a2f1b' stroke-width='3.4' stroke-linecap='round'/%3E%3Cellipse cx='110' cy='101' rx='11' ry='8' fill='%23f2e0c4'/%3E%3Cpath d='M105.5 97 h9 l-4.5 5.5 z' fill='%23e2688a'/%3E%3Cpath d='M110 103 q-2 4.5 -6.5 3.8 M110 103 q2 4.5 6.5 3.8' fill='none' stroke='%234a2f1b' stroke-width='2.4' stroke-linecap='round'/%3E%3Ccircle cx='87' cy='100' r='5' fill='%23f2a0b5' opacity='.8'/%3E%3Ccircle cx='133' cy='100' r='5' fill='%23f2a0b5' opacity='.8'/%3E%3Cpath d='M82 97 L60 92 M82 103 L62 105 M138 97 L160 92 M138 103 L158 105' stroke='%237d4e2c' stroke-width='2' stroke-linecap='round' opacity='.6'/%3E%3C/svg%3E"),
+          linear-gradient(168deg, #fefaf1 0%, #f7ead3 100%);
+        background-size: 56px 56px, cover;
+        background-position: center, center;
+        border: 1px solid #e8d3ae;
+      }
+      .profile-row-current .bg-swatch-cat { width: 54px; height: 34px; border-radius: 9px; flex: none; }
+
 
       /* ---------- 箱スキン「もこもこの扉」 ----------
          形は他のスキンと同じ通常のティッシュ箱（.skin-body / .skin-lid）にし、
@@ -1466,6 +1512,37 @@
       body[data-skin="mokomoko"] .box-svg .moko-sheep .sf-face { fill: #7a5c48; }
       body[data-skin="mokomoko"] .box-svg .moko-sheep .sf-wool circle { fill: #ffffff; stroke: #d9c096; }
       body[data-skin="mokomoko"] .box-svg .moko-sheep .sf-cheek { fill: #f7a8bc; }
+      /* ---------- 箱スキン「猫のティッシュ箱」 ----------
+         形は他のスキンと同じ通常のティッシュ箱（.skin-body / .skin-lid）にし、
+         表面はデフォルメした可愛い猫の毛皮の質感にする：柔らかい茶色の
+         グラデーションの地に、大きめでゆるい毛束の模様と薄いトラ柄程度の
+         シンプルでポップなパターン（body 直下の隠しSVG定義 #cat-fur）を
+         本体とふたに敷く。装飾は、取り出し口（スロット）の左右に立つ猫耳
+         （.neko-ears）と、箱の左右の端からピョコっと跳ねた小さな毛のハネ
+         （.neko-tuft）だけにし、正面の文字には被らない配置にする。
+         箱の形・大きさ・ティッシュの出る位置は他スキンと完全に同じ */
+      body[data-skin="cat"] .skin-body { fill: url("#cat-fur"); stroke: #7d4e2c; stroke-width: 2.4; }
+      body[data-skin="cat"] .skin-lid { fill: url("#cat-fur"); stroke: #7d4e2c; stroke-width: 2.4; }
+      /* タイトル画面の箱は viewBox の座標系が小さい分、線の太さを座標に合わせて調整する */
+      body[data-skin="cat"] .title-box-art .skin-body,
+      body[data-skin="cat"] .title-box-art .skin-lid { stroke-width: 1.4; }
+      body[data-skin="cat"] .skin-slot { fill: #5d3a1e; }
+      /* ゲーム画面の箱：取り出し口内側の楕円・飾りの丸は毛皮の濃い茶に合わせ、
+         文字は茶色い地でも読めるクリーム色にする */
+      body[data-skin="cat"] .box-svg ellipse:not(.skin-slot) { fill: #6e4525; }
+      body[data-skin="cat"] .box-svg circle { fill: #e9cf9f; }
+      body[data-skin="cat"] .box-svg text { fill: #fff7ea; }
+      body[data-skin="cat"] .box-svg text + text { fill: #f3ddba; }
+      body[data-skin="cat"] .title-box-art text { fill: #fff7ea; }
+      /* スロット左右の猫耳と、箱の左右端の毛のハネ：猫スキンのときだけ表示する。
+         どちらも path だけで描くので、ゲーム画面の箱の汎用ルール
+         （楕円・丸の一律塗り）には影響されない */
+      .neko-ears, .neko-tuft { display: none; }
+      body[data-skin="cat"] .neko-ears, body[data-skin="cat"] .neko-tuft { display: block; }
+      .neko-ears .ne-ear { fill: #bd8550; stroke: #7d4e2c; stroke-width: 2.6; stroke-linejoin: round; }
+      .neko-ears .ne-earin { fill: #f6c1cf; }
+      .neko-tuft .nt-tuft { fill: #c69055; stroke: #7d4e2c; stroke-width: 2.4; stroke-linejoin: round; }
+
 
       /* ---------- 背景「宇宙の背景」 ----------
          デフォルト背景の点々模様を星々に変えたような、宇宙を表現する全画面背景。
@@ -2133,6 +2210,45 @@
             <circle cx="88" cy="-6" r="12" /><circle cx="114" cy="-2" r="9" />
           </g>
         </pattern>
+        <!-- 箱スキン「猫のティッシュ箱」用の塗り定義（デフォルメした可愛い猫の
+             毛皮の質感：柔らかい茶色のグラデーションの地に、やわらかい色むらと
+             薄いトラ柄の短いカーブ、大きめでゆるい毛束の波形模様を重ねた、
+             シンプルでポップな表現。細かい毛流れストロークは使わない）。
+             body[data-skin="cat"] のとき CSS の fill: url(...) から参照される -->
+        <linearGradient id="cat-fur-grad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#d29c61" />
+          <stop offset="0.55" stop-color="#bd8550" />
+          <stop offset="1" stop-color="#a26c39" />
+        </linearGradient>
+        <pattern id="cat-fur" width="120" height="84" patternUnits="userSpaceOnUse">
+          <rect width="120" height="84" fill="url(#cat-fur-grad)" />
+          <g fill="rgba(255,231,196,0.16)">
+            <ellipse cx="30" cy="22" rx="20" ry="10" />
+            <ellipse cx="92" cy="58" rx="22" ry="11" />
+            <ellipse cx="66" cy="8" rx="14" ry="7" />
+          </g>
+          <g fill="rgba(122,74,32,0.10)">
+            <ellipse cx="78" cy="30" rx="18" ry="9" />
+            <ellipse cx="16" cy="64" rx="18" ry="9" />
+            <ellipse cx="112" cy="76" rx="14" ry="7" />
+          </g>
+          <g fill="none" stroke="rgba(122,74,32,0.20)" stroke-width="5" stroke-linecap="round">
+            <path d="M96 10 q5 9 1 18" />
+            <path d="M38 44 q5 9 1 18" />
+            <path d="M64 66 q5 8 1 15" />
+          </g>
+          <g fill="none" stroke="rgba(133,84,38,0.30)" stroke-width="3.4" stroke-linecap="round">
+            <path d="M12 34 q6 -10 12 0 q6 -10 12 0" />
+            <path d="M58 40 q6 -10 12 0 q6 -10 12 0" />
+            <path d="M84 66 q6 -10 12 0" />
+            <path d="M8 74 q6 -9 12 0" />
+          </g>
+          <g fill="none" stroke="rgba(255,236,205,0.38)" stroke-width="3.2" stroke-linecap="round">
+            <path d="M44 14 q6 -9 12 0 q6 -9 12 0" />
+            <path d="M24 54 q6 -9 12 0" />
+            <path d="M92 44 q6 -9 12 0 q6 -9 12 0" />
+          </g>
+        </pattern>
       </defs>
     </svg>
     <div class="app">
@@ -2180,6 +2296,20 @@
               <path class="sf-line" d="M-3.5 13 q3.5 3.5 7 0" stroke-width="2.6"/>
               <circle class="sf-cheek" cx="-11" cy="10" r="4"/>
               <circle class="sf-cheek" cx="11" cy="10" r="4"/>
+            </g>
+            <g class="neko-tuft" aria-hidden="true">
+              <path class="nt-tuft" transform="translate(19,62) scale(0.6)" d="M2 -10 L-11 -5 L-3 0 L-12 5 L-2 9 L-7 15 L2 12 Z"/>
+              <path class="nt-tuft" transform="translate(151,62) scale(-0.6,0.6)" d="M2 -10 L-11 -5 L-3 0 L-12 5 L-2 9 L-7 15 L2 12 Z"/>
+            </g>
+            <g class="neko-ears" aria-hidden="true">
+              <g transform="translate(45,42) rotate(-10) scale(0.55)">
+                <path class="ne-ear" d="M-14 12 C-13 0 -8 -12 -2 -22 C0 -25 3 -25 5 -21 C10 -11 14 0 14 12 C8 15 -8 15 -14 12 Z"/>
+                <path class="ne-earin" d="M-8 9 C-7 2 -4 -6 0 -13 C3 -6 7 2 8 9 C4 11 -4 11 -8 9 Z"/>
+              </g>
+              <g transform="translate(125,42) rotate(10) scale(0.55)">
+                <path class="ne-ear" d="M-14 12 C-13 0 -8 -12 -2 -22 C0 -25 3 -25 5 -21 C10 -11 14 0 14 12 C8 15 -8 15 -14 12 Z"/>
+                <path class="ne-earin" d="M-8 9 C-7 2 -4 -6 0 -13 C3 -6 7 2 8 9 C4 11 -4 11 -8 9 Z"/>
+              </g>
             </g>
           </svg>
         </button>
@@ -2246,6 +2376,20 @@
                 <path class="sf-line" d="M-3.5 13 q3.5 3.5 7 0" stroke-width="2.6"/>
                 <circle class="sf-cheek" cx="-11" cy="10" r="4"/>
                 <circle class="sf-cheek" cx="11" cy="10" r="4"/>
+              </g>
+              <g class="neko-tuft" aria-hidden="true">
+                <path class="nt-tuft" transform="translate(12,118)" d="M2 -10 L-11 -5 L-3 0 L-12 5 L-2 9 L-7 15 L2 12 Z"/>
+                <path class="nt-tuft" transform="translate(308,118) scale(-1,1)" d="M2 -10 L-11 -5 L-3 0 L-12 5 L-2 9 L-7 15 L2 12 Z"/>
+              </g>
+              <g class="neko-ears" aria-hidden="true">
+                <g transform="translate(68,44) rotate(-10)">
+                  <path class="ne-ear" d="M-14 12 C-13 0 -8 -12 -2 -22 C0 -25 3 -25 5 -21 C10 -11 14 0 14 12 C8 15 -8 15 -14 12 Z"/>
+                  <path class="ne-earin" d="M-8 9 C-7 2 -4 -6 0 -13 C3 -6 7 2 8 9 C4 11 -4 11 -8 9 Z"/>
+                </g>
+                <g transform="translate(252,44) rotate(10)">
+                  <path class="ne-ear" d="M-14 12 C-13 0 -8 -12 -2 -22 C0 -25 3 -25 5 -21 C10 -11 14 0 14 12 C8 15 -8 15 -14 12 Z"/>
+                  <path class="ne-earin" d="M-8 9 C-7 2 -4 -6 0 -13 C3 -6 7 2 8 9 C4 11 -4 11 -8 9 Z"/>
+                </g>
               </g>
             </svg>
           </div>
@@ -2547,6 +2691,13 @@
           <textarea class="code-box" id="code-in" rows="3" data-i18n-ph="codeInPh" placeholder="復元したいコードをここに貼り付け" data-i18n-aria="codeInAria" aria-label="復元用コードの貼り付け欄" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
           <button class="backup-btn sub" id="btn-code-restore" type="button" data-i18n="restoreBtn">このコードで復元する</button>
           <p class="backup-msg" id="backup-msg" role="status"></p>
+        </div>
+        <div class="backup-zone">
+          <h3 class="backup-title" data-i18n="redeemTitle">🎁 プレゼントコード</h3>
+          <p class="backup-note" data-i18n="redeemNote">特別なコードを入力すると、壁紙やティッシュ箱スキン、限定バッジなどのプレゼントがもらえるよ！</p>
+          <input class="code-box" id="redeem-in" type="text" data-i18n-ph="redeemPh" placeholder="コードを入力" data-i18n-aria="redeemAria" aria-label="プレゼントコードの入力欄" autocapitalize="characters" autocorrect="off" autocomplete="off" spellcheck="false" />
+          <button class="backup-btn" id="btn-redeem" type="button" data-i18n="redeemBtn">引き換える</button>
+          <p class="backup-msg" id="redeem-msg" role="status"></p>
         </div>
         <button class="close-btn" id="settings-close" type="button" data-i18n="close">とじる</button>
       </div>
@@ -2961,6 +3112,21 @@
           restoreArm: "今の記録を上書きする？（もう一度タップで復元）",
           codeBad: "そのコードは読み取れなかった…正しいコードか確認してね。",
           restoredMsg: "復元したよ！累計 {0} 枚の記録に戻ったよ。",
+          redeemTitle: "🎁 プレゼントコード",
+          redeemNote: "特別なコードを入力すると、壁紙やティッシュ箱スキン、限定バッジなどのプレゼントがもらえるよ！",
+          redeemPh: "コードを入力",
+          redeemAria: "プレゼントコードの入力欄",
+          redeemBtn: "引き換える",
+          redeemEmpty: "コードを入力してね。",
+          redeemUsed: "このコードは使用済みです。",
+          redeemBad: "コードがちがうみたい…",
+          redeemGotHead: "🎉 引き換え成功！",
+          redeemGotBg: "「{0}」を手に入れた！",
+          redeemGotSkin: "「{0}」を手に入れた！",
+          redeemGotBadge: "限定バッジ「{0}」を手に入れた！",
+          redeemAlready: "「{0}」はもう持ってたよ。",
+          redeemCosmeHint: "背景とティッシュ箱スキンはプロフィールから変更できるよ！",
+          redeemBadgeHint: "バッジはバッジ変更画面で装備できるよ！",
           rankNone: "（名前なし）",
           rankEmpty: "まだランキングに記録がないよ。最初の1人になろう！",
           rankNum: "{0}位",
@@ -3153,6 +3319,21 @@
           restoreArm: "Overwrite your current data? (Tap again to restore)",
           codeBad: "That code couldn't be read… please check it and try again.",
           restoredMsg: "Restored! You're back to {0} total pulls.",
+          redeemTitle: "🎁 Gift Code",
+          redeemNote: "Enter a special code to receive gifts like backgrounds, tissue box skins, and limited badges!",
+          redeemPh: "Enter your code",
+          redeemAria: "Gift code input",
+          redeemBtn: "Redeem",
+          redeemEmpty: "Please enter a code.",
+          redeemUsed: "This code has already been used.",
+          redeemBad: "That code doesn't seem right…",
+          redeemGotHead: "🎉 Redeemed!",
+          redeemGotBg: "You got \"{0}\"!",
+          redeemGotSkin: "You got \"{0}\"!",
+          redeemGotBadge: "You got the limited badge \"{0}\"!",
+          redeemAlready: "You already had \"{0}\".",
+          redeemCosmeHint: "You can change backgrounds and tissue box skins from your profile!",
+          redeemBadgeHint: "You can equip badges from the badge change screen!",
           rankNone: "(No name)",
           rankEmpty: "No records in the ranking yet. Be the first!",
           rankNum: "#{0}",
@@ -3427,12 +3608,29 @@
          コインショップのバッジ（def.shop）は購入記録（save.shopBadges）で判定する */
       function specialBadgeEarned(def) {
         if (!def || !save) return false;
+        /* プレゼントコードで付与されたバッジは、条件達成・購入と無関係に所持扱いにする */
+        if (save.giftBadges && save.giftBadges[def.key]) return true;
         if (def.shop) return !!(save.shopBadges && save.shopBadges[def.key]);
         if (!save.counts) return false;
         for (var i = 0; i < def.items.length; i++) {
           if ((save.counts[def.items[i]] || 0) < 1) return false;
         }
         return true;
+      }
+
+      /* ================= プレゼントコード（引き換えコード）の定義 =================
+         設定モーダルの「🎁 プレゼントコード」欄で入力すると、背景・ティッシュ箱スキン・
+         限定バッジがもらえるコードの対応表。新しいコードはここに1件足すだけでよい。
+         キーは大文字で書く（照合時は入力を大文字化するので大文字・小文字は区別しない）。
+         backgrounds / skins は BACKGROUNDS / BOX_SKINS の id、badges は SPECIAL_BADGES の key。
+         引き換えたコードはセーブの usedCodes に記録され、1セーブにつき1回だけ使える */
+      var REDEEM_CODES = {
+        "PANINI": { skins: ["iron"] },
+        /* 猫セット：背景「猫の壁紙」＋箱スキン「猫のティッシュ箱」の両方がもらえる */
+        "NEKOKABEHAKO": { backgrounds: ["cat"], skins: ["cat"] }
+      };
+      function redeemCodeDef(code) {
+        return Object.prototype.hasOwnProperty.call(REDEEM_CODES, code) ? REDEEM_CODES[code] : null;
       }
       /* 猫の顔に沿った形のバッジ：猫耳のある顔シルエット型。
          柄は三毛猫（白地に茶と黒の大きめパッチのみ、細かい模様なし）。
@@ -5288,7 +5486,11 @@
         { id: "mokomoko", name: "もこもこの夢", nameEn: "Fluffy Dream", price: 30,
           desc: "もこもこな羊に包まれて、癒されながら無心でティッシュを引き抜いちゃおう！", descEn: "Wrapped up in fluffy sheep, pull tissues in a blissful daze!" },
         { id: "space", name: "宇宙の背景", nameEn: "Space Background", price: 30,
-          desc: "宇宙に来ちゃった！！地球を見下ろしてるよーー", descEn: "You're in space!! Looking down on Earth below——" }
+          desc: "宇宙に来ちゃった！！地球を見下ろしてるよーー", descEn: "You're in space!! Looking down on Earth below——" },
+        /* プレゼント専用（priceなし・freeなし）：ショップには並ばず、最初から所持もしていない。
+           プレゼントコード NEKOKABEHAKO で背景「猫の壁紙」とセットでもらえる */
+        { id: "cat", name: "猫の壁紙", nameEn: "Cat Wallpaper",
+          desc: "茶色い猫ちゃんがいっぱいの壁紙！ポーズもいろいろで癒される〜", descEn: "A wallpaper full of brown cats in all kinds of poses. So soothing~" }
       ];
       var BOX_SKINS = [
         { id: "default", name: "デフォルト", nameEn: "Default", free: true },
@@ -5303,7 +5505,11 @@
         { id: "mokomoko", name: "もこもこの扉", nameEn: "Fluffy Door", price: 30,
           desc: "モコモコで手触りのいいティッシュ箱！いい夢が見れそう〜", descEn: "A soft, fluffy tissue box that feels great to touch! Sweet dreams await~" },
         { id: "moon", name: "月のティッシュ箱", nameEn: "Moon Tissue Box", price: 30,
-          desc: "次からティッシュが！？無重力ティッシュを体験しよう！", descEn: "From now on, the tissues are...!? Experience zero-gravity tissues!" }
+          desc: "次からティッシュが！？無重力ティッシュを体験しよう！", descEn: "From now on, the tissues are...!? Experience zero-gravity tissues!" },
+        /* プレゼント専用（priceなし・freeなし）：ショップには並ばず、最初から所持もしていない。
+           プレゼントコード NEKOKABEHAKO で背景「猫の壁紙」とセットでもらえる */
+        { id: "cat", name: "猫のティッシュ箱", nameEn: "Cat Tissue Box",
+          desc: "茶色い猫の毛皮みたいなフサフサのティッシュ箱！猫耳付きにゃん", descEn: "A fluffy tissue box like a brown cat's fur, with cute cat ears by the slot. Meow!" }
       ];
       function backgroundById(id) {
         for (var i = 0; i < BACKGROUNDS.length; i++) if (BACKGROUNDS[i].id === id) return BACKGROUNDS[i];
@@ -5353,7 +5559,7 @@
       }
       function defaultSave() {
         var n = rollNext();
-        return { stock: MAX_STOCK, nextRegenAt: null, counts: {}, total: 0, nextId: n.id, nextRarity: n.rarity, bgmOn: true, sfxOn: true, lang: "ja", playerName: null, legendaryMovieSeen: false, yearbookMovieSeen: false, catMovieSeen: false, alienMovieSeen: false, konbiniMovieSeen: false, equippedBadgeId: null, equippedBadgeIds: [null, null, null], stockRefillDate: null, stockRefillUsed: 0, playerId: genPlayerId(), idSwapDone: true, specialCelebrated: {}, coins: 0, shopBadges: {}, ownedBackgrounds: ["default", "darkblue", "yellowgreen", "orange", "white"], bgId: "default", ownedSkins: ["default", "blue", "red", "yellow", "green"], skinId: "default" };
+        return { stock: MAX_STOCK, nextRegenAt: null, counts: {}, total: 0, nextId: n.id, nextRarity: n.rarity, bgmOn: true, sfxOn: true, lang: "ja", playerName: null, legendaryMovieSeen: false, yearbookMovieSeen: false, catMovieSeen: false, alienMovieSeen: false, konbiniMovieSeen: false, equippedBadgeId: null, equippedBadgeIds: [null, null, null], stockRefillDate: null, stockRefillUsed: 0, playerId: genPlayerId(), idSwapDone: true, specialCelebrated: {}, coins: 0, shopBadges: {}, giftBadges: {}, usedCodes: [], ownedBackgrounds: ["default", "darkblue", "yellowgreen", "orange", "white"], bgId: "default", ownedSkins: ["default", "blue", "red", "yellow", "green"], skinId: "default" };
       }
       /* 装備バッジ枠（最大3個）を [id|null, id|null, id|null] に正規化する。
          旧セーブの equippedBadgeId（1個だけの形式）は1個目の枠に引き継ぐ。
@@ -5400,6 +5606,13 @@
             if (s.lang !== "en") s.lang = "ja";
             // コインショップで購入したバッジの記録（限定バッジの key → true）。旧セーブには無いので空扱い
             if (!s.shopBadges || typeof s.shopBadges !== "object" || Array.isArray(s.shopBadges)) s.shopBadges = {};
+            // プレゼントコードで付与された限定バッジの記録（限定バッジの key → true）。旧セーブには無いので空扱い。
+            // セーブ本体に含まれるため、3か所保存と引き継ぎコードのどちらでも引き継がれる
+            if (!s.giftBadges || typeof s.giftBadges !== "object" || Array.isArray(s.giftBadges)) s.giftBadges = {};
+            // 使用済みプレゼントコード（大文字化したコード文字列の配列）。1セーブにつき1回だけ引き換え可能にするため。
+            // セーブ本体に含まれるため、3か所保存と引き継ぎコードのどちらでも引き継がれる
+            if (!Array.isArray(s.usedCodes)) s.usedCodes = [];
+            s.usedCodes = s.usedCodes.filter(function (c) { return typeof c === "string"; }).map(function (c) { return c.trim().toUpperCase(); });
             // 背景・ティッシュ箱スキンの所持リストと選択中ID（旧セーブには無いのでデフォルトのみ所持扱い）。
             // セーブ本体に含まれるため、3か所保存と引き継ぎコードのどちらでも引き継がれる
             s.ownedBackgrounds = normalizeOwnedIds(s.ownedBackgrounds, backgroundById, BACKGROUNDS);
@@ -6802,8 +7015,9 @@
         if ((save.coins || 0) < def.price) return;
         save.coins -= def.price;
         if (!save.shopBadges || typeof save.shopBadges !== "object" || Array.isArray(save.shopBadges)) save.shopBadges = {};
-        if (prev && save.shopBadges[prev.key]) {
+        if (prev && (save.shopBadges[prev.key] || (save.giftBadges && save.giftBadges[prev.key]))) {
           delete save.shopBadges[prev.key]; // 前段のバッジは消えて新しいバッジに置き換わる
+          if (save.giftBadges) delete save.giftBadges[prev.key]; // プレゼントでもらった前段も同様に置き換わる
           /* 前段バッジを装備中だった枠は、新しいバッジに自動で切り替える */
           var prevKey = specialEquipKey(prev), newKey = specialEquipKey(def);
           if (Array.isArray(save.equippedBadgeIds)) {
@@ -7138,6 +7352,25 @@
             '<text x="160" y="154" text-anchor="middle" font-size="13" font-weight="700" fill="#ffd9e7" letter-spacing="4">TISSUE</text>' +
             "</svg>";
         }
+        if (def && def.id === "cat") {
+          return '<svg viewBox="0 0 320 190" aria-hidden="true">' +
+            '<defs>' +
+              '<linearGradient id="cat-sw-grad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d29c61"/><stop offset="0.55" stop-color="#bd8550"/><stop offset="1" stop-color="#a26c39"/></linearGradient>' +
+              '<pattern id="cat-sw-fur" width="120" height="84" patternUnits="userSpaceOnUse"><rect width="120" height="84" fill="url(#cat-sw-grad)"/><g fill="rgba(255,231,196,0.16)"><ellipse cx="30" cy="22" rx="20" ry="10"/><ellipse cx="92" cy="58" rx="22" ry="11"/><ellipse cx="66" cy="8" rx="14" ry="7"/></g><g fill="rgba(122,74,32,0.10)"><ellipse cx="78" cy="30" rx="18" ry="9"/><ellipse cx="16" cy="64" rx="18" ry="9"/><ellipse cx="112" cy="76" rx="14" ry="7"/></g><g fill="none" stroke="rgba(122,74,32,0.20)" stroke-width="5" stroke-linecap="round"><path d="M96 10 q5 9 1 18"/><path d="M38 44 q5 9 1 18"/><path d="M64 66 q5 8 1 15"/></g><g fill="none" stroke="rgba(133,84,38,0.30)" stroke-width="3.4" stroke-linecap="round"><path d="M12 34 q6 -10 12 0 q6 -10 12 0"/><path d="M58 40 q6 -10 12 0 q6 -10 12 0"/><path d="M84 66 q6 -10 12 0"/><path d="M8 74 q6 -9 12 0"/></g><g fill="none" stroke="rgba(255,236,205,0.38)" stroke-width="3.2" stroke-linecap="round"><path d="M44 14 q6 -9 12 0 q6 -9 12 0"/><path d="M24 54 q6 -9 12 0"/><path d="M92 44 q6 -9 12 0 q6 -9 12 0"/></g></pattern>' +
+                          '</defs>' +
+            '<path d="M118 62 C112 30 132 12 148 26 C154 8 182 8 186 28 C202 14 218 32 210 62 Z" fill="#ffffff" stroke="#e8b7c8" stroke-width="3"/>' +
+            '<rect x="10" y="62" width="300" height="118" rx="18" fill="url(#cat-sw-fur)" stroke="#7d4e2c" stroke-width="4"/>' +
+            '<rect x="10" y="62" width="300" height="30" rx="15" fill="url(#cat-sw-fur)" stroke="#7d4e2c" stroke-width="4"/>' +
+            '<ellipse cx="160" cy="74" rx="72" ry="9" fill="#5d3a1e"/>' +
+            '<ellipse cx="160" cy="72" rx="72" ry="8" fill="#6e4525"/>' +
+            '<text x="160" y="128" text-anchor="middle" font-size="25" font-weight="800" fill="#fff7ea" letter-spacing="6">' + T("box4d") + '</text>' +
+            '<text x="160" y="154" text-anchor="middle" font-size="13" font-weight="700" fill="#f3ddba" letter-spacing="4">TISSUE</text>' +
+            '<path d="M2 -10 L-11 -5 L-3 0 L-12 5 L-2 9 L-7 15 L2 12 Z" transform="translate(12,128)" fill="#c69055" stroke="#7d4e2c" stroke-width="2.4" stroke-linejoin="round"/>' +
+            '<path d="M2 -10 L-11 -5 L-3 0 L-12 5 L-2 9 L-7 15 L2 12 Z" transform="translate(308,128) scale(-1,1)" fill="#c69055" stroke="#7d4e2c" stroke-width="2.4" stroke-linejoin="round"/>' +
+            '<g transform="translate(68,76) rotate(-10)"><path d="M-14 12 C-13 0 -8 -12 -2 -22 C0 -25 3 -25 5 -21 C10 -11 14 0 14 12 C8 15 -8 15 -14 12 Z" fill="#bd8550" stroke="#7d4e2c" stroke-width="3" stroke-linejoin="round"/><path d="M-8 9 C-7 2 -4 -6 0 -13 C3 -6 7 2 8 9 C4 11 -4 11 -8 9 Z" fill="#f6c1cf"/></g>' +
+            '<g transform="translate(252,76) rotate(10)"><path d="M-14 12 C-13 0 -8 -12 -2 -22 C0 -25 3 -25 5 -21 C10 -11 14 0 14 12 C8 15 -8 15 -14 12 Z" fill="#bd8550" stroke="#7d4e2c" stroke-width="3" stroke-linejoin="round"/><path d="M-8 9 C-7 2 -4 -6 0 -13 C3 -6 7 2 8 9 C4 11 -4 11 -8 9 Z" fill="#f6c1cf"/></g>' +
+            "</svg>";
+        }
         /* 色違いのデフォルト箱（青・赤・黄・緑）：デフォルトの箱と同じ形で色だけ差し替える */
         var recolorSkins = {
           blue: { body: "#2f7fe0", lid: "#1e63bd", slot: "#123f78", inner: "#1a529c", main: "#ffffff", sub: "#cfe4ff" },
@@ -7410,6 +7643,67 @@
         codeIn.value = "";
         backupMsg.textContent = T("restoredMsg", save.total);
         if (!hasName()) openNameSetup(false); // 名前の入っていない記録を復元したら入力してもらう
+      });
+
+      /* ================= プレゼントコード（引き換え） =================
+         REDEEM_CODES に定義されたコードを入力すると、背景・箱スキン・限定バッジが
+         その場で所持リストへ入る。コード照合は大文字・小文字を区別しない。
+         使ったコードは save.usedCodes に記録され、同じコードは1セーブにつき1回だけ。
+         付与したバッジは save.giftBadges に記録され、限定バッジとして装備・
+         ランキング送信まで通常の限定バッジと同じに扱われる（specialBadgeEarned 参照） */
+      var redeemIn = document.getElementById("redeem-in");
+      var redeemMsg = document.getElementById("redeem-msg");
+      function redeemGiftCode() {
+        var code = redeemIn.value.replace(/\s+/g, "").toUpperCase();
+        if (!code) { redeemMsg.textContent = T("redeemEmpty"); return; }
+        if (!Array.isArray(save.usedCodes)) save.usedCodes = [];
+        if (save.usedCodes.indexOf(code) !== -1) { redeemMsg.textContent = T("redeemUsed"); return; }
+        var def = redeemCodeDef(code);
+        if (!def) { redeemMsg.textContent = T("redeemBad"); return; }
+        if (!save.giftBadges || typeof save.giftBadges !== "object" || Array.isArray(save.giftBadges)) save.giftBadges = {};
+        if (!save.specialCelebrated || typeof save.specialCelebrated !== "object") save.specialCelebrated = {};
+        var lines = [T("redeemGotHead")];
+        var gotCosme = false, gotBadge = false;
+        (def.backgrounds || []).forEach(function (id) {
+          var d = backgroundById(id);
+          if (!d) return;
+          if (save.ownedBackgrounds.indexOf(id) !== -1) { lines.push(T("redeemAlready", defName(d))); return; }
+          save.ownedBackgrounds.push(id);
+          gotCosme = true;
+          lines.push(T("redeemGotBg", defName(d)));
+        });
+        (def.skins || []).forEach(function (id) {
+          var d = boxSkinById(id);
+          if (!d) return;
+          if (save.ownedSkins.indexOf(id) !== -1) { lines.push(T("redeemAlready", defName(d))); return; }
+          save.ownedSkins.push(id);
+          gotCosme = true;
+          lines.push(T("redeemGotSkin", defName(d)));
+        });
+        (def.badges || []).forEach(function (key) {
+          var d = null;
+          for (var i = 0; i < SPECIAL_BADGES.length; i++) if (SPECIAL_BADGES[i].key === key) d = SPECIAL_BADGES[i];
+          if (!d) return;
+          if (specialBadgeEarned(d)) { lines.push(T("redeemAlready", defName(d))); return; }
+          save.giftBadges[d.key] = true;
+          /* 引き換えメッセージで知らせるので、図鑑を開いたときの自動お祝いでは出さない */
+          save.specialCelebrated[d.key] = true;
+          gotBadge = true;
+          lines.push(T("redeemGotBadge", defName(d)));
+        });
+        save.usedCodes.push(code);
+        persist();
+        renderPlayerName();
+        if (gotCosme) lines.push(T("redeemCosmeHint"));
+        if (gotBadge) lines.push(T("redeemBadgeHint"));
+        redeemMsg.innerHTML = lines.map(function (s) {
+          return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        }).join("<br />");
+        redeemIn.value = "";
+      }
+      document.getElementById("btn-redeem").addEventListener("click", redeemGiftCode);
+      redeemIn.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") { e.preventDefault(); redeemGiftCode(); }
       });
 
       /* ================= BGM（中華風ユーモラス・ループ） =================
