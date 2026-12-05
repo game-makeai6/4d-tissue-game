@@ -1864,6 +1864,40 @@
         .cn-badge > span { transform: scale(0.65); }
         .cn-line { font-size: 0.73rem; }
       }
+      /* ===== PC版レイアウト（900px以上）: アプリ全体を広げ、グリッドを多列化し、
+         タイトルとゲーム画面の箱を大きく見せる。スマホ幅では今まで通り ===== */
+      @media (min-width: 900px) {
+        .app { max-width: 1060px; padding-left: 36px; padding-right: 36px; }
+        .zukan-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; }
+        .cosme-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .badge-pick-grid { grid-template-columns: repeat(6, 1fr); max-height: 340px; }
+        .title-box-art svg { width: 25rem; }
+        .box-wrap { width: 520px; }
+        .tissue-zone { top: -170px; width: 320px; height: 220px; }
+        .next-tissue { width: 250px; }
+        .next-tissue.sword-peek { width: 290px; }
+        .fly-tissue { top: -170px; width: 250px; margin-left: -125px; }
+        h1.game-title { font-size: 5.2rem; }
+        h1.game-title .line2 { font-size: 3.9rem; }
+        .game-subtitle { font-size: 1.15rem; }
+        .title-box-art { margin-top: 40px; }
+        .title-menu { width: 340px; gap: 14px; }
+        .btn-big { font-size: 1.05rem; padding: 16px 20px; min-height: 56px; }
+        .stock-pill { font-size: 1.1rem; padding: 9px 20px; }
+        .stock-pill .num { font-size: 1.35rem; }
+        .title-player-line { font-size: 0.95rem; }
+        .notice-btn, .person-btn, .gear-btn { width: 56px; height: 56px; min-height: 56px; }
+        .person-btn { left: 66px; }
+        .gear-btn { left: 132px; }
+        .person-btn svg { width: 32px; height: 32px; }
+        .gear-btn svg { width: 31px; height: 31px; }
+        .notice-btn { font-size: 1.55rem; }
+        #screen-game .stage { padding-top: 184px; padding-bottom: 0; }
+        .tap-hint { font-size: 1.15rem; margin-top: 34px; }
+        .game-total { font-size: 1rem; }
+        .zukan-cell { min-height: 150px; }
+        .back-btn { font-size: 1.05rem; }
+      }
     </style>
   </head>
   <body>
