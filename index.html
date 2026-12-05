@@ -1010,35 +1010,27 @@
       .shop-card .shop-card-name { font-weight: 800; font-size: 1.15rem; }
       .shop-card .shop-card-desc { font-size: 0.8rem; font-weight: 700; color: var(--ink-soft); line-height: 1.55; margin-top: 2px; }
       .shop-card .shop-card-arrow { margin-left: auto; font-size: 1.3rem; font-weight: 800; color: var(--gold-deep); flex: none; }
-      .coin-shop-list { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; }
-      .coin-shop-stage {
-        font-weight: 800; font-size: 0.88rem; color: var(--gold-deep);
-        display: flex; align-items: center; gap: 10px; margin-top: 6px;
+      .coin-shop-list { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+      /* コインショップの商品行：1列リスト。左=バッジ、中央=名前と説明、右=必要コイン数。
+         進化ラインごとに1枠だけ表示し、中身は「次に交換できるバッジ」に入れ替わる */
+      .coin-row {
+        display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
+        background: var(--card); border: 2px solid var(--card-line); border-radius: 16px;
+        padding: 9px 14px 9px 10px; box-shadow: var(--shadow); color: var(--ink);
+        transition: transform 0.08s ease;
       }
-      .coin-shop-stage::before, .coin-shop-stage::after {
-        content: ""; flex: 1; height: 2px; border-radius: 999px;
-        background: linear-gradient(90deg, transparent, var(--gold), transparent);
-      }
-      .coin-shop-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-      .coin-item {
-        background: var(--card); border: 2px solid var(--card-line); border-radius: 18px;
-        padding: 14px 8px 12px; display: flex; flex-direction: column; align-items: center; gap: 5px;
-        box-shadow: var(--shadow); text-align: center; position: relative;
-      }
-      .coin-item .ci-name { font-weight: 800; font-size: 0.92rem; line-height: 1.35; }
-      .coin-item .ci-frame { font-size: 0.72rem; font-weight: 800; color: var(--ink-soft); }
-      .coin-item .ci-price { font-weight: 800; font-size: 0.85rem; color: var(--gold-deep); display: inline-flex; align-items: center; gap: 4px; }
-      .coin-item.locked { opacity: 0.72; }
-      .coin-item.owned { border-color: #8fd18f; }
-      .ci-btn {
-        margin-top: 4px; width: 100%; border-radius: 999px; padding: 9px 6px; min-height: 42px;
-        font-weight: 800; font-size: 0.85rem;
-        background: linear-gradient(135deg, #ffd94d, #f0ae14); color: #5c3c05;
-        box-shadow: 0 4px 0 #c98f0a;
-      }
-      .ci-btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 2px 0 #c98f0a; }
-      .ci-btn:disabled { background: var(--pink-soft); color: var(--ink-soft); box-shadow: none; cursor: default; }
-      .ci-btn.owned-btn { background: #e2f4e2; color: #2e7d32; }
+      button.coin-row { cursor: pointer; }
+      button.coin-row:active { transform: scale(0.98); }
+      .coin-row.done { border-color: #8fd18f; cursor: default; }
+      .coin-row .cr-icon { flex: none; display: flex; align-items: center; justify-content: center; }
+      .coin-row .cr-main { flex: 1; min-width: 0; }
+      .coin-row .cr-name { font-weight: 800; font-size: 0.9rem; line-height: 1.35; white-space: nowrap; }
+      .coin-row .cr-desc { font-size: 0.74rem; font-weight: 700; color: var(--ink-soft); line-height: 1.5; margin-top: 1px; }
+      .coin-row .cr-right { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+      .coin-row .cr-price { font-weight: 800; font-size: 1rem; color: var(--gold-deep); display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+      .coin-row .cr-state { font-size: 0.72rem; font-weight: 800; color: var(--ink-soft); white-space: nowrap; }
+      .coin-row .cr-state.short { color: #d35450; }
+      .coin-row .cr-state.done { color: #2e7d32; }
       /* 購入確認モーダル */
       .shop-confirm-badge { display: flex; justify-content: center; margin: 2px auto 4px; }
       .shop-confirm-lines { font-weight: 700; font-size: 0.92rem; line-height: 1.8; color: var(--ink-soft); margin: 8px 0 2px; }
@@ -1569,7 +1561,7 @@
         </div>
         <div class="shop-head">
           <h2>🪙 コインショップ</h2>
-          <p class="shop-lead">コインと限定バッジを交換できるよ。<br />バッジは進化するよ！次の段階を交換すると、前のバッジと入れ替わるよ。</p>
+          <p class="shop-lead">コインとアイテムを交換できるよ。</p>
         </div>
         <div class="coin-shop-list" id="coin-shop-list"></div>
       </section>
@@ -5295,62 +5287,55 @@
         }
         return h;
       }
+      function shopDefAt(line, stage) {
+        for (var i = 0; i < SPECIAL_BADGES.length; i++) {
+          var d = SPECIAL_BADGES[i];
+          if (d.shop && d.line === line && d.stage === stage) return d;
+        }
+        return null;
+      }
       var coinShopList = document.getElementById("coin-shop-list");
+      /* 進化ライン（男女）ごとに1枠だけ表示する。その枠には「次に交換できる段階」の
+         バッジだけを出し、それ以降の段階は見せない。交換すると同じ枠の中身が
+         次の段階のバッジに入れ替わる。最終段階まで交換済みなら、最終バッジを
+         コンプリート表示にする */
       function renderCoinShop() {
         renderCoinCounts();
         if (!coinShopList) return;
         coinShopList.innerHTML = "";
-        for (var stage = 1; stage <= 5; stage++) {
-          var head = document.createElement("div");
-          head.className = "coin-shop-stage";
-          head.textContent = "STEP " + stage + "（" + BADGE_NAMES[stage - 1] + "枠）";
-          coinShopList.appendChild(head);
-          var row = document.createElement("div");
-          row.className = "coin-shop-row";
-          ["m", "f"].forEach(function (line) {
-            var def = null;
-            for (var i = 0; i < SPECIAL_BADGES.length; i++) {
-              var d = SPECIAL_BADGES[i];
-              if (d.shop && d.line === line && d.stage === stage) def = d;
-            }
-            if (def) row.appendChild(coinShopItem(def));
-          });
-          coinShopList.appendChild(row);
-        }
+        ["m", "f"].forEach(function (line) {
+          var row = coinShopLineRow(line);
+          if (row) coinShopList.appendChild(row);
+        });
       }
-      function coinShopItem(def) {
-        var highest = shopLineHighest(def.line);
-        var state = def.stage === highest ? "owned"
-          : def.stage < highest ? "evolved"
-          : def.stage === highest + 1 ? "buyable" : "locked";
-        var card = document.createElement("div");
-        card.className = "coin-item" + (state === "locked" ? " locked" : "") + (state === "owned" ? " owned" : "");
-        card.innerHTML = specialBadgeHTML(def, 84) +
-          '<span class="ci-name">' + def.name + "</span>" +
-          '<span class="ci-frame">' + BADGE_NAMES[def.tier - 1] + "枠の限定バッジ</span>" +
-          '<span class="ci-price">' + coinSVG(18) + def.price + " 枚</span>";
-        var btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "ci-btn";
-        if (state === "owned") {
-          btn.disabled = true;
-          btn.classList.add("owned-btn");
-          btn.textContent = "✓ 所持中";
-        } else if (state === "evolved") {
-          btn.disabled = true;
-          btn.textContent = "進化済み";
-        } else if (state === "locked") {
-          btn.disabled = true;
-          btn.textContent = "🔒 前のバッジが必要";
-        } else if ((save.coins || 0) < def.price) {
-          btn.disabled = true;
-          btn.textContent = "コインがあと " + (def.price - (save.coins || 0)) + " 枚足りない";
-        } else {
-          btn.textContent = "交換する";
-          btn.addEventListener("click", function () { openShopConfirm(def); });
+      function coinShopLineRow(line) {
+        var highest = shopLineHighest(line);
+        var complete = highest >= 5;
+        var def = shopDefAt(line, complete ? 5 : highest + 1);
+        if (!def) return null;
+        var coins = save.coins || 0;
+        var short = !complete && coins < def.price;
+        var row = document.createElement(!complete && !short ? "button" : "div");
+        row.className = "coin-row" + (complete ? " done" : "");
+        var desc = complete
+          ? BADGE_NAMES[def.tier - 1] + "枠の限定バッジ・進化コンプリート！"
+          : BADGE_NAMES[def.tier - 1] + "枠の限定バッジ・進化 " + def.stage + " / 5段階目";
+        var right = complete
+          ? '<span class="cr-state done" style="font-size:0.92rem;">✓ コンプリート</span>'
+          : '<span class="cr-price">' + coinSVG(18) + def.price + " 枚</span>" +
+            (short
+              ? '<span class="cr-state short">あと ' + (def.price - coins) + " 枚足りない</span>"
+              : '<span class="cr-state">タップで交換 ›</span>');
+        row.innerHTML =
+          '<span class="cr-icon">' + specialBadgeHTML(def, 56) + "</span>" +
+          '<span class="cr-main"><span class="cr-name" style="display:block;">' + def.name + "</span>" +
+          '<span class="cr-desc" style="display:block;">' + desc + "</span></span>" +
+          '<span class="cr-right">' + right + "</span>";
+        if (row.tagName === "BUTTON") {
+          row.type = "button";
+          row.addEventListener("click", function () { openShopConfirm(def); });
         }
-        card.appendChild(btn);
-        return card;
+        return row;
       }
       /* 交換確認モーダル */
       var shopConfirmOverlay = document.getElementById("shop-confirm-overlay");
