@@ -321,9 +321,89 @@
       @keyframes box-shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
       .tap-hint { margin-top: 26px; font-weight: 800; color: var(--ink-soft); font-size: 1rem; text-align: center; }
       .tap-hint .gold-note { color: var(--gold-deep); }
-      .game-footer { text-align: center; padding-top: 10px; padding-bottom: 64px; } /* 左下の全回復ボタンと重ならないよう少し持ち上げる */
+      .game-footer {
+        display: flex; align-items: center; justify-content: space-between; gap: 10px;
+        padding-top: 10px; padding-bottom: 2px;
+      }
       .game-total { font-weight: 800; color: var(--ink-soft); font-size: 0.9rem; }
       .game-total .num { color: var(--pink-deep); font-size: 1.05rem; }
+
+      /* ---------- ゲーム画面の上部バー：左＝もどる、中央＝ストック数（少し小さめ）、右＝全回復ボタン ---------- */
+      .game-top {
+        display: grid; grid-template-columns: 1fr auto 1fr; align-items: start; gap: 8px;
+      }
+      .game-top .back-btn { justify-self: start; }
+      .game-top .stock-pill { justify-self: center; margin-top: 2px; }
+      #screen-game .stock-pill { font-size: 0.82rem; padding: 4px 11px; gap: 6px; }
+      #screen-game .stock-pill .num { font-size: 1rem; }
+
+      /* ---------- 直近カード表示（スマホ：下に横3枚・右寄せで最新が右端、4枚目で全体が左へ流れる／PC：右に縦6枚、下記PCレイアウト参照） ---------- */
+      .recent-area { min-height: 108px; padding-top: 12px; }
+      .recent-viewport { overflow: hidden; padding: 16px 12px 18px; margin: -16px -12px -18px; }
+      .recent-track { display: flex; gap: 10px; }
+      .recent-track.sliding { transition: transform 0.32s ease; }
+      /* スマホ版は右寄せで貯める：最新カードが常に右端に出て、古いカードは左へずれていく。
+         枚数が上限未満のときは先頭カードの margin-left:auto で右端に寄せ、上限を超えて
+         横幅いっぱいのときは auto が 0 になって従来どおり左へスライドして消える
+         （PC版は縦並びでカード幅100%のため、この指定は効かない） */
+      .recent-track > .recent-card:first-child { margin-left: auto; }
+      .recent-card {
+        position: relative; flex: 0 0 calc((100% - 20px) / 3); min-width: 0;
+        background: var(--card); border: 2px solid var(--card-line); border-radius: 16px;
+        padding: 9px 4px 8px; min-height: 96px;
+        display: flex; flex-direction: column; align-items: center; gap: 3px;
+        box-shadow: var(--shadow);
+        transition: transform 0.08s ease;
+      }
+      .recent-card:active { transform: scale(0.95); }
+      .recent-card .recent-icon { display: flex; align-items: flex-start; justify-content: center; height: 38px; }
+      .recent-card .recent-icon svg { display: block; max-height: 38px; width: auto; max-width: 100%; }
+      /* アイテム名は1行に固定し、名前欄の高さも1行分にそろえる（長い名前はJSが文字を
+         縮小して収め、それでも収まらない分は省略表示）。名前の行数が変わることで
+         下の星やカード全体の配置がずれるのを防ぐため */
+      .recent-name {
+        font-size: 0.68rem; font-weight: 800; text-align: center; line-height: 1.3;
+        width: 100%; height: 0.9rem;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      }
+      /* 英語版は、縮小すると文字が小さくなりすぎるため2行までOK。
+         名前欄の高さも2行分に固定し、下の星の位置がずれないようにする */
+      html[lang="en"] .recent-name {
+        height: 1.8rem; white-space: normal; word-break: break-all;
+        display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+      }
+      .recent-stars { font-size: 0.6rem; font-weight: 800; color: var(--gold); letter-spacing: 0.06em; line-height: 1.2; white-space: nowrap; }
+      /* NEWバッジはカード左上コーナーの外側（左斜め上）に載せ、中央のアイコンと被らないようにする。
+         はみ出し分は .recent-viewport のパディング（上16px・左12px）の中に収まる */
+      .recent-new {
+        position: absolute; top: -8px; left: -8px; z-index: 2; transform: rotate(-8deg);
+        background: var(--pink); color: #fff;
+        font-size: 0.56rem; font-weight: 800; letter-spacing: 0.1em;
+        padding: 2px 6px; border-radius: 999px;
+        box-shadow: 0 2px 6px rgba(214, 58, 114, 0.45);
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .recent-card.enter { animation: recent-in 0.3s ease; }
+        @keyframes recent-in { from { opacity: 0; transform: translateX(16px) scale(0.92); } to { opacity: 1; transform: translateX(0) scale(1); } }
+      }
+
+      /* ---------- 初ゲット演出スキップのオン/オフボタン（スマホ：最下段右／PC：ヒント文の真下） ---------- */
+      .skip-toggle {
+        display: inline-flex; align-items: center; gap: 7px;
+        background: var(--card); color: var(--ink);
+        border: 2px solid var(--card-line); border-radius: 999px;
+        font-weight: 800; font-size: 0.74rem; padding: 6px 8px 6px 13px; min-height: 40px;
+        box-shadow: var(--shadow);
+        white-space: nowrap;
+      }
+      .skip-toggle:active { transform: scale(0.95); }
+      .skip-toggle .skip-state {
+        background: var(--pink-soft); color: var(--ink-soft);
+        border-radius: 999px; padding: 2px 9px; font-size: 0.7rem; letter-spacing: 0.06em;
+      }
+      .skip-toggle.on .skip-state { background: var(--pink); color: #fff; }
+      /* PC専用のスキップボタン（ヒント文の真下に出す方）は、スマホ幅では出さない */
+      .skip-toggle-pc { display: none; }
 
       /* ---------- 図鑑 ---------- */
       .zukan-head { text-align: center; margin: 6px 0 4px; }
@@ -488,23 +568,20 @@
       .bgm-btn.off, .sfx-btn.off { color: var(--ink-soft); opacity: 0.85; }
       .bgm-btn:active, .sfx-btn:active { transform: scale(0.95); }
 
-      /* ---------- ストック全回復ボタン（ゲーム画面の左下） ---------- */
-      .refill-controls {
-        position: fixed; left: 14px; bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 40;
-        display: none;
-      }
+      /* ---------- ストック全回復ボタン（ゲーム画面の右上・ストック表示の横） ---------- */
+      .refill-controls { display: none; justify-self: end; }
       .refill-controls.show { display: block; }
       .refill-btn {
-        display: flex; flex-direction: column; align-items: center; gap: 2px;
+        display: flex; flex-direction: column; align-items: center; gap: 1px;
         background: var(--pink); color: #fff;
-        border-radius: 18px; padding: 10px 18px; min-height: 56px;
+        border-radius: 14px; padding: 6px 11px; min-height: 46px; max-width: 158px;
         font-weight: 800;
-        box-shadow: 0 5px 0 var(--pink-deep), var(--shadow);
+        box-shadow: 0 4px 0 var(--pink-deep), var(--shadow);
         transition: transform 0.08s ease;
       }
       .refill-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--pink-deep), var(--shadow); }
-      .refill-btn .refill-label { font-size: 0.98rem; line-height: 1.25; }
-      .refill-btn .refill-count { font-size: 0.76rem; opacity: 0.92; line-height: 1.25; }
+      .refill-btn .refill-label { font-size: 0.92rem; line-height: 1.25; text-align: center; letter-spacing: 0.08em; }
+      .refill-btn .refill-count { font-size: 0.68rem; opacity: 0.92; line-height: 1.3; text-align: center; }
       .refill-btn:disabled {
         background: var(--card); color: var(--ink-soft);
         border: 2px solid var(--card-line);
@@ -670,7 +747,7 @@
 
       /* ---------- 図鑑一覧：レア度ごとの外枠（入手済みセルのみ） ---------- */
       /* 星4：ゴールドフレーム */
-      .zukan-cell.frame-gold {
+      .zukan-cell.frame-gold, .recent-card.frame-gold {
         border-color: transparent;
         background:
           linear-gradient(var(--card), var(--card)) padding-box,
@@ -678,7 +755,7 @@
         box-shadow: 0 0 0 1px rgba(233, 168, 32, 0.55), 0 10px 24px rgba(233, 168, 32, 0.38);
       }
       /* 星5：レインボーフレーム（ゆっくり色が流れる） */
-      .zukan-cell.frame-rainbow {
+      .zukan-cell.frame-rainbow, .recent-card.frame-rainbow {
         border-color: transparent;
         background:
           linear-gradient(var(--card), var(--card)) padding-box,
@@ -687,11 +764,11 @@
         box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35), 0 10px 24px rgba(150, 130, 230, 0.38);
       }
       @media (prefers-reduced-motion: no-preference) {
-        .zukan-cell.frame-rainbow { animation: rainbow-frame 7s linear infinite; }
+        .zukan-cell.frame-rainbow, .recent-card.frame-rainbow { animation: rainbow-frame 7s linear infinite; }
         @keyframes rainbow-frame { to { background-position: 0 0, 300% 0; } }
       }
       /* レジェンダリー：クリスタルの枠＋上部にオリーブの葉飾り */
-      .zukan-cell.legendary {
+      .zukan-cell.legendary, .recent-card.legendary {
         position: relative;
         border-color: transparent;
         background:
@@ -699,7 +776,7 @@
           linear-gradient(150deg, #ffffff 0%, #b9e6f2 28%, #6fb9d6 52%, #eafcff 76%, #8fd0e4 100%) border-box;
         box-shadow: 0 0 0 1px rgba(140, 205, 228, 0.65), 0 0 18px rgba(150, 215, 240, 0.5), var(--shadow);
       }
-      .zukan-cell.legendary::before {
+      .zukan-cell.legendary::before, .recent-card.legendary::before {
         content: "";
         position: absolute; left: 50%; top: -11px; z-index: 2;
         width: 76px; height: 22px;
@@ -1486,7 +1563,8 @@
       body[data-bg="cat"] .shop-lead,
       body[data-bg="cat"] .shop-card-name,
       body[data-bg="cat"] .shop-card-desc,
-      body[data-bg="cat"] .shop-card-arrow {
+      body[data-bg="cat"] .shop-card-arrow,
+      body[data-bg="cat"] .skip-toggle {
         text-shadow:
           0 0 4px #fff, 0 0 4px #fff,
           2.6px 0 0 #fff, -2.6px 0 0 #fff, 0 2.6px 0 #fff, 0 -2.6px 0 #fff,
@@ -2114,12 +2192,37 @@
           position: fixed; left: 54px; bottom: 102px; z-index: 40;
           text-align: left; max-width: 230px;
         }
-        /* 左下の横並び：縦ゲージ（left:22px）｜ストック数｜ストック全回復ボタン */
+        /* 左下の横並び：縦ゲージ（left:22px）｜ストック数｜ストック全回復ボタン（昨日の配置）。
+           DOM上は上部バーの中にあるが、PCでは position:fixed で左下に戻す。
+           サイズはPC向けの大きなピル指定に合わせ、上部バー時代の小さめ指定は使わない */
         #screen-game .stock-pill {
           position: fixed; left: 54px; bottom: 22px; z-index: 40;
-          min-width: 182px; justify-content: center;
+          min-width: 182px; justify-content: center; margin-top: 0;
+          font-size: 1.1rem; padding: 9px 20px;
         }
-        .refill-controls { left: 252px; bottom: 22px; }
+        #screen-game .stock-pill .num { font-size: 1.35rem; }
+        .refill-controls { position: fixed; left: 252px; bottom: 22px; z-index: 40; }
+        /* PC版のみ：スキップボタンは右端の直近カード列と重ならないよう、ヒント文の真下に出す。
+           最下段右のボタンは隠す（どちらのボタンも同じ設定を切り替え、表示は同期する） */
+        #btn-skip-new { display: none; }
+        .skip-toggle-pc { display: inline-flex; margin-top: 12px; }
+        /* 直近カード表示は画面右端に縦一列で固定表示する（左端の縦ストックゲージと対の配置）。
+           列の中心は画面の縦方向の真ん中に置く（top:50%＋translateY(-50%)）。
+           最大6枚まで上から古い順に下へ増えていき、超えた分は JS がトラックごと上へ流して
+           一番上の古いカードを消す。1枚を大きめ（幅204px・高さ約102px）にしても
+           6枚×102px＋間隔5つ×10px＋ビューポート余白で約700pxに収まり、画面内に収まる */
+        .recent-area {
+          position: fixed; right: 22px; top: 50%; transform: translateY(-50%); z-index: 40;
+          width: 204px; max-width: none; margin: 0; min-height: 0; padding-top: 0;
+        }
+        .recent-track { flex-direction: column; }
+        .recent-card { flex: none; width: 100%; min-height: 102px; padding: 12px 6px 10px; }
+        .recent-card .recent-icon { height: 46px; }
+        .recent-card .recent-icon svg { max-height: 46px; }
+        .recent-stars { font-size: 0.66rem; }
+        /* PC版の NEW バッジはカードが広くアイコンと被らないため、従来どおりカード内側の左上に置く
+           （左斜め上にはみ出させるのはスマホ版のみ） */
+        .recent-new { top: 5px; left: 5px; }
         .zukan-cell { min-height: 150px; }
         .back-btn { font-size: 1.05rem; }
         /* タイトル画面のみ：左端に縦カラム（上からプロフィール→お知らせ→設定、69px＝従来の約1.5倍、
@@ -2140,6 +2243,11 @@
         /* タイトル画面のみ：タイトル〜箱〜プレイヤー名〜ストック表示を縦に均等配置し、
            画面の高さいっぱいに広げてスクロールなしで収める */
         #screen-title { justify-content: space-evenly; }
+      }
+      /* PC版の直近カード：新しいカードは下からスッと現れる（スマホ版は右から） */
+      @media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
+        .recent-card.enter { animation-name: recent-in-v; }
+        @keyframes recent-in-v { from { opacity: 0; transform: translateY(16px) scale(0.92); } to { opacity: 1; transform: translateY(0) scale(1); } }
       }
     </style>
   </head>
@@ -2374,9 +2482,15 @@
 
       <!-- ============ ゲーム本編 ============ -->
       <section class="screen" id="screen-game">
-        <div class="top-row">
+        <div class="game-top">
           <button class="back-btn" id="btn-game-back" type="button" data-i18n="back">‹ もどる</button>
           <span class="stock-pill" data-stock-pill><span data-i18n="stock">ストック</span> <span class="num" data-stock-num>50</span> / 50</span>
+          <div class="refill-controls" id="refill-controls">
+            <button class="refill-btn" id="btn-stock-refill" type="button">
+              <span class="refill-label" data-i18n="refillLabel">全回復</span>
+              <span class="refill-count" id="refill-count">あと 3 回</span>
+            </button>
+          </div>
         </div>
         <div class="regen-note" data-regen-note></div>
         <div class="regen-bar"><div data-regen-bar style="width:100%"></div></div>
@@ -2437,11 +2551,24 @@
               </g>
             </svg>
           </div>
-          <p class="tap-hint" id="tap-hint" data-i18n-html="tapHintHtml">出ているティッシュをタップで引き抜き！<span class="gold-note">色付きティッシュはレアの予感、、！</span></p>
+          <p class="tap-hint" id="tap-hint" data-i18n-html="tapHintHtml">タップでティッシュを引き抜け！</p>
+          <!-- PC専用：初ゲット演出スキップボタン（ヒント文の真下。スマホでは最下段右のボタンを使う） -->
+          <button class="skip-toggle skip-toggle-pc" id="btn-skip-new-pc" type="button" aria-pressed="false">
+            <span data-i18n="skipNewLabel">初ゲット演出スキップ</span><span class="skip-state">OFF</span>
+          </button>
+        </div>
+
+        <div class="recent-area">
+          <div class="recent-viewport">
+            <div class="recent-track" id="recent-track"></div>
+          </div>
         </div>
 
         <div class="game-footer">
           <span class="game-total"><span data-i18n="totalPre">累計</span> <span class="num" data-total-num>0</span> <span data-i18n="totalPostGame">枚</span></span>
+          <button class="skip-toggle" id="btn-skip-new" type="button" aria-pressed="false">
+            <span data-i18n="skipNewLabel">初ゲット演出スキップ</span><span class="skip-state" id="skip-new-state">OFF</span>
+          </button>
         </div>
       </section>
 
@@ -2519,14 +2646,6 @@
         <div class="cutin-text">！！！！！</div>
         <div class="cutin-sub" data-i18n="cutinSub">レアな予感…！</div>
       </div>
-    </div>
-
-    <!-- ============ ストック全回復（ゲーム画面の左下・時間帯ごとに3回まで） ============ -->
-    <div class="refill-controls" id="refill-controls">
-      <button class="refill-btn" id="btn-stock-refill" type="button">
-        <span class="refill-label" data-i18n="refillLabel">🩹 ストック全回復</span>
-        <span class="refill-count" id="refill-count">あと 3 回</span>
-      </button>
     </div>
 
     <!-- ============ 連打ミニゲーム（全回復ボタンから開くミッション3種のうち1つ・50回連打でクリア） ============ -->
@@ -2988,7 +3107,8 @@
           totalPostTitle: "枚 引き抜いた",
           totalPostGame: "枚",
           back: "‹ もどる",
-          tapHintHtml: "出ているティッシュをタップで引き抜き！<span class=\"gold-note\">色付きティッシュはレアの予感、、！</span>",
+          tapHintHtml: "タップでティッシュを引き抜け！",
+          skipNewLabel: "初ゲット演出スキップ",
           zukanTitle: "📖 ティッシュ図鑑",
           pagerFirst: "|◀ 最初",
           pagerPrev: "‹ 前へ",
@@ -3018,7 +3138,7 @@
           coinShopLead: "コインとアイテムを交換できるよ。",
           cutinAria: "レアなティッシュの予感",
           cutinSub: "レアな予感…！",
-          refillLabel: "🩹 ストック全回復",
+          refillLabel: "全回復",
           mashTitle: "連打しろ！",
           mashSubHtml: "ティッシュ箱を50回連打すると<br />ストックが全回復するよ！",
           mashCancel: "やめる（カウントはリセット）",
@@ -3195,7 +3315,8 @@
           totalPostTitle: "tissues pulled",
           totalPostGame: "tissues",
           back: "‹ Back",
-          tapHintHtml: "Tap the tissue sticking out to pull it! <span class=\"gold-note\">A colored tissue means something rare…!</span>",
+          tapHintHtml: "Tap to pull a tissue!",
+          skipNewLabel: "Skip new-item intro",
           zukanTitle: "📖 Tissue Collection",
           pagerFirst: "|◀ First",
           pagerPrev: "‹ Prev",
@@ -3225,7 +3346,7 @@
           coinShopLead: "Trade your coins for items.",
           cutinAria: "A rare tissue is coming",
           cutinSub: "Something rare…!",
-          refillLabel: "🩹 Full Stock Refill",
+          refillLabel: "Full Refill",
           mashTitle: "Mash It!",
           mashSubHtml: "Tap the tissue box 50 times<br />to fully refill your stock!",
           mashCancel: "Quit (count resets)",
@@ -5603,7 +5724,7 @@
       }
       function defaultSave() {
         var n = rollNext();
-        return { stock: MAX_STOCK, nextRegenAt: null, counts: {}, total: 0, nextId: n.id, nextRarity: n.rarity, bgmOn: true, sfxOn: true, lang: "ja", playerName: null, legendaryMovieSeen: false, yearbookMovieSeen: false, catMovieSeen: false, alienMovieSeen: false, konbiniMovieSeen: false, equippedBadgeId: null, equippedBadgeIds: [null, null, null], stockRefillDate: null, stockRefillUsed: 0, playerId: genPlayerId(), idSwapDone: true, specialCelebrated: {}, coins: 0, shopBadges: {}, giftBadges: {}, usedCodes: [], ownedBackgrounds: ["default", "darkblue", "yellowgreen", "orange", "white"], bgId: "default", ownedSkins: ["default", "blue", "red", "yellow", "green"], skinId: "default" };
+        return { stock: MAX_STOCK, nextRegenAt: null, counts: {}, total: 0, nextId: n.id, nextRarity: n.rarity, bgmOn: true, sfxOn: true, skipNewFx: false, lang: "ja", playerName: null, legendaryMovieSeen: false, yearbookMovieSeen: false, catMovieSeen: false, alienMovieSeen: false, konbiniMovieSeen: false, equippedBadgeId: null, equippedBadgeIds: [null, null, null], stockRefillDate: null, stockRefillUsed: 0, playerId: genPlayerId(), idSwapDone: true, specialCelebrated: {}, coins: 0, shopBadges: {}, giftBadges: {}, usedCodes: [], ownedBackgrounds: ["default", "darkblue", "yellowgreen", "orange", "white"], bgId: "default", ownedSkins: ["default", "blue", "red", "yellow", "green"], skinId: "default" };
       }
       /* 装備バッジ枠（最大3個）を [id|null, id|null, id|null] に正規化する。
          旧セーブの equippedBadgeId（1個だけの形式）は1個目の枠に引き継ぐ。
@@ -5640,6 +5761,9 @@
             s.alienMovieSeen = s.alienMovieSeen === true;
             // No.89ムービー視聴済みフラグ（旧セーブには無いので false 扱い）
             s.konbiniMovieSeen = s.konbiniMovieSeen === true;
+            // 初ゲット演出スキップのオン/オフ（旧セーブには無いので false＝オフ扱い）。
+            // セーブ本体に含まれるため、3か所保存と引き継ぎコードのどちらでも引き継がれる
+            s.skipNewFx = s.skipNewFx === true;
             // 限定バッジ獲得お祝いの表示済みフラグ（限定バッジの key → true）。旧セーブには無いので空扱い。
             // セーブ本体に含まれるため、3か所保存と引き継ぎコードのどちら経由でも引き継がれる
             if (!s.specialCelebrated || typeof s.specialCelebrated !== "object" || Array.isArray(s.specialCelebrated)) s.specialCelebrated = {};
@@ -5781,7 +5905,7 @@
       persist();
 
       /* ================= ストック全回復（時間帯ごとに3回まで） =================
-         ゲーム画面の左下ボタン。使うとストックが最大（50）まで全回復する。
+         ゲーム画面の右上ボタン。使うとストックが最大（50）まで全回復する。
          使用回数と「最後に使った時間帯キー」はセーブデータに保存され、
          既存の3か所保存・引き継ぎコードにそのまま含まれる。
          1日を「0時〜12時」と「12時〜24時」の2つの時間帯に分け、
@@ -6129,7 +6253,7 @@
         renderCoinCounts();
         window.scrollTo(0, 0);
         updateRainbowOverlay();
-        if (name === "game") maybeShowCutin();
+        if (name === "game") { maybeShowCutin(); fitRecentNames(); } // 隠れている間に描いたカード名も、表示された時点で1行に収め直す
       }
 
       var stockNums = document.querySelectorAll("[data-stock-num]");
@@ -6351,6 +6475,7 @@
         renderNextTissue();
         renderPlayerName();
         renderRefill();
+        renderSkipToggle();
         renderCoinCounts();
         applyAppearance();
       }
@@ -6419,6 +6544,143 @@
         renderCoinCounts();
       }
 
+      /* ================= 直近カード表示 =================
+         引いたティッシュをカードで並べる。スマホ版は画面下部に横並びで最大3枚
+         （並びは古い順に左→右で、右寄せ表示のため最新が常に右端に出る。枚数が増えると
+         古いカードは左へずれていき、4枚目でトラックごと1枚分左へスライドし一番古いカードが消える）。
+         PC版（900px以上）は画面右端に縦一列で最大6枚（上から古い順に下へ増えていき、
+         超えたらトラックごと上へ流れて一番上の古いカードが消える）。
+         カードをタップすると、そのアイテムの詳細シート（初ゲット時の説明画面と同じもの）が開く
+         （初ゲットでなくても開ける）。初ゲットのカードには左上に NEW バッジを付ける。
+         この並びは画面表示専用で、セーブには保存しない */
+      var recentPulls = []; // { id, isNew } 古い順・最大で recentMax() 件
+      var recentTrack = document.getElementById("recent-track");
+      var recentSlideTimer = null;
+      var recentPcQuery = window.matchMedia("(min-width: 900px)");
+      function recentIsPC() { return recentPcQuery.matches; }
+      function recentMax() { return recentIsPC() ? 6 : 3; }
+      function recentFrameClass(t) {
+        if (t.rarity >= 6) return " legendary";
+        if (t.rarity === 5) return " frame-rainbow";
+        if (t.rarity === 4) return " frame-gold";
+        return "";
+      }
+      function buildRecentCard(entry) {
+        var t = tissueById(entry.id);
+        var card = document.createElement("button");
+        card.type = "button";
+        card.className = "recent-card" + recentFrameClass(t);
+        card.setAttribute("aria-label", T("cellDetail", itemName(t)));
+        card.innerHTML =
+          (entry.isNew ? '<span class="recent-new">NEW</span>' : "") +
+          '<span class="recent-icon">' + iconSVG(t, 44) + "</span>" +
+          '<span class="recent-name">' + itemName(t) + "</span>" +
+          '<span class="recent-stars">' + starsText(t.rarity) + "</span>";
+        card.addEventListener("click", function () { openSheet(tissueById(entry.id), false); });
+        return card;
+      }
+      /* 日本語版のカード名を1行に収めるため、はみ出す名前だけ文字サイズを少しずつ縮小する
+         （英語版は2行までOKなので対象外。それでも収まらない場合はCSSの省略表示に任せる）。
+         画面が隠れている間（幅が測れないとき）は何もしない */
+      function fitRecentNames() {
+        if (!recentTrack || curLang() !== "ja") return;
+        var names = recentTrack.querySelectorAll(".recent-name");
+        for (var i = 0; i < names.length; i++) {
+          var el = names[i];
+          el.style.fontSize = "";
+          if (!el.clientWidth) continue;
+          var size = 0.68;
+          while (el.scrollWidth > el.clientWidth && size > 0.5) {
+            size = Math.round((size - 0.02) * 100) / 100;
+            el.style.fontSize = size + "rem";
+          }
+        }
+      }
+      /* スライド中にもう1枚引かれたら、先にスライドを完了させてから次を処理する */
+      function finishRecentSlide() {
+        if (!recentSlideTimer) return;
+        clearTimeout(recentSlideTimer);
+        recentSlideTimer = null;
+        recentTrack.classList.remove("sliding");
+        recentTrack.style.transform = "";
+        while (recentTrack.children.length > recentMax()) recentTrack.removeChild(recentTrack.firstElementChild);
+      }
+      function pushRecent(t, isNew) {
+        finishRecentSlide();
+        var entry = { id: t.id, isNew: !!isNew };
+        recentPulls.push(entry);
+        if (recentPulls.length > recentMax()) recentPulls.shift();
+        var card = buildRecentCard(entry);
+        recentTrack.appendChild(card);
+        fitRecentNames();
+        if (recentTrack.children.length <= recentMax()) {
+          card.classList.add("enter"); // 上限まではスッと現れるだけ（スマホ＝右から／PC＝下から）
+          return;
+        }
+        // 上限を超えたら：トラックごと1枚分流し（スマホ＝左へ／PC＝上へ）、一番古いカードを消す
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          recentTrack.removeChild(recentTrack.firstElementChild);
+          return;
+        }
+        var pc = recentIsPC();
+        var step = (pc ? recentTrack.children[0].offsetHeight : recentTrack.children[0].offsetWidth) + 10; // カードの大きさ＋gap(10px)
+        recentTrack.classList.add("sliding");
+        recentTrack.style.transform = pc ? "translateY(" + (-step) + "px)" : "translateX(" + (-step) + "px)";
+        recentSlideTimer = setTimeout(function () {
+          recentSlideTimer = null;
+          recentTrack.classList.remove("sliding");
+          recentTrack.style.transform = "";
+          if (recentTrack.firstElementChild) recentTrack.removeChild(recentTrack.firstElementChild);
+        }, 340);
+      }
+      /* 言語切替時などに、順序そのままでカードを描き直す */
+      function renderRecent() {
+        finishRecentSlide();
+        if (recentPulls.length > recentMax()) recentPulls = recentPulls.slice(-recentMax());
+        recentTrack.innerHTML = "";
+        recentPulls.forEach(function (entry) { recentTrack.appendChild(buildRecentCard(entry)); });
+        fitRecentNames();
+      }
+      /* 画面幅がスマホ／PCの境界をまたいだら、その幅の上限・並びで描き直す */
+      var recentWasPC = recentIsPC();
+      window.addEventListener("resize", function () {
+        fitRecentNames(); // カード幅が変わったら名前の縮小具合も合わせ直す
+        var pc = recentIsPC();
+        if (pc === recentWasPC) return;
+        recentWasPC = pc;
+        renderRecent();
+      });
+      /* データリセット時にカードの並びも消す */
+      function clearRecent() {
+        finishRecentSlide();
+        recentPulls = [];
+        recentTrack.innerHTML = "";
+      }
+
+      /* ================= 初ゲット演出スキップ（オン/オフボタン：スマホは最下段右、PCはヒント文の真下） =================
+         オフ（デフォルト）：初ゲット時は従来通り説明シート（詳細画面）が出る。
+         オン：初ゲットでも説明シートを出さず、そのまま引き抜き続けられる。
+         ただしレジェンダリー初ゲットのムービーはオンでも流し、ムービー後の説明シートだけ出さない。
+         状態はセーブ（skipNewFx）に保存される */
+      /* スキップボタンは2か所にある（スマホ：最下段右／PC：ヒント文の真下）ので、
+         クラスでまとめて拾い、どちらを押しても同じ設定を切り替えて表示を同期させる */
+      var skipNewBtns = document.querySelectorAll(".skip-toggle");
+      function renderSkipToggle() {
+        var on = save.skipNewFx === true;
+        skipNewBtns.forEach(function (btn) {
+          btn.classList.toggle("on", on);
+          btn.setAttribute("aria-pressed", on ? "true" : "false");
+          btn.querySelector(".skip-state").textContent = on ? "ON" : "OFF";
+        });
+      }
+      skipNewBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          save.skipNewFx = save.skipNewFx !== true;
+          persist();
+          renderSkipToggle();
+        });
+      });
+
       var pulling = false;
       function pull() {
         if (pulling || cutinActive) return;
@@ -6459,44 +6721,29 @@
 
         spawnFly(rolledRarity);
         renderAll();
+        pushRecent(got, isNew);
         if (coinHit) spawnCoin();
 
         if (isNew) {
-          if (got.id === 23 && !save.legendaryMovieSeen) {
-            // レジェンダリー初ゲット時だけ、専用ムービーを全画面で自動再生する
-            save.legendaryMovieSeen = true;
+          // ムービー付きレジェンダリーの初ゲットかどうか（ムービーは初ゲット時だけ自動再生する）
+          var movieId = null;
+          if (got.id === 23 && !save.legendaryMovieSeen) { save.legendaryMovieSeen = true; movieId = 23; }
+          else if (got.id === 26 && !save.yearbookMovieSeen) { save.yearbookMovieSeen = true; movieId = 26; }
+          else if (got.id === 41 && !save.catMovieSeen) { save.catMovieSeen = true; movieId = 41; }
+          else if (got.id === 59 && !save.alienMovieSeen) { save.alienMovieSeen = true; movieId = 59; }
+          else if (got.id === 89 && !save.konbiniMovieSeen) { save.konbiniMovieSeen = true; movieId = 89; }
+          if (movieId !== null) {
             persist();
             setTimeout(function () {
-              openLegendaryMovie(function () { openSheet(got, true); pulling = false; }, 23);
+              openLegendaryMovie(function () {
+                // スキップONのときはムービーだけ流し、後の説明シートは出さない
+                if (save.skipNewFx) { pulling = false; maybeShowCutin(); }
+                else { openSheet(got, true); pulling = false; }
+              }, movieId);
             }, 320);
-          } else if (got.id === 26 && !save.yearbookMovieSeen) {
-            // No.26も初ゲット時だけ、専用ムービーを全画面で自動再生する
-            save.yearbookMovieSeen = true;
-            persist();
-            setTimeout(function () {
-              openLegendaryMovie(function () { openSheet(got, true); pulling = false; }, 26);
-            }, 320);
-          } else if (got.id === 41 && !save.catMovieSeen) {
-            // No.41も初ゲット時だけ、専用ムービーを全画面で自動再生する
-            save.catMovieSeen = true;
-            persist();
-            setTimeout(function () {
-              openLegendaryMovie(function () { openSheet(got, true); pulling = false; }, 41);
-            }, 320);
-          } else if (got.id === 59 && !save.alienMovieSeen) {
-            // No.59も初ゲット時だけ、専用ムービーを全画面で自動再生する
-            save.alienMovieSeen = true;
-            persist();
-            setTimeout(function () {
-              openLegendaryMovie(function () { openSheet(got, true); pulling = false; }, 59);
-            }, 320);
-          } else if (got.id === 89 && !save.konbiniMovieSeen) {
-            // No.89も初ゲット時だけ、専用ムービーを全画面で自動再生する
-            save.konbiniMovieSeen = true;
-            persist();
-            setTimeout(function () {
-              openLegendaryMovie(function () { openSheet(got, true); pulling = false; }, 89);
-            }, 320);
+          } else if (save.skipNewFx) {
+            // スキップON：初ゲットでも説明シートで手が止まらないよう、ダブりと同じ間隔ですぐ次を引けるようにする
+            setTimeout(function () { pulling = false; maybeShowCutin(); }, 200);
           } else {
             // 新種のときだけ詳細を出す（少し間を置いて演出）。閉じた後に次のカットインへ
             setTimeout(function () { openSheet(got, true); pulling = false; }, 260);
@@ -7292,6 +7539,7 @@
         bgmUpdateBtn();
         sfxUpdateBtn();
         renderAll();
+        renderRecent();
         renderZukan();
         renderCoinShop();
         renderRefill();
@@ -7548,6 +7796,7 @@
         save.lang = keepLang === "en" ? "en" : "ja";
         nextRevealed = save.nextRarity < 4;
         persist();
+        clearRecent();
         renderAll();
         renderZukan();
       });
