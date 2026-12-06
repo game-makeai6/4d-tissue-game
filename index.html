@@ -275,10 +275,12 @@
         box-shadow: 0 8px 22px rgba(233, 168, 32, 0.5);
       }
       .dupe-toast.pending.pop { animation: toast-pop 1.5s ease forwards; }
+      /* 0% を不透明度1・少し大きめから始めるのは、連打中にアニメーションを
+         リスタートしても一瞬消えてチラつかず、そのまま表示が続くようにするため。
+         出現時は「ポンッ」と弾けて出る動きになる */
       @keyframes toast-pop {
-        0% { opacity: 0; transform: translate(-50%, 10px) scale(0.85); }
-        14% { opacity: 1; transform: translate(-50%, 0) scale(1.05); }
-        26% { transform: translate(-50%, 0) scale(1); }
+        0% { opacity: 1; transform: translate(-50%, 2px) scale(1.07); }
+        16% { opacity: 1; transform: translate(-50%, 0) scale(1); }
         78% { opacity: 1; }
         100% { opacity: 0; transform: translate(-50%, -8px) scale(1); }
       }
@@ -6764,11 +6766,13 @@
       /* ================= 引き抜き ================= */
       var dupeToast = document.getElementById("dupe-toast");
       var toastTimer = null;
-      var dupeToastDelay = null; // ダブり名の吹き出しを、飛ぶティッシュが消えてから出すための予約
+      var dupeToastDelay = null; // ダブり名の吹き出しを、飛ぶティッシュがほぼ消えてから出すための予約
+      var dupePendingName = null; // 予約中に最後に引いたアイテム名（連打中は予約を張り直さず、この名前だけを最新に差し替える）
       function showDupeName(name) {
         // 別の通知（全回復など）を出すときは、予約中のダブり名表示を取り消して上書きされないようにする
         // （遅延表示側は呼ぶ前に dupeToastDelay を null に戻すので、ここは素通りする）
         if (dupeToastDelay) { clearTimeout(dupeToastDelay); dupeToastDelay = null; }
+        dupePendingName = null;
         dupeToast.classList.remove("pending");
         dupeToast.textContent = name;
         dupeToast.classList.remove("pop");
@@ -7039,6 +7043,7 @@
         if (isNew) {
           // 初ゲット側の演出が始まるので、予約中のダブり名の吹き出しは取り消す
           if (dupeToastDelay) { clearTimeout(dupeToastDelay); dupeToastDelay = null; }
+          dupePendingName = null;
           // ムービー付きレジェンダリーの初ゲットかどうか（ムービーは初ゲット時だけ自動再生する）
           var movieId = null;
           if (got.id === 23 && !save.legendaryMovieSeen) { save.legendaryMovieSeen = true; movieId = 23; }
@@ -7063,12 +7068,25 @@
             setTimeout(function () { openSheet(got, true); pulling = false; }, 260);
           }
         } else {
-          // ダブりは名前だけ表示。ただし吹き出しは、引き抜いたティッシュが飛び去ってから出す
-          // （飛んでいるティッシュが吹き出しの帯を横切って重なって見えないようにするため。
-          //   連打したときは前の予約を取り消し、最後に引いた1枚の名前だけを出す）
+          // ダブりは名前だけ表示。吹き出しが連打に追いつくよう、次の3段構えにする：
+          // 1) すでに表示中なら、アニメーションをリスタートして即座に最新名へ差し替える
+          //    （キーフレームの 0% が不透明度1なので、リスタートしてもチラつかず表示が続く）
+          // 2) 表示待ちの予約がある間は、予約を張り直さず名前だけ最新に差し替える
+          //    （以前はタップのたびに予約を取り消して張り直していたため、0.45秒未満の
+          //      間隔で連打すると吹き出しが永遠に出なかった）
+          // 3) 予約がなければ、飛ぶティッシュがほぼ消える0.2秒後に表示を予約する
+          //    （飛んでいるティッシュが吹き出しの帯を横切って重なって見えないようにするため。
+          //      飛翔アニメーションは0.38秒だが ease-out で後半はほぼ透明なので0.2秒で十分）
           // 引き抜きのリズムは1枚0.2秒に制御（連打してもこの間隔以上速くならない）
-          if (dupeToastDelay) clearTimeout(dupeToastDelay);
-          dupeToastDelay = setTimeout(function () { dupeToastDelay = null; showDupeName(itemName(got)); }, 450);
+          dupePendingName = itemName(got);
+          if (dupeToast.classList.contains("pop")) {
+            showDupeName(dupePendingName);
+          } else if (!dupeToastDelay) {
+            dupeToastDelay = setTimeout(function () {
+              dupeToastDelay = null;
+              if (dupePendingName !== null) showDupeName(dupePendingName);
+            }, 200);
+          }
           setTimeout(function () { pulling = false; maybeShowCutin(); }, 200);
         }
       }
