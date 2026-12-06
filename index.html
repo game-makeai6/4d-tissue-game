@@ -1458,19 +1458,53 @@
         background-size: 260px 260px, 100% 100%;
         background-position: 50% 0, 0 0;
       }
-      /* 猫の壁紙のときだけ、地の上に直接乗る文字にクリーム色のハロー（縁取り）を付ける。
+      /* 猫の壁紙のときだけ、画面上の文字全般に太い白いアウトライン（縁取り）を付ける。
          猫のイラスト（茶色）が文字の背後に来ても読めるようにするためで、
-         他の背景では一切付けない。色は壁紙の地色（#fbf2e2〜#fefaf1）に合わせる */
+         他の背景では一切付けない。タイトル・サブタイトル・ボタン文字・
+         累計・ヒント・プレイヤー名・各画面の見出しや案内文まで、
+         地の上に乗るテキストをまとめて対象にする（白文字＋色地のボタンや
+         カード内テキストなど、元から地に直接乗らないものは除く）。
+         白いピルやカードの上に乗る文字では白い縁取りはほぼ見えず無害 */
       body[data-bg="cat"] .game-subtitle,
       body[data-bg="cat"] .title-total,
       body[data-bg="cat"] .title-player-line,
       body[data-bg="cat"] .tap-hint,
-      body[data-bg="cat"] .game-total {
+      body[data-bg="cat"] .game-total,
+      body[data-bg="cat"] .title-badge,
+      body[data-bg="cat"] .btn-big,
+      body[data-bg="cat"] .stock-pill,
+      body[data-bg="cat"] .coin-pill,
+      body[data-bg="cat"] .back-btn,
+      body[data-bg="cat"] .regen-note,
+      body[data-bg="cat"] .zukan-head h2,
+      body[data-bg="cat"] .zukan-progress,
+      body[data-bg="cat"] .zukan-note,
+      body[data-bg="cat"] .zukan-pager-btn,
+      body[data-bg="cat"] .zukan-page-num,
+      body[data-bg="cat"] .reset-btn,
+      body[data-bg="cat"] .shop-head h2,
+      body[data-bg="cat"] .shop-lead,
+      body[data-bg="cat"] .shop-card-name,
+      body[data-bg="cat"] .shop-card-desc,
+      body[data-bg="cat"] .shop-card-arrow {
         text-shadow:
-          0 0 3px #fefaf1, 0 0 3px #fefaf1,
-          1.6px 0 0 #fefaf1, -1.6px 0 0 #fefaf1, 0 1.6px 0 #fefaf1, 0 -1.6px 0 #fefaf1,
-          1.2px 1.2px 0 #fefaf1, -1.2px 1.2px 0 #fefaf1, 1.2px -1.2px 0 #fefaf1, -1.2px -1.2px 0 #fefaf1,
-          0 0 9px rgba(254, 250, 241, 0.95);
+          0 0 4px #fff, 0 0 4px #fff,
+          2.6px 0 0 #fff, -2.6px 0 0 #fff, 0 2.6px 0 #fff, 0 -2.6px 0 #fff,
+          1.85px 1.85px 0 #fff, -1.85px 1.85px 0 #fff, 1.85px -1.85px 0 #fff, -1.85px -1.85px 0 #fff,
+          1.3px 0 0 #fff, -1.3px 0 0 #fff, 0 1.3px 0 #fff, 0 -1.3px 0 #fff,
+          0.95px 0.95px 0 #fff, -0.95px 0.95px 0 #fff, 0.95px -0.95px 0 #fff, -0.95px -0.95px 0 #fff,
+          0 0 12px rgba(255, 255, 255, 0.95);
+      }
+      /* ゲームタイトルは文字が大きいので、縁取りもさらに太くする
+         （.accent や .line2 などの子要素にも text-shadow は継承される） */
+      body[data-bg="cat"] h1.game-title {
+        text-shadow:
+          0 0 5px #fff, 0 0 5px #fff,
+          3.6px 0 0 #fff, -3.6px 0 0 #fff, 0 3.6px 0 #fff, 0 -3.6px 0 #fff,
+          2.55px 2.55px 0 #fff, -2.55px 2.55px 0 #fff, 2.55px -2.55px 0 #fff, -2.55px -2.55px 0 #fff,
+          1.8px 0 0 #fff, -1.8px 0 0 #fff, 0 1.8px 0 #fff, 0 -1.8px 0 #fff,
+          1.3px 1.3px 0 #fff, -1.3px 1.3px 0 #fff, 1.3px -1.3px 0 #fff, -1.3px -1.3px 0 #fff,
+          0 0 16px rgba(255, 255, 255, 0.95);
       }
       /* 背景スウォッチ「猫」（プロフィール行・変更画面で共用。
          小さな枠の中におすわり猫が1匹見えるよう、猫1匹だけのデータURIを敷く） */
