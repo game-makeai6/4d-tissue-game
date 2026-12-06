@@ -1615,15 +1615,22 @@
 
 
       /* ---------- 箱スキン「もこもこの扉」 ----------
-         形は他のスキンと同じ通常のティッシュ箱（.skin-body / .skin-lid）にし、
-         もこもこ感は質感と模様で表現する：地の色は明るい白にし、吹き出し
-         みたいな丸い雲状のもこもこ塊が所々に付いたパターン（body 直下の
-         隠しSVG定義 #moko-felt）を本体とふたに敷く。さらに箱の正面の左右
-         には眠そうな羊の顔（.moko-sheep）を小さめに1つずつ置き、中央の
-         文字（タイトル画面の「引き抜く！」／ゲーム画面の「4次元箱」）とは
-         重ならない位置・大きさにする。箱の形・大きさ・ティッシュの出る
-         位置は他スキンと完全に同じなので、スロットから出るティッシュは
-         他の箱と同じように箱の手前にしっかりはみ出て見える */
+         もこもこ感は「輪郭」と「全面の毛皮模様」で表現する：
+         (1) 輪郭：箱の外側の縁に沿って丸いふくらみ（.moko-fluff）を連ね、
+             箱のシルエット自体を吹き出しみたいにモコモコさせる。ふくらみは
+             箱の縁の中心に重ねて半分だけ外へ出すので、箱の内側の表示領域は
+             ほぼ変わらない。上面のふくらみは取り出し口（スロット）の左右
+             だけに置き、口まわりは塞がない。ティッシュは箱より手前の
+             レイヤー（タイトルは元ティッシュの描画範囲外、ゲーム画面は
+             .tissue-zone が上層）に出るので、ふくらみに隠れたりしない。
+         (2) 模様：地の色は明るい白にし、丸い毛の塊を全面にびっしり重ねた
+             羊の毛皮のような自然なパターン（body 直下の隠しSVG定義
+             #moko-felt）を本体とふたに敷く（所々に塊を置く旧デザインから変更）。
+         さらに箱の正面の左右には眠そうな羊の顔（.moko-sheep）を小さめに
+         1つずつ置き、中央の文字（タイトル画面の「引き抜く！」／ゲーム画面の
+         「4次元箱」）とは重ならない位置・大きさにする。箱本体（.skin-body /
+         .skin-lid）の位置・大きさ・ティッシュの出る位置は他スキンと
+         完全に同じ */
       body[data-skin="mokomoko"] .skin-body { fill: url("#moko-felt"); stroke: #bfa06a; stroke-width: 2.4; }
       body[data-skin="mokomoko"] .skin-lid { fill: url("#moko-felt"); stroke: #bfa06a; stroke-width: 2.4; }
       /* タイトル画面の箱は viewBox の座標系が小さい分、線の太さを座標に合わせて調整する */
@@ -1651,6 +1658,18 @@
       body[data-skin="mokomoko"] .box-svg .moko-sheep .sf-face { fill: #7a5c48; }
       body[data-skin="mokomoko"] .box-svg .moko-sheep .sf-wool circle { fill: #ffffff; stroke: #d9c096; }
       body[data-skin="mokomoko"] .box-svg .moko-sheep .sf-cheek { fill: #f7a8bc; }
+      /* 箱の外側の輪郭を吹き出しみたいにモコモコさせる丸いふくらみの連なり：
+         もこもこスキンのときだけ表示する。丸は毛皮と同系の明るい白＋
+         柔らかいベージュの輪郭線で描き、白と薄いクリームを交互にして
+         単調にならないようにする。ゲーム画面の箱では上の汎用ルール
+         （丸の一律塗り）に上書きされないよう専用の指定を優先度高めで用意する */
+      .moko-fluff { display: none; }
+      body[data-skin="mokomoko"] .moko-fluff { display: block; }
+      .moko-fluff circle { fill: #fffdf7; stroke: #d9c096; stroke-width: 2.2; }
+      .moko-fluff circle.alt { fill: #fdf3dd; }
+      .title-box-art .moko-fluff circle { stroke-width: 1.3; }
+      body[data-skin="mokomoko"] .box-svg .moko-fluff circle { fill: #fffdf7; stroke: #d9c096; }
+      body[data-skin="mokomoko"] .box-svg .moko-fluff circle.alt { fill: #fdf3dd; }
       /* ---------- 箱スキン「猫のティッシュ箱」 ----------
          形は他のスキンと同じ通常のティッシュ箱（.skin-body / .skin-lid）にし、
          表面はデフォルメした可愛い猫の毛皮の質感にする：柔らかい茶色の
@@ -2332,12 +2351,15 @@
             <circle cx="70" cy="46" r="2" /><circle cx="140" cy="34" r="1.6" /><circle cx="24" cy="98" r="1.8" /><circle cx="88" cy="66" r="1.5" />
           </g>
         </pattern>
-        <!-- 箱スキン「もこもこの扉」用の塗り定義（明るい白の地に、吹き出し
-             みたいな丸い雲状のもこもこ塊が所々に付いたパターン）。
+        <!-- 箱スキン「もこもこの扉」用の塗り定義（明るい白の地に、丸い毛の
+             塊を全面にびっしり重ねた、羊の毛皮のような自然なパターン）。
              body[data-skin="mokomoko"] のとき CSS の fill: url(...) から参照される。
-             地はほぼ真っ白にし、もこもこは白い丸を重ねた雲の塊としてまばらに
-             置く。各塊は下へずらした淡い影の層＋白い丸に柔らかいベージュの
-             輪郭線を引いた層で描き、塊と塊の間は白い地を広く残す -->
+             毛の塊（#moko-fur-clumps：互い違いの格子状に並べた丸で、直径が
+             間隔より少し大きいので隙間なく重なる）を、下へずらした淡い影の層
+             ＋白い丸に柔らかいベージュの輪郭線を引いた層で描き、その上に
+             小さな丸と毛流れのカーブを散らして単調にならないようにする。
+             地の白は塊の重なりの隙間からわずかに見える程度にし、全体が
+             ふわふわの毛皮として読める密度にする（旧：所々に塊を置く柄） -->
         <linearGradient id="moko-felt-grad" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stop-color="#ffffff" />
           <stop offset="0.55" stop-color="#fffdf6" />
@@ -2347,23 +2369,25 @@
           <stop offset="0" stop-color="#ffffff" />
           <stop offset="1" stop-color="#f8edd6" />
         </linearGradient>
-        <pattern id="moko-felt" width="168" height="126" patternUnits="userSpaceOnUse">
-          <rect width="168" height="126" fill="url(#moko-felt-grad)" />
-          <g fill="#eee1c3" transform="translate(0,3)">
-            <g transform="translate(42,36)"><circle cx="-19" cy="5" r="10" /><circle cx="-8" cy="-5" r="12" /><circle cx="5" cy="-6" r="12" /><circle cx="17" cy="2" r="10" /><circle cx="6" cy="8" r="11" /><circle cx="-10" cy="9" r="9" /></g>
-            <g transform="translate(126,94)"><circle cx="-19" cy="5" r="10" /><circle cx="-8" cy="-5" r="12" /><circle cx="5" cy="-6" r="12" /><circle cx="17" cy="2" r="10" /><circle cx="6" cy="8" r="11" /><circle cx="-10" cy="9" r="9" /></g>
-            <g transform="translate(164,22)"><circle cx="-19" cy="5" r="10" /><circle cx="-8" cy="-5" r="12" /><circle cx="5" cy="-6" r="12" /><circle cx="17" cy="2" r="10" /><circle cx="6" cy="8" r="11" /><circle cx="-10" cy="9" r="9" /></g>
-            <g transform="translate(-4,22)"><circle cx="-19" cy="5" r="10" /><circle cx="-8" cy="-5" r="12" /><circle cx="5" cy="-6" r="12" /><circle cx="17" cy="2" r="10" /><circle cx="6" cy="8" r="11" /><circle cx="-10" cy="9" r="9" /></g>
-            <g transform="translate(70,124)"><circle cx="-19" cy="5" r="10" /><circle cx="-8" cy="-5" r="12" /><circle cx="5" cy="-6" r="12" /><circle cx="17" cy="2" r="10" /><circle cx="6" cy="8" r="11" /><circle cx="-10" cy="9" r="9" /></g>
-            <g transform="translate(70,-2)"><circle cx="-19" cy="5" r="10" /><circle cx="-8" cy="-5" r="12" /><circle cx="5" cy="-6" r="12" /><circle cx="17" cy="2" r="10" /><circle cx="6" cy="8" r="11" /><circle cx="-10" cy="9" r="9" /></g>
-          </g>
-          <g fill="#ffffff" stroke="#dfc794" stroke-width="2">
-            <g transform="translate(42,36)"><circle cx="-19" cy="5" r="10" /><circle cx="-8" cy="-5" r="12" /><circle cx="5" cy="-6" r="12" /><circle cx="17" cy="2" r="10" /><circle cx="6" cy="8" r="11" /><circle cx="-10" cy="9" r="9" /></g>
-            <g transform="translate(126,94)"><circle cx="-19" cy="5" r="10" /><circle cx="-8" cy="-5" r="12" /><circle cx="5" cy="-6" r="12" /><circle cx="17" cy="2" r="10" /><circle cx="6" cy="8" r="11" /><circle cx="-10" cy="9" r="9" /></g>
-            <g transform="translate(164,22)"><circle cx="-19" cy="5" r="10" /><circle cx="-8" cy="-5" r="12" /><circle cx="5" cy="-6" r="12" /><circle cx="17" cy="2" r="10" /><circle cx="6" cy="8" r="11" /><circle cx="-10" cy="9" r="9" /></g>
-            <g transform="translate(-4,22)"><circle cx="-19" cy="5" r="10" /><circle cx="-8" cy="-5" r="12" /><circle cx="5" cy="-6" r="12" /><circle cx="17" cy="2" r="10" /><circle cx="6" cy="8" r="11" /><circle cx="-10" cy="9" r="9" /></g>
-            <g transform="translate(70,124)"><circle cx="-19" cy="5" r="10" /><circle cx="-8" cy="-5" r="12" /><circle cx="5" cy="-6" r="12" /><circle cx="17" cy="2" r="10" /><circle cx="6" cy="8" r="11" /><circle cx="-10" cy="9" r="9" /></g>
-            <g transform="translate(70,-2)"><circle cx="-19" cy="5" r="10" /><circle cx="-8" cy="-5" r="12" /><circle cx="5" cy="-6" r="12" /><circle cx="17" cy="2" r="10" /><circle cx="6" cy="8" r="11" /><circle cx="-10" cy="9" r="9" /></g>
+        <g id="moko-fur-clumps">
+          <circle cx="0" cy="0" r="13" /><circle cx="25" cy="0" r="13" /><circle cx="50" cy="0" r="13" /><circle cx="75" cy="0" r="13" /><circle cx="100" cy="0" r="13" />
+          <circle cx="12.5" cy="25" r="13" /><circle cx="37.5" cy="25" r="13" /><circle cx="62.5" cy="25" r="13" /><circle cx="87.5" cy="25" r="13" />
+          <circle cx="0" cy="50" r="13" /><circle cx="25" cy="50" r="13" /><circle cx="50" cy="50" r="13" /><circle cx="75" cy="50" r="13" /><circle cx="100" cy="50" r="13" />
+          <circle cx="12.5" cy="75" r="13" /><circle cx="37.5" cy="75" r="13" /><circle cx="62.5" cy="75" r="13" /><circle cx="87.5" cy="75" r="13" />
+          <circle cx="0" cy="100" r="13" /><circle cx="25" cy="100" r="13" /><circle cx="50" cy="100" r="13" /><circle cx="75" cy="100" r="13" /><circle cx="100" cy="100" r="13" />
+        </g>
+        <g id="moko-fur-dots">
+          <circle cx="12" cy="12" r="6.5" /><circle cx="62" cy="12" r="6.5" /><circle cx="37" cy="37" r="6.5" /><circle cx="87" cy="37" r="6.5" />
+          <circle cx="12" cy="62" r="6.5" /><circle cx="62" cy="62" r="6.5" /><circle cx="37" cy="87" r="6.5" /><circle cx="87" cy="87" r="6.5" />
+        </g>
+        <pattern id="moko-felt" width="100" height="100" patternUnits="userSpaceOnUse">
+          <rect width="100" height="100" fill="url(#moko-felt-grad)" />
+          <use href="#moko-fur-clumps" transform="translate(0,2.6)" fill="#ecdcba" />
+          <use href="#moko-fur-clumps" fill="#ffffff" stroke="#dec48f" stroke-width="1.7" />
+          <use href="#moko-fur-dots" fill="#fef9ec" />
+          <g fill="none" stroke="#e6d3a8" stroke-width="1.6" stroke-linecap="round">
+            <path d="M18 32 q5 -6 10 0" /><path d="M68 18 q5 -6 10 0" /><path d="M43 58 q5 -6 10 0" />
+            <path d="M82 66 q5 -6 10 0" /><path d="M20 84 q5 -6 10 0" /><path d="M56 88 q5 -6 10 0" />
           </g>
         </pattern>
         <!-- 箱スキン「猫のティッシュ箱」用の塗り定義（デフォルメした可愛い猫の
@@ -2429,6 +2453,17 @@
             <path class="title-tissue" d="M62 34 C58 16 70 6 78 14 C82 4 96 4 98 16 C108 8 118 18 112 34 Z" fill="#ffffff" stroke="#e8b7c8" stroke-width="2"/>
             <rect class="skin-body" x="18" y="34" width="134" height="52" rx="10" fill="#f0568c"/>
             <rect class="skin-lid" x="18" y="34" width="134" height="14" rx="7" fill="#d63a72"/>
+            <!-- もこもこスキン専用：箱の外側の輪郭を吹き出しみたいにモコモコさせる
+                 丸いふくらみの連なり（CSSで .moko-fluff はもこもこ時のみ表示）。
+                 上面は取り出し口（x=55〜115）とティッシュの付け根を避けて左右だけに置き、
+                 スロットより先に描くので口まわりは塞がらない -->
+            <g class="moko-fluff" aria-hidden="true">
+              <circle cx="27" cy="33" r="7.5"/><circle cx="42" cy="32" r="7" class="alt"/>
+              <circle cx="128" cy="32" r="7" class="alt"/><circle cx="143" cy="33" r="7.5"/>
+              <circle cx="17" cy="52" r="7.5" class="alt"/><circle cx="17" cy="66" r="7"/><circle cx="17" cy="79" r="7.5" class="alt"/>
+              <circle cx="153" cy="52" r="7.5" class="alt"/><circle cx="153" cy="66" r="7"/><circle cx="153" cy="79" r="7.5" class="alt"/>
+              <circle cx="28" cy="86" r="7.5"/><circle cx="43" cy="87" r="7" class="alt"/><circle cx="58" cy="86" r="7.5"/><circle cx="73" cy="87" r="7" class="alt"/><circle cx="88" cy="86" r="7.5"/><circle cx="103" cy="87" r="7" class="alt"/><circle cx="118" cy="86" r="7.5"/><circle cx="133" cy="87" r="7" class="alt"/><circle cx="145" cy="86" r="7.5"/>
+            </g>
             <ellipse class="skin-slot" cx="85" cy="41" rx="30" ry="5" fill="#7c1d3f"/>
             <text x="85" y="72" text-anchor="middle" font-size="13" font-weight="800" fill="#ffffff" letter-spacing="3" class="pull-text">引き抜く！</text>
             <g class="moko-sheep" transform="translate(31,69) scale(0.38)" aria-hidden="true">
@@ -2509,6 +2544,19 @@
             <svg class="box-svg" viewBox="0 0 320 190" aria-hidden="true">
               <rect class="skin-body" x="10" y="30" width="300" height="150" rx="18" fill="#f0568c"/>
               <rect class="skin-lid" x="10" y="30" width="300" height="34" rx="17" fill="#e0447e"/>
+              <!-- もこもこスキン専用：箱の外側の輪郭を吹き出しみたいにモコモコさせる
+                   丸いふくらみの連なり（CSSで .moko-fluff はもこもこ時のみ表示）。
+                   丸は縁の中心に重ねて半分だけ外へ出し、viewBox（320×190）の
+                   内側に収まる大きさにする。上面は取り出し口（x=88〜232）を避けて
+                   左右だけに置き、スロットより先に描くので口まわりは塞がない。
+                   ティッシュは .tissue-zone 側で箱より手前に描かれるので干渉しない -->
+              <g class="moko-fluff" aria-hidden="true">
+                <circle cx="24" cy="28" r="11"/><circle cx="47" cy="26" r="10.5" class="alt"/><circle cx="70" cy="28" r="11"/>
+                <circle cx="250" cy="28" r="11"/><circle cx="273" cy="26" r="10.5" class="alt"/><circle cx="296" cy="28" r="11"/>
+                <circle cx="11" cy="52" r="11" class="alt"/><circle cx="11" cy="75" r="11"/><circle cx="11" cy="98" r="11" class="alt"/><circle cx="11" cy="121" r="11"/><circle cx="11" cy="144" r="11" class="alt"/><circle cx="11" cy="165" r="10.5"/>
+                <circle cx="309" cy="52" r="11" class="alt"/><circle cx="309" cy="75" r="11"/><circle cx="309" cy="98" r="11" class="alt"/><circle cx="309" cy="121" r="11"/><circle cx="309" cy="144" r="11" class="alt"/><circle cx="309" cy="165" r="10.5"/>
+                <circle cx="30" cy="179" r="11"/><circle cx="54" cy="180" r="10.5" class="alt"/><circle cx="78" cy="179" r="11"/><circle cx="102" cy="180" r="10.5" class="alt"/><circle cx="126" cy="179" r="11"/><circle cx="150" cy="180" r="10.5" class="alt"/><circle cx="174" cy="179" r="11"/><circle cx="198" cy="180" r="10.5" class="alt"/><circle cx="222" cy="179" r="11"/><circle cx="246" cy="180" r="10.5" class="alt"/><circle cx="270" cy="179" r="11"/><circle cx="292" cy="180" r="10.5" class="alt"/>
+              </g>
               <ellipse class="skin-slot" cx="160" cy="44" rx="72" ry="10" fill="#7c1d3f"/>
               <ellipse cx="160" cy="42" rx="72" ry="9" fill="#93264e"/>
               <text x="160" y="118" text-anchor="middle" font-size="25" font-weight="800" fill="#ffffff" letter-spacing="6" class="box4d-text">4次元箱</text>
@@ -7819,19 +7867,35 @@
       }
       /* ティッシュ箱スキンのミニプレビュー（デフォルト＝今のピンクの箱。
          鉄スキンは自己完結の defs を持つ鉄素材デザインで描く。本体と同じく黒い輪郭線付き。
-         もこもこスキンは本体と同じ通常の箱の形で、自己完結の defs を持つ「明るい白の地に吹き出しみたいなもこもこ塊が所々」という模様で描き、正面の左右に小さめの羊の顔も入れる（中央の文字とは重ねない）。
+         もこもこスキンは本体と同じ箱の位置・大きさで、自己完結の defs を持つ「明るい白の地に丸い毛の塊を全面に重ねた羊の毛皮」模様で描き、箱の外側の縁には吹き出しみたいな丸いふくらみを連ねて輪郭自体をモコモコさせ、正面の左右に小さめの羊の顔も入れる（中央の文字とは重ねない）。
          月スキンは自己完結の defs を持つ月面デザインで描く。本体と同じく細い濃い灰色の輪郭線とクレーター付き */
       function boxSkinSwatchSVG(def) {
         if (def && def.id === "mokomoko") {
-          var mokoPuff =
-            '<circle cx="-19" cy="5" r="10"/><circle cx="-8" cy="-5" r="12"/><circle cx="5" cy="-6" r="12"/><circle cx="17" cy="2" r="10"/><circle cx="6" cy="8" r="11"/><circle cx="-10" cy="9" r="9"/>';
-          var mokoPuffs =
-            '<g transform="translate(42,36)">' + mokoPuff + '</g>' +
-            '<g transform="translate(126,94)">' + mokoPuff + '</g>' +
-            '<g transform="translate(164,22)">' + mokoPuff + '</g>' +
-            '<g transform="translate(-4,22)">' + mokoPuff + '</g>' +
-            '<g transform="translate(70,124)">' + mokoPuff + '</g>' +
-            '<g transform="translate(70,-2)">' + mokoPuff + '</g>';
+          /* 羊の毛皮模様：互い違いの格子状に丸を並べ、隙間なく全面に重ねる（本体の #moko-felt と同じ設計） */
+          var mokoFur = "";
+          var mokoFurRows = [0, 25, 50, 75, 100];
+          for (var mri = 0; mri < mokoFurRows.length; mri++) {
+            var mOff = (mri % 2 === 0) ? 0 : 12.5;
+            for (var mfx = mOff; mfx <= 100; mfx += 25) {
+              mokoFur += '<circle cx="' + mfx + '" cy="' + mokoFurRows[mri] + '" r="13"/>';
+            }
+          }
+          var mokoFurDots =
+            '<circle cx="12" cy="12" r="6.5"/><circle cx="62" cy="12" r="6.5"/><circle cx="37" cy="37" r="6.5"/><circle cx="87" cy="37" r="6.5"/>' +
+            '<circle cx="12" cy="62" r="6.5"/><circle cx="62" cy="62" r="6.5"/><circle cx="37" cy="87" r="6.5"/><circle cx="87" cy="87" r="6.5"/>';
+          /* 箱の外側の輪郭を吹き出しみたいにモコモコさせる丸いふくらみの連なり。
+             上面は取り出し口（x=88〜232）を避けて左右だけに置く */
+          var mokoFluffC = function (cx, cy, r, alt) {
+            return '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="' + (alt ? "#fdf3dd" : "#fffdf7") + '"/>';
+          };
+          var mokoFluff =
+            mokoFluffC(24, 60, 11, false) + mokoFluffC(47, 58, 10.5, true) + mokoFluffC(70, 60, 11, false) +
+            mokoFluffC(250, 60, 11, false) + mokoFluffC(273, 58, 10.5, true) + mokoFluffC(296, 60, 11, false) +
+            mokoFluffC(11, 84, 11, true) + mokoFluffC(11, 107, 11, false) + mokoFluffC(11, 130, 11, true) + mokoFluffC(11, 153, 11, false) + mokoFluffC(11, 170, 10.5, true) +
+            mokoFluffC(309, 84, 11, true) + mokoFluffC(309, 107, 11, false) + mokoFluffC(309, 130, 11, true) + mokoFluffC(309, 153, 11, false) + mokoFluffC(309, 170, 10.5, true) +
+            mokoFluffC(30, 179, 11, false) + mokoFluffC(54, 180, 10.5, true) + mokoFluffC(78, 179, 11, false) + mokoFluffC(102, 180, 10.5, true) +
+            mokoFluffC(126, 179, 11, false) + mokoFluffC(150, 180, 10.5, true) + mokoFluffC(174, 179, 11, false) + mokoFluffC(198, 180, 10.5, true) +
+            mokoFluffC(222, 179, 11, false) + mokoFluffC(246, 180, 10.5, true) + mokoFluffC(270, 179, 11, false) + mokoFluffC(292, 180, 10.5, true);
           var mokoSheep = function (cx) {
             return '<g transform="translate(' + cx + ',126) scale(0.78)">' +
               '<ellipse cx="-21" cy="-4" rx="10" ry="5.5" fill="#8a6a54" transform="rotate(-28 -21 -4)"/>' +
@@ -7848,11 +7912,12 @@
           return '<svg viewBox="0 0 320 190" aria-hidden="true">' +
             '<defs>' +
               '<linearGradient id="moko-sw-grad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="0.55" stop-color="#fffdf6"/><stop offset="1" stop-color="#fdf4e0"/></linearGradient>' +
-              '<pattern id="moko-sw-felt" width="168" height="126" patternUnits="userSpaceOnUse"><rect width="168" height="126" fill="url(#moko-sw-grad)"/><g fill="#eee1c3" transform="translate(0,3)">' + mokoPuffs + '</g><g fill="#ffffff" stroke="#dfc794" stroke-width="2">' + mokoPuffs + '</g></pattern>' +
+              '<pattern id="moko-sw-felt" width="100" height="100" patternUnits="userSpaceOnUse"><rect width="100" height="100" fill="url(#moko-sw-grad)"/><g fill="#ecdcba" transform="translate(0,2.6)">' + mokoFur + '</g><g fill="#ffffff" stroke="#dec48f" stroke-width="1.7">' + mokoFur + '</g><g fill="#fef9ec">' + mokoFurDots + '</g></pattern>' +
             '</defs>' +
             '<path d="M118 62 C112 30 132 12 148 26 C154 8 182 8 186 28 C202 14 218 32 210 62 Z" fill="#ffffff" stroke="#e8b7c8" stroke-width="3"/>' +
             '<rect x="10" y="62" width="300" height="118" rx="18" fill="url(#moko-sw-felt)" stroke="#bfa06a" stroke-width="4"/>' +
             '<rect x="10" y="62" width="300" height="30" rx="15" fill="url(#moko-sw-felt)" stroke="#bfa06a" stroke-width="4"/>' +
+            '<g fill="#fffdf7" stroke="#d9c096" stroke-width="3.4">' + mokoFluff + '</g>' +
             '<ellipse cx="160" cy="74" rx="72" ry="9" fill="#a8895a"/>' +
             '<ellipse cx="160" cy="72" rx="72" ry="8" fill="#d9c096"/>' +
             '<circle cx="42" cy="150" r="5" fill="#e6d7b8" opacity="0.7"/><circle cx="278" cy="150" r="5" fill="#e6d7b8" opacity="0.7"/><circle cx="42" cy="118" r="4" fill="#e6d7b8" opacity="0.5"/><circle cx="278" cy="118" r="4" fill="#e6d7b8" opacity="0.5"/>' +
