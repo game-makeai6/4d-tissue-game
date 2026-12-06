@@ -96,7 +96,11 @@
       .stock-pill .num { color: var(--pink-deep); font-size: 1.15rem; }
       .stock-pill.empty .num { color: var(--gold-deep); }
       .regen-note { font-size: 0.78rem; color: var(--ink-soft); font-weight: 700; text-align: center; min-height: 1.1em; }
+      /* スマホ版：20秒タイマーゲージ（横バー）は表示しない（画面のごちゃつき解消）。
+         ストック数と「あと◯秒で+1回復」の文字（.regen-note）は残す。
+         PC版では下の min-width:900px ブロックで display:block に戻し、縦ゲージとして使う */
       .regen-bar {
+        display: none;
         height: 6px; border-radius: 999px; background: var(--pink-soft); overflow: hidden; margin-top: 6px;
       }
       .regen-bar > div { height: 100%; background: var(--pink); border-radius: 999px; transition: width 0.25s linear; }
@@ -2223,6 +2227,7 @@
            中身は下から溜まる残量表示で、割合は JS が --stock-pct（ストック残量%）に入れる。
            横バー時代の width 制御は !important の width:100% で打ち消し、height で溜める */
         #screen-game .regen-bar {
+          display: block;
           position: fixed; left: 22px; bottom: 22px; z-index: 40;
           width: 16px; height: min(52vh, 460px); margin-top: 0;
         }
