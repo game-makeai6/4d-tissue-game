@@ -337,16 +337,14 @@
       #screen-game .stock-pill { font-size: 0.82rem; padding: 4px 11px; gap: 6px; }
       #screen-game .stock-pill .num { font-size: 1rem; }
 
-      /* ---------- 直近カード表示（スマホ：下に横3枚・右寄せで最新が右端、4枚目で全体が左へ流れる／PC：右に縦6枚、下記PCレイアウト参照） ---------- */
+      /* ---------- 直近カード表示（スマホ：下に横3枚・左寄せで最新が左端、4枚目で全体が右へ流れて一番古いものが消える／PC：右に縦6枚、下記PCレイアウト参照） ---------- */
       .recent-area { min-height: 108px; padding-top: 12px; }
       .recent-viewport { overflow: hidden; padding: 16px 12px 18px; margin: -16px -12px -18px; }
       .recent-track { display: flex; gap: 10px; }
       .recent-track.sliding { transition: transform 0.32s ease; }
-      /* スマホ版は右寄せで貯める：最新カードが常に右端に出て、古いカードは左へずれていく。
-         枚数が上限未満のときは先頭カードの margin-left:auto で右端に寄せ、上限を超えて
-         横幅いっぱいのときは auto が 0 になって従来どおり左へスライドして消える
-         （PC版は縦並びでカード幅100%のため、この指定は効かない） */
-      .recent-track > .recent-card:first-child { margin-left: auto; }
+      /* スマホ版は左寄せで貯める：最新カードが常に左端に出て、古いカードは右へずれていく。
+         DOM上も新しい順（左→右）に並べ、上限を超えたらトラックごと右へスライドして
+         右端の一番古いカードが画面外へ消える（並べ替えとスライドは JS 側で行う） */
       .recent-card {
         position: relative; flex: 0 0 calc((100% - 20px) / 3); min-width: 0;
         background: var(--card); border: 2px solid var(--card-line); border-radius: 16px;
@@ -384,7 +382,7 @@
       }
       @media (prefers-reduced-motion: no-preference) {
         .recent-card.enter { animation: recent-in 0.3s ease; }
-        @keyframes recent-in { from { opacity: 0; transform: translateX(16px) scale(0.92); } to { opacity: 1; transform: translateX(0) scale(1); } }
+        @keyframes recent-in { from { opacity: 0; transform: translateX(-16px) scale(0.92); } to { opacity: 1; transform: translateX(0) scale(1); } }
       }
 
       /* ---------- 初ゲット演出スキップのオン/オフボタン（スマホ：最下段右／PC：ヒント文の真下） ---------- */
@@ -2244,7 +2242,7 @@
            画面の高さいっぱいに広げてスクロールなしで収める */
         #screen-title { justify-content: space-evenly; }
       }
-      /* PC版の直近カード：新しいカードは下からスッと現れる（スマホ版は右から） */
+      /* PC版の直近カード：新しいカードは下からスッと現れる（スマホ版は左から） */
       @media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
         .recent-card.enter { animation-name: recent-in-v; }
         @keyframes recent-in-v { from { opacity: 0; transform: translateY(16px) scale(0.92); } to { opacity: 1; transform: translateY(0) scale(1); } }
@@ -6546,8 +6544,8 @@
 
       /* ================= 直近カード表示 =================
          引いたティッシュをカードで並べる。スマホ版は画面下部に横並びで最大3枚
-         （並びは古い順に左→右で、右寄せ表示のため最新が常に右端に出る。枚数が増えると
-         古いカードは左へずれていき、4枚目でトラックごと1枚分左へスライドし一番古いカードが消える）。
+         （並びは新しい順に左→右で、最新が常に左端に出る。枚数が増えると古いカードは
+         右へずれていき、4枚目でトラックごと1枚分右へスライドし一番古いカードが右へ消える）。
          PC版（900px以上）は画面右端に縦一列で最大6枚（上から古い順に下へ増えていき、
          超えたらトラックごと上へ流れて一番上の古いカードが消える）。
          カードをタップすると、そのアイテムの詳細シート（初ゲット時の説明画面と同じもの）が開く
@@ -6596,14 +6594,17 @@
           }
         }
       }
-      /* スライド中にもう1枚引かれたら、先にスライドを完了させてから次を処理する */
+      /* スライド中にもう1枚引かれたら、先にスライドを完了させてから次を処理する。
+         消す側は PC＝先頭（一番上）／スマホ＝末尾（右端）で、どちらも一番古いカード */
       function finishRecentSlide() {
         if (!recentSlideTimer) return;
         clearTimeout(recentSlideTimer);
         recentSlideTimer = null;
         recentTrack.classList.remove("sliding");
         recentTrack.style.transform = "";
-        while (recentTrack.children.length > recentMax()) recentTrack.removeChild(recentTrack.firstElementChild);
+        while (recentTrack.children.length > recentMax()) {
+          recentTrack.removeChild(recentIsPC() ? recentTrack.firstElementChild : recentTrack.lastElementChild);
+        }
       }
       function pushRecent(t, isNew) {
         finishRecentSlide();
@@ -6611,34 +6612,53 @@
         recentPulls.push(entry);
         if (recentPulls.length > recentMax()) recentPulls.shift();
         var card = buildRecentCard(entry);
-        recentTrack.appendChild(card);
+        var pc = recentIsPC();
+        // PCは末尾（下）へ追加して古い順を保つ。スマホは先頭（左端）へ差し込み、新しい順に並べる
+        if (pc) recentTrack.appendChild(card);
+        else recentTrack.insertBefore(card, recentTrack.firstElementChild);
         fitRecentNames();
         if (recentTrack.children.length <= recentMax()) {
-          card.classList.add("enter"); // 上限まではスッと現れるだけ（スマホ＝右から／PC＝下から）
+          card.classList.add("enter"); // 上限まではスッと現れるだけ（スマホ＝左から／PC＝下から）
           return;
         }
-        // 上限を超えたら：トラックごと1枚分流し（スマホ＝左へ／PC＝上へ）、一番古いカードを消す
+        // 上限を超えたら：トラックごと1枚分流し（スマホ＝右へ／PC＝上へ）、一番古いカードを消す
         if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-          recentTrack.removeChild(recentTrack.firstElementChild);
+          recentTrack.removeChild(pc ? recentTrack.firstElementChild : recentTrack.lastElementChild);
           return;
         }
-        var pc = recentIsPC();
         var step = (pc ? recentTrack.children[0].offsetHeight : recentTrack.children[0].offsetWidth) + 10; // カードの大きさ＋gap(10px)
-        recentTrack.classList.add("sliding");
-        recentTrack.style.transform = pc ? "translateY(" + (-step) + "px)" : "translateX(" + (-step) + "px)";
-        recentSlideTimer = setTimeout(function () {
-          recentSlideTimer = null;
-          recentTrack.classList.remove("sliding");
-          recentTrack.style.transform = "";
-          if (recentTrack.firstElementChild) recentTrack.removeChild(recentTrack.firstElementChild);
-        }, 340);
+        if (pc) {
+          recentTrack.classList.add("sliding");
+          recentTrack.style.transform = "translateY(" + (-step) + "px)";
+          recentSlideTimer = setTimeout(function () {
+            recentSlideTimer = null;
+            recentTrack.classList.remove("sliding");
+            recentTrack.style.transform = "";
+            if (recentTrack.firstElementChild) recentTrack.removeChild(recentTrack.firstElementChild);
+          }, 340);
+        } else {
+          /* スマホ：新しいカードを左端に差し込んだ直後は、まずトラックを1枚分左へ寄せて
+             既存カードが元の位置に見える状態にし、そこから右へスライドさせて
+             新カードを左端に出現させつつ、一番古いカードを右端から押し出す */
+          recentTrack.style.transform = "translateX(" + (-step) + "px)";
+          void recentTrack.offsetWidth; // リフロー確定（開始位置を固定してからトランジションを付ける）
+          recentTrack.classList.add("sliding");
+          recentTrack.style.transform = "translateX(0px)";
+          recentSlideTimer = setTimeout(function () {
+            recentSlideTimer = null;
+            recentTrack.classList.remove("sliding");
+            recentTrack.style.transform = "";
+            if (recentTrack.lastElementChild) recentTrack.removeChild(recentTrack.lastElementChild);
+          }, 340);
+        }
       }
-      /* 言語切替時などに、順序そのままでカードを描き直す */
+      /* 言語切替時などにカードを描き直す（PC＝古い順に上→下／スマホ＝新しい順に左→右） */
       function renderRecent() {
         finishRecentSlide();
         if (recentPulls.length > recentMax()) recentPulls = recentPulls.slice(-recentMax());
         recentTrack.innerHTML = "";
-        recentPulls.forEach(function (entry) { recentTrack.appendChild(buildRecentCard(entry)); });
+        var list = recentIsPC() ? recentPulls : recentPulls.slice().reverse();
+        list.forEach(function (entry) { recentTrack.appendChild(buildRecentCard(entry)); });
         fitRecentNames();
       }
       /* 画面幅がスマホ／PCの境界をまたいだら、その幅の上限・並びで描き直す */
