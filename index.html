@@ -251,10 +251,13 @@
       /* ---------- ゲーム本編 ---------- */
       #screen-game .stage {
         flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
-        position: relative; padding-top: 8px;
+        position: relative; padding-top: 4px;
       }
+      /* ゲットしたアイテム名の吹き出しはステージ最上段の専用帯に出す。
+         箱の margin-top（下記 .box-wrap）でティッシュの先端がこの帯より下に来るよう
+         確保してあるので、吹き出しとティッシュが重ならない */
       .dupe-toast {
-        position: absolute; top: 2%; left: 50%; transform: translate(-50%, 6px) scale(0.9);
+        position: absolute; top: 0; left: 50%; transform: translate(-50%, 6px) scale(0.9);
         background: var(--toast-bg); color: var(--toast-ink);
         font-weight: 800; font-size: 1.05rem;
         padding: 10px 22px; border-radius: 999px;
@@ -275,7 +278,12 @@
         78% { opacity: 1; }
         100% { opacity: 0; transform: translate(-50%, -8px) scale(1); }
       }
-      .box-wrap { position: relative; width: min(320px, 86vw); }
+      /* margin-top は、箱から顔を出すティッシュの先端がステージ最上段の
+         アイテム名の吹き出し（.dupe-toast、高さ約44px）と重ならないための間隔。
+         スマホ：4+136-96＝ティッシュ台座の上端が44px、実描画の先端はさらに下。
+         PC：ステージ padding-top 96 + 136 - 170 で先端は吹き出しより十分下になる。
+         増えた分は .tap-hint の margin-top を詰めて相殺し、一画面に収める */
+      .box-wrap { position: relative; width: min(320px, 86vw); margin-top: 136px; }
       .tissue-zone {
         position: absolute; left: 50%; transform: translateX(-50%);
         top: -96px; width: 190px; height: 130px;
@@ -319,7 +327,7 @@
       .box-svg { width: 100%; height: auto; display: block; position: relative; z-index: 2; }
       .box-wrap.shake { animation: box-shake 0.3s ease; }
       @keyframes box-shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
-      .tap-hint { margin-top: 26px; font-weight: 800; color: var(--ink-soft); font-size: 1rem; text-align: center; }
+      .tap-hint { margin-top: 12px; font-weight: 800; color: var(--ink-soft); font-size: 1rem; text-align: center; }
       .tap-hint .gold-note { color: var(--gold-deep); }
       .game-footer {
         display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -2536,7 +2544,7 @@
 
         <div class="stage">
           <div class="dupe-toast" id="dupe-toast"></div>
-          <div class="box-wrap" id="box-wrap" style="margin-top:110px;">
+          <div class="box-wrap" id="box-wrap">
             <div class="slot-fx" id="slot-fx" aria-hidden="true"></div>
             <div class="tissue-zone" id="tissue-zone" role="button" tabindex="0" data-i18n-aria="tissueZoneAria" aria-label="ティッシュを引き抜く">
               <!-- 次に出るティッシュがここに表示される -->
@@ -6751,7 +6759,11 @@
       /* ================= 引き抜き ================= */
       var dupeToast = document.getElementById("dupe-toast");
       var toastTimer = null;
+      var dupeToastDelay = null; // ダブり名の吹き出しを、飛ぶティッシュが消えてから出すための予約
       function showDupeName(name) {
+        // 別の通知（全回復など）を出すときは、予約中のダブり名表示を取り消して上書きされないようにする
+        // （遅延表示側は呼ぶ前に dupeToastDelay を null に戻すので、ここは素通りする）
+        if (dupeToastDelay) { clearTimeout(dupeToastDelay); dupeToastDelay = null; }
         dupeToast.classList.remove("pending");
         dupeToast.textContent = name;
         dupeToast.classList.remove("pop");
@@ -7020,6 +7032,8 @@
         if (coinHit) spawnCoin();
 
         if (isNew) {
+          // 初ゲット側の演出が始まるので、予約中のダブり名の吹き出しは取り消す
+          if (dupeToastDelay) { clearTimeout(dupeToastDelay); dupeToastDelay = null; }
           // ムービー付きレジェンダリーの初ゲットかどうか（ムービーは初ゲット時だけ自動再生する）
           var movieId = null;
           if (got.id === 23 && !save.legendaryMovieSeen) { save.legendaryMovieSeen = true; movieId = 23; }
@@ -7044,8 +7058,12 @@
             setTimeout(function () { openSheet(got, true); pulling = false; }, 260);
           }
         } else {
-          // ダブりは名前だけ表示。引き抜きのリズムは1枚0.2秒に制御（連打してもこの間隔以上速くならない）
-          showDupeName(itemName(got));
+          // ダブりは名前だけ表示。ただし吹き出しは、引き抜いたティッシュが飛び去ってから出す
+          // （飛んでいるティッシュが吹き出しの帯を横切って重なって見えないようにするため。
+          //   連打したときは前の予約を取り消し、最後に引いた1枚の名前だけを出す）
+          // 引き抜きのリズムは1枚0.2秒に制御（連打してもこの間隔以上速くならない）
+          if (dupeToastDelay) clearTimeout(dupeToastDelay);
+          dupeToastDelay = setTimeout(function () { dupeToastDelay = null; showDupeName(itemName(got)); }, 450);
           setTimeout(function () { pulling = false; maybeShowCutin(); }, 200);
         }
       }
