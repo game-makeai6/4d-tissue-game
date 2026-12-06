@@ -380,6 +380,24 @@
         padding: 2px 6px; border-radius: 999px;
         box-shadow: 0 2px 6px rgba(214, 58, 114, 0.45);
       }
+      /* 今引いた最新の1枚は、ピンクのアウトライン（目立つ縁取り）＋下段中央の
+         「GET！」で分かるようにする。次を引くと強調は新しい最新カードへ移る
+         （付け替えは JS 側。スマホ・PC共通） */
+      .recent-card.latest {
+        outline: 3px solid var(--pink); outline-offset: 2px;
+        box-shadow: 0 0 0 2px #ffffff, 0 6px 16px rgba(214, 58, 114, 0.35);
+      }
+      .recent-get {
+        font-size: 0.62rem; font-weight: 800; color: var(--pink-deep);
+        letter-spacing: 0.1em; line-height: 1.25;
+      }
+      /* スマホ版のみ：ゲーム画面の余白を「ステージ上／カード列の上／カード列の下」の
+         3か所に均等に振り分け、カード列がヒント文と最下段（累計・スキップボタン）の
+         ちょうど真ん中に来るようにする。最下段の位置そのものは変えない */
+      @media (max-width: 899px) {
+        #screen-game .stage { flex: 0 0 auto; justify-content: flex-start; margin-top: auto; }
+        #screen-game .recent-area { margin-top: auto; margin-bottom: auto; }
+      }
       @media (prefers-reduced-motion: no-preference) {
         .recent-card.enter { animation: recent-in 0.3s ease; }
         @keyframes recent-in { from { opacity: 0; transform: translateX(-16px) scale(0.92); } to { opacity: 1; transform: translateX(0) scale(1); } }
@@ -1598,13 +1616,14 @@
 
       /* ---------- 箱スキン「もこもこの扉」 ----------
          形は他のスキンと同じ通常のティッシュ箱（.skin-body / .skin-lid）にし、
-         もこもこ感は質感と模様で表現する：地の色は白にし、羊毛の丸い房が
-         連なった輪郭のあるもこもこ模様のパターン（body 直下の隠しSVG
-         定義 #moko-felt）を本体とふたに敷いて、ふわふわ感が一目で伝わる
-         ようにする。さらに箱の正面の左右には眠そうな羊の顔（.moko-sheep）を
-         1つずつ置く。箱の形・大きさ・ティッシュの出る位置は他スキンと
-         完全に同じなので、スロットから出るティッシュは他の箱と同じように
-         箱の手前にしっかりはみ出て見える */
+         もこもこ感は質感と模様で表現する：地の色は明るい白にし、吹き出し
+         みたいな丸い雲状のもこもこ塊が所々に付いたパターン（body 直下の
+         隠しSVG定義 #moko-felt）を本体とふたに敷く。さらに箱の正面の左右
+         には眠そうな羊の顔（.moko-sheep）を小さめに1つずつ置き、中央の
+         文字（タイトル画面の「引き抜く！」／ゲーム画面の「4次元箱」）とは
+         重ならない位置・大きさにする。箱の形・大きさ・ティッシュの出る
+         位置は他スキンと完全に同じなので、スロットから出るティッシュは
+         他の箱と同じように箱の手前にしっかりはみ出て見える */
       body[data-skin="mokomoko"] .skin-body { fill: url("#moko-felt"); stroke: #bfa06a; stroke-width: 2.4; }
       body[data-skin="mokomoko"] .skin-lid { fill: url("#moko-felt"); stroke: #bfa06a; stroke-width: 2.4; }
       /* タイトル画面の箱は viewBox の座標系が小さい分、線の太さを座標に合わせて調整する */
@@ -2313,51 +2332,38 @@
             <circle cx="70" cy="46" r="2" /><circle cx="140" cy="34" r="1.6" /><circle cx="24" cy="98" r="1.8" /><circle cx="88" cy="66" r="1.5" />
           </g>
         </pattern>
-        <!-- 箱スキン「もこもこの扉」用の塗り定義（白い地に、羊毛の丸い房が
-             連なった輪郭のあるもこもこ模様のパターン）。
+        <!-- 箱スキン「もこもこの扉」用の塗り定義（明るい白の地に、吹き出し
+             みたいな丸い雲状のもこもこ塊が所々に付いたパターン）。
              body[data-skin="mokomoko"] のとき CSS の fill: url(...) から参照される。
-             房は白い丸に柔らかいベージュの輪郭線を引き、下へずらした影の層を
-             重ねて密度高く敷き詰め、羊の毛並みのふわふわ感を出す -->
+             地はほぼ真っ白にし、もこもこは白い丸を重ねた雲の塊としてまばらに
+             置く。各塊は下へずらした淡い影の層＋白い丸に柔らかいベージュの
+             輪郭線を引いた層で描き、塊と塊の間は白い地を広く残す -->
         <linearGradient id="moko-felt-grad" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stop-color="#ffffff" />
-          <stop offset="0.55" stop-color="#fdf8ee" />
-          <stop offset="1" stop-color="#f7ecd7" />
+          <stop offset="0.55" stop-color="#fffdf6" />
+          <stop offset="1" stop-color="#fdf4e0" />
         </linearGradient>
         <linearGradient id="moko-lid-grad" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stop-color="#ffffff" />
-          <stop offset="1" stop-color="#f3e8d0" />
+          <stop offset="1" stop-color="#f8edd6" />
         </linearGradient>
-        <pattern id="moko-felt" width="120" height="90" patternUnits="userSpaceOnUse">
-          <rect width="120" height="90" fill="url(#moko-felt-grad)" />
-          <g fill="#eadfc6" transform="translate(0,3)">
-            <circle cx="10" cy="14" r="12" /><circle cx="38" cy="8" r="10" />
-            <circle cx="66" cy="14" r="13" /><circle cx="94" cy="8" r="10" />
-            <circle cx="116" cy="16" r="11" /><circle cx="-4" cy="16" r="11" />
-            <circle cx="24" cy="38" r="13" /><circle cx="54" cy="32" r="11" />
-            <circle cx="84" cy="38" r="12" /><circle cx="110" cy="32" r="10" />
-            <circle cx="0" cy="34" r="9" /><circle cx="120" cy="34" r="9" />
-            <circle cx="12" cy="64" r="11" /><circle cx="42" cy="58" r="13" />
-            <circle cx="72" cy="64" r="10" /><circle cx="100" cy="58" r="12" />
-            <circle cx="0" cy="68" r="9" /><circle cx="120" cy="68" r="9" />
-            <circle cx="26" cy="84" r="12" /><circle cx="58" cy="88" r="10" />
-            <circle cx="88" cy="84" r="12" /><circle cx="114" cy="88" r="9" />
-            <circle cx="26" cy="-6" r="12" /><circle cx="58" cy="-2" r="10" />
-            <circle cx="88" cy="-6" r="12" /><circle cx="114" cy="-2" r="9" />
+        <pattern id="moko-felt" width="168" height="126" patternUnits="userSpaceOnUse">
+          <rect width="168" height="126" fill="url(#moko-felt-grad)" />
+          <g fill="#eee1c3" transform="translate(0,3)">
+            <g transform="translate(42,36)"><circle cx="-19" cy="5" r="10" /><circle cx="-8" cy="-5" r="12" /><circle cx="5" cy="-6" r="12" /><circle cx="17" cy="2" r="10" /><circle cx="6" cy="8" r="11" /><circle cx="-10" cy="9" r="9" /></g>
+            <g transform="translate(126,94)"><circle cx="-19" cy="5" r="10" /><circle cx="-8" cy="-5" r="12" /><circle cx="5" cy="-6" r="12" /><circle cx="17" cy="2" r="10" /><circle cx="6" cy="8" r="11" /><circle cx="-10" cy="9" r="9" /></g>
+            <g transform="translate(164,22)"><circle cx="-19" cy="5" r="10" /><circle cx="-8" cy="-5" r="12" /><circle cx="5" cy="-6" r="12" /><circle cx="17" cy="2" r="10" /><circle cx="6" cy="8" r="11" /><circle cx="-10" cy="9" r="9" /></g>
+            <g transform="translate(-4,22)"><circle cx="-19" cy="5" r="10" /><circle cx="-8" cy="-5" r="12" /><circle cx="5" cy="-6" r="12" /><circle cx="17" cy="2" r="10" /><circle cx="6" cy="8" r="11" /><circle cx="-10" cy="9" r="9" /></g>
+            <g transform="translate(70,124)"><circle cx="-19" cy="5" r="10" /><circle cx="-8" cy="-5" r="12" /><circle cx="5" cy="-6" r="12" /><circle cx="17" cy="2" r="10" /><circle cx="6" cy="8" r="11" /><circle cx="-10" cy="9" r="9" /></g>
+            <g transform="translate(70,-2)"><circle cx="-19" cy="5" r="10" /><circle cx="-8" cy="-5" r="12" /><circle cx="5" cy="-6" r="12" /><circle cx="17" cy="2" r="10" /><circle cx="6" cy="8" r="11" /><circle cx="-10" cy="9" r="9" /></g>
           </g>
-          <g fill="#ffffff" stroke="#d9c096" stroke-width="2">
-            <circle cx="10" cy="14" r="12" /><circle cx="38" cy="8" r="10" />
-            <circle cx="66" cy="14" r="13" /><circle cx="94" cy="8" r="10" />
-            <circle cx="116" cy="16" r="11" /><circle cx="-4" cy="16" r="11" />
-            <circle cx="24" cy="38" r="13" /><circle cx="54" cy="32" r="11" />
-            <circle cx="84" cy="38" r="12" /><circle cx="110" cy="32" r="10" />
-            <circle cx="0" cy="34" r="9" /><circle cx="120" cy="34" r="9" />
-            <circle cx="12" cy="64" r="11" /><circle cx="42" cy="58" r="13" />
-            <circle cx="72" cy="64" r="10" /><circle cx="100" cy="58" r="12" />
-            <circle cx="0" cy="68" r="9" /><circle cx="120" cy="68" r="9" />
-            <circle cx="26" cy="84" r="12" /><circle cx="58" cy="88" r="10" />
-            <circle cx="88" cy="84" r="12" /><circle cx="114" cy="88" r="9" />
-            <circle cx="26" cy="-6" r="12" /><circle cx="58" cy="-2" r="10" />
-            <circle cx="88" cy="-6" r="12" /><circle cx="114" cy="-2" r="9" />
+          <g fill="#ffffff" stroke="#dfc794" stroke-width="2">
+            <g transform="translate(42,36)"><circle cx="-19" cy="5" r="10" /><circle cx="-8" cy="-5" r="12" /><circle cx="5" cy="-6" r="12" /><circle cx="17" cy="2" r="10" /><circle cx="6" cy="8" r="11" /><circle cx="-10" cy="9" r="9" /></g>
+            <g transform="translate(126,94)"><circle cx="-19" cy="5" r="10" /><circle cx="-8" cy="-5" r="12" /><circle cx="5" cy="-6" r="12" /><circle cx="17" cy="2" r="10" /><circle cx="6" cy="8" r="11" /><circle cx="-10" cy="9" r="9" /></g>
+            <g transform="translate(164,22)"><circle cx="-19" cy="5" r="10" /><circle cx="-8" cy="-5" r="12" /><circle cx="5" cy="-6" r="12" /><circle cx="17" cy="2" r="10" /><circle cx="6" cy="8" r="11" /><circle cx="-10" cy="9" r="9" /></g>
+            <g transform="translate(-4,22)"><circle cx="-19" cy="5" r="10" /><circle cx="-8" cy="-5" r="12" /><circle cx="5" cy="-6" r="12" /><circle cx="17" cy="2" r="10" /><circle cx="6" cy="8" r="11" /><circle cx="-10" cy="9" r="9" /></g>
+            <g transform="translate(70,124)"><circle cx="-19" cy="5" r="10" /><circle cx="-8" cy="-5" r="12" /><circle cx="5" cy="-6" r="12" /><circle cx="17" cy="2" r="10" /><circle cx="6" cy="8" r="11" /><circle cx="-10" cy="9" r="9" /></g>
+            <g transform="translate(70,-2)"><circle cx="-19" cy="5" r="10" /><circle cx="-8" cy="-5" r="12" /><circle cx="5" cy="-6" r="12" /><circle cx="17" cy="2" r="10" /><circle cx="6" cy="8" r="11" /><circle cx="-10" cy="9" r="9" /></g>
           </g>
         </pattern>
         <!-- 箱スキン「猫のティッシュ箱」用の塗り定義（デフォルメした可愛い猫の
@@ -2425,7 +2431,7 @@
             <rect class="skin-lid" x="18" y="34" width="134" height="14" rx="7" fill="#d63a72"/>
             <ellipse class="skin-slot" cx="85" cy="41" rx="30" ry="5" fill="#7c1d3f"/>
             <text x="85" y="72" text-anchor="middle" font-size="13" font-weight="800" fill="#ffffff" letter-spacing="3" class="pull-text">引き抜く！</text>
-            <g class="moko-sheep" transform="translate(37,67) scale(0.5)" aria-hidden="true">
+            <g class="moko-sheep" transform="translate(31,69) scale(0.38)" aria-hidden="true">
               <ellipse class="sf-ear" cx="-21" cy="-4" rx="10" ry="5.5" transform="rotate(-28 -21 -4)"/>
               <ellipse class="sf-ear" cx="21" cy="-4" rx="10" ry="5.5" transform="rotate(28 21 -4)"/>
               <ellipse class="sf-face" cx="0" cy="5" rx="18" ry="20"/>
@@ -2436,7 +2442,7 @@
               <circle class="sf-cheek" cx="-11" cy="10" r="4"/>
               <circle class="sf-cheek" cx="11" cy="10" r="4"/>
             </g>
-            <g class="moko-sheep" transform="translate(133,67) scale(0.5)" aria-hidden="true">
+            <g class="moko-sheep" transform="translate(139,69) scale(0.38)" aria-hidden="true">
               <ellipse class="sf-ear" cx="-21" cy="-4" rx="10" ry="5.5" transform="rotate(-28 -21 -4)"/>
               <ellipse class="sf-ear" cx="21" cy="-4" rx="10" ry="5.5" transform="rotate(28 21 -4)"/>
               <ellipse class="sf-face" cx="0" cy="5" rx="18" ry="20"/>
@@ -2511,7 +2517,7 @@
               <circle cx="278" cy="150" r="5" fill="#ffd9e7" opacity="0.7"/>
               <circle cx="42" cy="86" r="4" fill="#ffd9e7" opacity="0.5"/>
               <circle cx="278" cy="86" r="4" fill="#ffd9e7" opacity="0.5"/>
-              <g class="moko-sheep" transform="translate(58,118) scale(1.05)" aria-hidden="true">
+              <g class="moko-sheep" transform="translate(54,120) scale(0.78)" aria-hidden="true">
                 <ellipse class="sf-ear" cx="-21" cy="-4" rx="10" ry="5.5" transform="rotate(-28 -21 -4)"/>
                 <ellipse class="sf-ear" cx="21" cy="-4" rx="10" ry="5.5" transform="rotate(28 21 -4)"/>
                 <ellipse class="sf-face" cx="0" cy="5" rx="18" ry="20"/>
@@ -2522,7 +2528,7 @@
                 <circle class="sf-cheek" cx="-11" cy="10" r="4"/>
                 <circle class="sf-cheek" cx="11" cy="10" r="4"/>
               </g>
-              <g class="moko-sheep" transform="translate(262,118) scale(1.05)" aria-hidden="true">
+              <g class="moko-sheep" transform="translate(266,120) scale(0.78)" aria-hidden="true">
                 <ellipse class="sf-ear" cx="-21" cy="-4" rx="10" ry="5.5" transform="rotate(-28 -21 -4)"/>
                 <ellipse class="sf-ear" cx="21" cy="-4" rx="10" ry="5.5" transform="rotate(28 21 -4)"/>
                 <ellipse class="sf-face" cx="0" cy="5" rx="18" ry="20"/>
@@ -6756,6 +6762,8 @@
          超えたらトラックごと上へ流れて一番上の古いカードが消える）。
          カードをタップすると、そのアイテムの詳細シート（初ゲット時の説明画面と同じもの）が開く
          （初ゲットでなくても開ける）。初ゲットのカードには左上に NEW バッジを付ける。
+         今引いた最新の1枚にはアウトライン＋下段中央に「GET！」を付けて目立たせ、
+         次を引いたら強調は新しい最新カードへ移る。
          この並びは画面表示専用で、セーブには保存しない */
       var recentPulls = []; // { id, isNew } 古い順・最大で recentMax() 件
       var recentTrack = document.getElementById("recent-track");
@@ -6771,17 +6779,29 @@
       }
       function buildRecentCard(entry) {
         var t = tissueById(entry.id);
+        // 最新の1枚（recentPulls の末尾）だけに latest クラス＋「GET！」を付ける
+        var isLatest = recentPulls.length > 0 && entry === recentPulls[recentPulls.length - 1];
         var card = document.createElement("button");
         card.type = "button";
-        card.className = "recent-card" + recentFrameClass(t);
+        card.className = "recent-card" + recentFrameClass(t) + (isLatest ? " latest" : "");
         card.setAttribute("aria-label", T("cellDetail", itemName(t)));
         card.innerHTML =
           (entry.isNew ? '<span class="recent-new">NEW</span>' : "") +
           '<span class="recent-icon">' + iconSVG(t, 44) + "</span>" +
           '<span class="recent-name">' + itemName(t) + "</span>" +
-          '<span class="recent-stars">' + starsText(t.rarity) + "</span>";
+          '<span class="recent-stars">' + starsText(t.rarity) + "</span>" +
+          (isLatest ? '<span class="recent-get">GET！</span>' : "");
         card.addEventListener("click", function () { openSheet(tissueById(entry.id), false); });
         return card;
+      }
+      /* 前の最新カードから強調（アウトライン＋「GET！」）を外す。
+         新しいカードを差し込む前に呼び、強調が常に最新の1枚だけに付くようにする */
+      function clearLatestMark() {
+        var prev = recentTrack.querySelector(".recent-card.latest");
+        if (!prev) return;
+        prev.classList.remove("latest");
+        var g = prev.querySelector(".recent-get");
+        if (g) prev.removeChild(g);
       }
       /* 日本語版のカード名を1行に収めるため、はみ出す名前だけ文字サイズを少しずつ縮小する
          （英語版は2行までOKなので対象外。それでも収まらない場合はCSSの省略表示に任せる）。
@@ -6814,6 +6834,7 @@
       }
       function pushRecent(t, isNew) {
         finishRecentSlide();
+        clearLatestMark(); // 強調は新しい最新カードへ移す
         var entry = { id: t.id, isNew: !!isNew };
         recentPulls.push(entry);
         if (recentPulls.length > recentMax()) recentPulls.shift();
@@ -7798,17 +7819,21 @@
       }
       /* ティッシュ箱スキンのミニプレビュー（デフォルト＝今のピンクの箱。
          鉄スキンは自己完結の defs を持つ鉄素材デザインで描く。本体と同じく黒い輪郭線付き。
-         もこもこスキンは本体と同じ通常の箱の形で、自己完結の defs を持つ白い羊毛もこもこ模様で描き、正面の左右に羊の顔も入れる。
+         もこもこスキンは本体と同じ通常の箱の形で、自己完結の defs を持つ「明るい白の地に吹き出しみたいなもこもこ塊が所々」という模様で描き、正面の左右に小さめの羊の顔も入れる（中央の文字とは重ねない）。
          月スキンは自己完結の defs を持つ月面デザインで描く。本体と同じく細い濃い灰色の輪郭線とクレーター付き */
       function boxSkinSwatchSVG(def) {
         if (def && def.id === "mokomoko") {
-          var mokoTufts =
-            '<circle cx="10" cy="14" r="12"/><circle cx="38" cy="8" r="10"/><circle cx="66" cy="14" r="13"/><circle cx="94" cy="8" r="10"/><circle cx="116" cy="16" r="11"/><circle cx="-4" cy="16" r="11"/>' +
-            '<circle cx="24" cy="38" r="13"/><circle cx="54" cy="32" r="11"/><circle cx="84" cy="38" r="12"/><circle cx="110" cy="32" r="10"/><circle cx="0" cy="34" r="9"/><circle cx="120" cy="34" r="9"/>' +
-            '<circle cx="12" cy="64" r="11"/><circle cx="42" cy="58" r="13"/><circle cx="72" cy="64" r="10"/><circle cx="100" cy="58" r="12"/><circle cx="0" cy="68" r="9"/><circle cx="120" cy="68" r="9"/>' +
-            '<circle cx="26" cy="84" r="12"/><circle cx="58" cy="88" r="10"/><circle cx="88" cy="84" r="12"/><circle cx="114" cy="88" r="9"/><circle cx="26" cy="-6" r="12"/><circle cx="58" cy="-2" r="10"/><circle cx="88" cy="-6" r="12"/><circle cx="114" cy="-2" r="9"/>';
+          var mokoPuff =
+            '<circle cx="-19" cy="5" r="10"/><circle cx="-8" cy="-5" r="12"/><circle cx="5" cy="-6" r="12"/><circle cx="17" cy="2" r="10"/><circle cx="6" cy="8" r="11"/><circle cx="-10" cy="9" r="9"/>';
+          var mokoPuffs =
+            '<g transform="translate(42,36)">' + mokoPuff + '</g>' +
+            '<g transform="translate(126,94)">' + mokoPuff + '</g>' +
+            '<g transform="translate(164,22)">' + mokoPuff + '</g>' +
+            '<g transform="translate(-4,22)">' + mokoPuff + '</g>' +
+            '<g transform="translate(70,124)">' + mokoPuff + '</g>' +
+            '<g transform="translate(70,-2)">' + mokoPuff + '</g>';
           var mokoSheep = function (cx) {
-            return '<g transform="translate(' + cx + ',124)">' +
+            return '<g transform="translate(' + cx + ',126) scale(0.78)">' +
               '<ellipse cx="-21" cy="-4" rx="10" ry="5.5" fill="#8a6a54" transform="rotate(-28 -21 -4)"/>' +
               '<ellipse cx="21" cy="-4" rx="10" ry="5.5" fill="#8a6a54" transform="rotate(28 21 -4)"/>' +
               '<ellipse cx="0" cy="5" rx="18" ry="20" fill="#7a5c48"/>' +
@@ -7822,8 +7847,8 @@
           };
           return '<svg viewBox="0 0 320 190" aria-hidden="true">' +
             '<defs>' +
-              '<linearGradient id="moko-sw-grad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="0.55" stop-color="#fdf8ee"/><stop offset="1" stop-color="#f7ecd7"/></linearGradient>' +
-              '<pattern id="moko-sw-felt" width="120" height="90" patternUnits="userSpaceOnUse"><rect width="120" height="90" fill="url(#moko-sw-grad)"/><g fill="#eadfc6" transform="translate(0,3)">' + mokoTufts + '</g><g fill="#ffffff" stroke="#d9c096" stroke-width="2">' + mokoTufts + '</g></pattern>' +
+              '<linearGradient id="moko-sw-grad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="0.55" stop-color="#fffdf6"/><stop offset="1" stop-color="#fdf4e0"/></linearGradient>' +
+              '<pattern id="moko-sw-felt" width="168" height="126" patternUnits="userSpaceOnUse"><rect width="168" height="126" fill="url(#moko-sw-grad)"/><g fill="#eee1c3" transform="translate(0,3)">' + mokoPuffs + '</g><g fill="#ffffff" stroke="#dfc794" stroke-width="2">' + mokoPuffs + '</g></pattern>' +
             '</defs>' +
             '<path d="M118 62 C112 30 132 12 148 26 C154 8 182 8 186 28 C202 14 218 32 210 62 Z" fill="#ffffff" stroke="#e8b7c8" stroke-width="3"/>' +
             '<rect x="10" y="62" width="300" height="118" rx="18" fill="url(#moko-sw-felt)" stroke="#bfa06a" stroke-width="4"/>' +
@@ -7833,7 +7858,7 @@
             '<circle cx="42" cy="150" r="5" fill="#e6d7b8" opacity="0.7"/><circle cx="278" cy="150" r="5" fill="#e6d7b8" opacity="0.7"/><circle cx="42" cy="118" r="4" fill="#e6d7b8" opacity="0.5"/><circle cx="278" cy="118" r="4" fill="#e6d7b8" opacity="0.5"/>' +
             '<text x="160" y="128" text-anchor="middle" font-size="25" font-weight="800" fill="#8a6104" letter-spacing="6">' + T("box4d") + '</text>' +
             '<text x="160" y="154" text-anchor="middle" font-size="13" font-weight="700" fill="#b07f14" letter-spacing="4">TISSUE</text>' +
-            mokoSheep(56) + mokoSheep(264) +
+            mokoSheep(54) + mokoSheep(266) +
             "</svg>";
         }
         if (def && def.id === "moon") {
