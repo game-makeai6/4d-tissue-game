@@ -4,7 +4,11 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
-    <link rel="icon" href="data:," /><link rel="apple-touch-icon" href="icon-180.png" /><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" /><link rel="manifest" href="manifest.webmanifest" /><meta name="apple-mobile-web-app-title" content="4次元箱ティッシュ" />
+    <link rel="icon" href="data:," />
+<link rel="apple-touch-icon" href="icon-180.png" />
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+<link rel="manifest" href="manifest.webmanifest" />
+<meta name="apple-mobile-web-app-title" content="4次元箱ティッシュ" />
     <title>4次元箱ティッシュ</title>
     <meta name="description" content="ティッシュを引き抜くだけの無料ブラウザゲーム『4次元箱ティッシュ』。全99種の奇想天外なアイテムを集めるコレクションゲーム。曜日限定の宝剣やレジェンダリー、コインショップや着せ替えも楽しめる、だらだら遊べるゆるゲーです。" />
     <link rel="canonical" href="https://game-makeai6.github.io/4d-tissue-game/" />
@@ -3135,7 +3139,9 @@
           desc: "命を燃やせ、、！いけぇ！そこだよ！刺せ、刺せよぉ、！！頼むよぉ、、帰らぬ中年男性を量産した罪深きシート。", descEn: "Burn your life away...! Gooo! There! Push through, push throoough!! Pleeease... A sinful sheet that has mass-produced middle-aged men who never came home." },
         { id: 98, name: "四つ葉のしおり", nameEn: "Four-Leaf Clover Bookmark", rarity: 4,
           desc: "四葉のクローバーを挟んだしおり。プレスされ、全身ペラペラになって絶命した四つ葉くんは、果たして幸せを分けてくれるのだろうか。", descEn: "A bookmark with a four-leaf clover pressed inside. Pressed flat, paper-thin all over, poor little four-leaf has perished — will it really share its happiness with us?" },
-        { id: 99, name: "四次元ティッシュ箱", nameEn: "4D Tissue Box", rarity: 5,
+        { id: 99, name: "生命保険のご案内", nameEn: "Life Insurance Pamphlet", rarity: 4,
+          desc: "保険営業マンの押しに負けて受け取ったパンフレット。たまに入ってるボールペンとポケットティッシュは嬉しい。", descEn: "A pamphlet you ended up taking after giving in to a pushy insurance salesperson. The free ballpoint pen and pocket tissues that sometimes come with it are a nice bonus." },
+        { id: 100, name: "四次元ティッシュ箱", nameEn: "4D Tissue Box", rarity: 6,
           desc: "四次元ティッシュ箱からは何が出て来てもおかしくはない。「深淵をのぞく時深淵もまたこちらをのぞいているのだ」", descEn: "Absolutely anything could come out of a 4D tissue box. 'When you gaze long into the abyss, the abyss also gazes into you.'" }
       ];
 
@@ -5737,7 +5743,31 @@
             '<path d="M38 84 l1.2 2.9 2.9 1.2 -2.9 1.2 -1.2 2.9 -1.2 -2.9 -2.9 -1.2 2.9 -1.2 Z" fill="#8ce99a"/>' +
             '</svg>';
         }
-        if (t.id === 99) { // 四次元ティッシュ箱：真っ黒いティッシュ箱。取り出し口の中に宇宙が広がり、淵から青い蛸の足が2本はみ出ている（星5）
+        if (t.id === 99) { // 生命保険のご案内：水色〜白のパンフレット（盾とハートのマーク＋罫線）＋ボールペンとポケットティッシュ（星4）
+          var h99i = Math.round(w * 0.78);
+          return '<svg width="' + w + '" height="' + h99i + '" viewBox="0 0 160 125" aria-hidden="true">' +
+            '<defs><linearGradient id="ins99" x1="0" y1="0" x2="0" y2="1">' +
+            '<stop offset="0" stop-color="#bfe3f7"/><stop offset="1" stop-color="#ffffff"/>' +
+            '</linearGradient></defs>' +
+            '<rect x="24" y="12" width="76" height="102" rx="5" fill="url(#ins99)" stroke="#5b8fb8" stroke-width="3.6"/>' +
+            '<path d="M35 12 V114" stroke="#9cc4de" stroke-width="2.4"/>' +
+            '<path d="M62 22 L80 28 V43 C80 55 72 62 62 66 C52 62 44 55 44 43 V28 Z" fill="#4a90c2" stroke="#2f6b96" stroke-width="2.6" stroke-linejoin="round"/>' +
+            '<path d="M62 51 C58.6 45.8 51 43.6 52.2 37.8 C53.1 33.6 58.6 32.8 62 38.4 C65.4 32.8 70.9 33.6 71.8 37.8 C73 43.6 65.4 45.8 62 51 Z" fill="#ffffff"/>' +
+            '<path d="M44 80 H84 M44 91 H84 M44 102 H72" stroke="#8fb8d4" stroke-width="3.2" stroke-linecap="round"/>' +
+            '<g transform="rotate(24 128 42)">' +
+            '<rect x="125" y="5" width="6" height="8" rx="2" fill="#f5c33b" stroke="#d99a16" stroke-width="1.8"/>' +
+            '<rect x="122" y="12" width="12" height="48" rx="6" fill="#2f6fd0" stroke="#1e4f9e" stroke-width="2.6"/>' +
+            '<rect x="122" y="24" width="12" height="5" fill="#9ec2f0"/>' +
+            '<path d="M122 58 L128 75 L134 58 Z" fill="#d7dde3" stroke="#8a97a3" stroke-width="2.2" stroke-linejoin="round"/>' +
+            '<circle cx="128" cy="71" r="1.6" fill="#3d4450"/>' +
+            '</g>' +
+            '<path d="M114 94 C112 83 119 77 125 81 C129 75 137 79 135 87 C141 85 143 91 141 94 Z" fill="#ffffff" stroke="#c9a7b8" stroke-width="2.4" stroke-linejoin="round"/>' +
+            '<rect x="103" y="93" width="47" height="26" rx="6" fill="#ffe3ee" stroke="#d77fa8" stroke-width="3"/>' +
+            '<path d="M113 106 h27" stroke="#d77fa8" stroke-width="3" stroke-linecap="round"/>' +
+            '<path d="M146 20 l1.2 2.9 2.9 1.2 -2.9 1.2 -1.2 2.9 -1.2 -2.9 -2.9 -1.2 2.9 -1.2 Z" fill="#f5c33b"/>' +
+            '</svg>';
+        }
+        if (t.id === 100) { // 四次元ティッシュ箱：真っ黒いティッシュ箱。取り出し口の中に宇宙が広がり、淵から青い蛸の足が2本はみ出ている（レジェンダリー）
           var h99 = Math.round(w * 0.78);
           return '<svg width="' + w + '" height="' + h99 + '" viewBox="0 0 160 125" aria-hidden="true">' +
             '<defs><radialGradient id="abyss99" cx="0.5" cy="0.42" r="0.75">' +
@@ -5762,6 +5792,7 @@
             '<path d="M26 20 l1.4 3.4 3.4 1.4 -3.4 1.4 -1.4 3.4 -1.4 -3.4 -3.4 -1.4 3.4 -1.4 Z" fill="#b197fc"/>' +
             '<path d="M136 66 l1.2 2.9 2.9 1.2 -2.9 1.2 -1.2 2.9 -1.2 -2.9 -2.9 -1.2 2.9 -1.2 Z" fill="#66d9e8"/>' +
             '<circle cx="132" cy="24" r="2" fill="#ff9ecb"/>' +
+            '<text x="80" y="90" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="32" font-weight="900" letter-spacing="1" fill="#ffffff">4D</text>' +
             '</svg>';
         }
         // No.3 デスノートの切れ端（白い紙切れ）
@@ -5976,7 +6007,7 @@
       }
       function defaultSave() {
         var n = rollNext();
-        return { stock: MAX_STOCK, nextRegenAt: null, counts: {}, total: 0, nextId: n.id, nextRarity: n.rarity, bgmOn: true, sfxOn: true, skipNewFx: false, lang: "ja", playerName: null, legendaryMovieSeen: false, yearbookMovieSeen: false, catMovieSeen: false, alienMovieSeen: false, konbiniMovieSeen: false, equippedBadgeId: null, equippedBadgeIds: [null, null, null], stockRefillDate: null, stockRefillUsed: 0, playerId: genPlayerId(), idSwapDone: true, specialCelebrated: {}, coins: 0, shopBadges: {}, giftBadges: {}, usedCodes: [], ownedBackgrounds: ["default", "darkblue", "yellowgreen", "orange", "white"], bgId: "default", ownedSkins: ["default", "blue", "red", "yellow", "green"], skinId: "default" };
+        return { stock: MAX_STOCK, nextRegenAt: null, counts: {}, total: 0, nextId: n.id, nextRarity: n.rarity, bgmOn: true, sfxOn: true, skipNewFx: false, lang: "ja", playerName: null, legendaryMovieSeen: false, yearbookMovieSeen: false, catMovieSeen: false, alienMovieSeen: false, konbiniMovieSeen: false, boxMovieSeen: false, equippedBadgeId: null, equippedBadgeIds: [null, null, null], stockRefillDate: null, stockRefillUsed: 0, playerId: genPlayerId(), idSwapDone: true, no99RenumberDone: true, specialCelebrated: {}, coins: 0, shopBadges: {}, giftBadges: {}, usedCodes: [], ownedBackgrounds: ["default", "darkblue", "yellowgreen", "orange", "white"], bgId: "default", ownedSkins: ["default", "blue", "red", "yellow", "green"], skinId: "default" };
       }
       /* 装備バッジ枠（最大3個）を [id|null, id|null, id|null] に正規化する。
          旧セーブの equippedBadgeId（1個だけの形式）は1個目の枠に引き継ぐ。
@@ -6013,6 +6044,8 @@
             s.alienMovieSeen = s.alienMovieSeen === true;
             // No.89ムービー視聴済みフラグ（旧セーブには無いので false 扱い）
             s.konbiniMovieSeen = s.konbiniMovieSeen === true;
+            // No.100ムービー視聴済みフラグ（旧セーブには無いので false 扱い）
+            s.boxMovieSeen = s.boxMovieSeen === true;
             // 初ゲット演出スキップのオン/オフ（旧セーブには無いので false＝オフ扱い）。
             // セーブ本体に含まれるため、3か所保存と引き継ぎコードのどちらでも引き継がれる
             s.skipNewFx = s.skipNewFx === true;
@@ -6049,11 +6082,11 @@
             if (typeof s.stockRefillDate !== "string") s.stockRefillDate = null;
             // プレイヤーID（旧セーブには無いので新規発行する。引き継ぎコードに含まれていればそのまま引き継がれる）
             if (typeof s.playerId !== "string" || !s.playerId) s.playerId = genPlayerId();
-            if (typeof s.nextRarity !== "number") {
-              // 旧セーブ互換：次の1枚のレア度を復元（未実装枠だった場合は引き直し）
-              if (s.nextId) { s.nextRarity = tissueById(s.nextId).rarity; }
-              else { var n = rollNext(); s.nextId = n.id; s.nextRarity = n.rarity; }
-            }
+            // 次の1枚のレア度は、保存済みの値ではなくアイテムの現在のレア度から再計算する
+            // （例：星5時代に「次の1枚＝No.100、nextRarity=5」で保存されたセーブでも、
+            //  No.100のレジェンダリー昇格後はレジェンダリーのスロットプレビュー・カットインになるように）
+            if (s.nextId) { s.nextRarity = tissueById(s.nextId).rarity; }
+            else { var n = rollNext(); s.nextId = n.id; s.nextRarity = n.rarity; }
             // 図鑑ナンバー入れ替えの移行（1回だけ）：No.10/44/45 のアイテムが入れ替わったため、
             // 所持数・装備中バッジ・次の1枚が「番号」ではなく「アイテム」に追従するよう付け替える。
             // 旧ID→新ID：10（渡せずに終わったラブレター）→45、44（源泉徴収票）→10、45（あの子へのラブレター）→44。
@@ -6076,6 +6109,21 @@
               if (typeof s.nextId === "number" && swapMap[s.nextId]) s.nextId = swapMap[s.nextId];
               s.idSwapDone = true;
             }
+            // No.99→100 番号変更の移行（1回だけ）：旧No.99（四次元ティッシュ箱）が No.100 になり、
+            // No.99 には新しいアイテム（生命保険のご案内）が入ったため、所持数・装備中バッジ・
+            // 次の1枚が「番号」ではなく「アイテム」に追従するよう付け替える。
+            if (s.no99RenumberDone !== true) {
+              s.counts[100] = s.counts[99] || 0;
+              s.counts[99] = 0;
+              s.equippedBadgeIds = s.equippedBadgeIds.map(function (v) {
+                return v === 99 ? 100 : v;
+              });
+              s.equippedBadgeId = s.equippedBadgeIds[0];
+              if (s.nextId === 99) s.nextId = 100;
+              s.no99RenumberDone = true;
+            }
+            // 番号付け替え移行で nextId が付け替わった場合に備え、移行後にもう一度レア度を再計算する
+            if (s.nextId) s.nextRarity = tissueById(s.nextId).rarity;
             return s;
           }
         } catch (e) { /* 壊れたデータは無視 */ }
@@ -7024,6 +7072,7 @@
           else if (got.id === 41 && !save.catMovieSeen) { save.catMovieSeen = true; movieId = 41; }
           else if (got.id === 59 && !save.alienMovieSeen) { save.alienMovieSeen = true; movieId = 59; }
           else if (got.id === 89 && !save.konbiniMovieSeen) { save.konbiniMovieSeen = true; movieId = 89; }
+          else if (got.id === 100 && !save.boxMovieSeen) { save.boxMovieSeen = true; movieId = 100; }
           if (movieId !== null) {
             persist();
             setTimeout(function () {
@@ -8505,7 +8554,9 @@
         59: { src: "movies/alien-brain.mp4", title: "エイリアンの脳みそ", titleEn: "Alien Brain",
               caption: "地球人と交流を深めたエイリアンが、去り際の記念に脳みそをくれた。驚く地球人の目の前で、すぐさま新しい脳みそを入れ直すエイリアン。", captionEn: "An alien who bonded with an Earthling gives him its brain as a parting gift. Right before the stunned Earthling's eyes, it pops in a fresh new brain." },
         89: { src: "movies/konbini-legendary.mp4", title: "立ち読み野郎の生首", titleEn: "Severed Head of the Eternal Browser",
-              caption: "毎日のように立ち読みだけして帰る客。ついに堪忍袋の緒が切れた店員が、怒りの形相で背後から迫る…！", captionEn: "A customer who only ever browsed and never bought, day after day. The clerk's patience finally snaps, closing in from behind with a furious face...!" }
+              caption: "毎日のように立ち読みだけして帰る客。ついに堪忍袋の緒が切れた店員が、怒りの形相で背後から迫る…！", captionEn: "A customer who only ever browsed and never bought, day after day. The clerk's patience finally snaps, closing in from behind with a furious face...!" },
+        100: { src: "movies/4d-box-legendary.mp4", title: "四次元ティッシュ箱", titleEn: "4D Tissue Box",
+              caption: "物置の片隅に眠る真っ黒なティッシュ箱。その取り出し口の奥に広がる宇宙から、黒い触手がゆっくりと姿を現す…！", captionEn: "A pitch-black tissue box sleeping in a corner of the storage room. From the cosmos spread out inside its slot, a black tentacle slowly emerges...!" }
       };
       var movieOverlay = document.getElementById("movie-overlay");
       var legendaryVideo = document.getElementById("legendary-video");
