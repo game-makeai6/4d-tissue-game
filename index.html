@@ -5905,15 +5905,17 @@
             '</svg>';
         }
         if (rarity >= 6) { // レジェンダリー：虹色＋金の光輪と大きめのキラキラ（最上位レア）
-          return '<svg class="next-tissue" width="150" viewBox="0 0 160 125" aria-hidden="true">' +
+          // viewBox は上方向に14ユニット拡張（0 -14 160 139）：光輪グロー（上端 y=-10）が
+          // 表示枠の上端で見切れないよう余白を確保する。座標系は従来通りで、下端（125）も不変
+          return '<svg class="next-tissue" width="150" viewBox="0 -14 160 139" aria-hidden="true">' +
             '<defs><linearGradient id="rainbowleg" x1="0" y1="0" x2="1" y2="1">' +
             '<stop offset="0" stop-color="#ff6b6b"/><stop offset="0.22" stop-color="#ffa94d"/><stop offset="0.42" stop-color="#ffe066"/><stop offset="0.62" stop-color="#69db7c"/><stop offset="0.82" stop-color="#4dabf7"/><stop offset="1" stop-color="#b197fc"/>' +
             '</linearGradient></defs>' +
-            '<ellipse cx="86" cy="7" rx="46" ry="12" fill="none" stroke="#f5c33b" stroke-width="10" opacity="0.3"/>' +
-            '<path d="M40 54 C33 47 22 46 15 51 C14 52 14.5 54 16.5 55.5 C20 55 22.5 56.5 23 60 C27 58.5 30 60.5 30.5 64.5 C34 63 37 65 37.5 69 C39.5 64 40.5 59 40 54 Z" fill="#ffffff" stroke="#f5c33b" stroke-width="2.5" stroke-linejoin="round"/>' +
-            '<g transform="translate(172 0) scale(-1 1)"><path d="M40 54 C33 47 22 46 15 51 C14 52 14.5 54 16.5 55.5 C20 55 22.5 56.5 23 60 C27 58.5 30 60.5 30.5 64.5 C34 63 37 65 37.5 69 C39.5 64 40.5 59 40 54 Z" fill="#ffffff" stroke="#f5c33b" stroke-width="2.5" stroke-linejoin="round"/></g>' +
+            '<ellipse cx="90" cy="7" rx="46" ry="12" fill="none" stroke="#f5c33b" stroke-width="10" opacity="0.3"/>' +
             '<path d="' + TISSUE_PATH + '" fill="url(#rainbowleg)" stroke="#b97e0e" stroke-width="5" stroke-linejoin="round"/>' +
-            '<ellipse cx="86" cy="7" rx="42" ry="10" fill="none" stroke="#f5c33b" stroke-width="5.5"/>' +
+            '<path transform="translate(15 57.5) scale(1.6) translate(-15 -57.5)" d="M40 54 C33 47 22 46 15 51 C14 52 14.5 54 16.5 55.5 C20 55 22.5 56.5 23 60 C27 58.5 30 60.5 30.5 64.5 C34 63 37 65 37.5 69 C39.5 64 40.5 59 40 54 Z" fill="#ffffff" stroke="#f5c33b" stroke-width="2.5" stroke-linejoin="round"/>' +
+            '<g transform="translate(170 0) scale(-1 1)"><path transform="translate(15 57.5) scale(1.6) translate(-15 -57.5)" d="M40 54 C33 47 22 46 15 51 C14 52 14.5 54 16.5 55.5 C20 55 22.5 56.5 23 60 C27 58.5 30 60.5 30.5 64.5 C34 63 37 65 37.5 69 C39.5 64 40.5 59 40 54 Z" fill="#ffffff" stroke="#f5c33b" stroke-width="2.5" stroke-linejoin="round"/></g>' +
+            '<ellipse cx="90" cy="7" rx="42" ry="10" fill="none" stroke="#f5c33b" stroke-width="5.5"/>' +
             '<path d="M40 30 l3.5 8 8 3.5 -8 3.5 -3.5 8 -3.5 -8 -8 -3.5 8 -3.5 Z" fill="#ffffff" opacity="0.95"/>' +
             '<path d="M118 62 l2.6 6 6 2.6 -6 2.6 -2.6 6 -2.6 -6 -6 -2.6 6 -2.6 Z" fill="#ffffff" opacity="0.95"/>' +
             '<path d="M78 92 l2.2 5.2 5.2 2.2 -5.2 2.2 -2.2 5.2 -2.2 -5.2 -5.2 -2.2 5.2 -2.2 Z" fill="#fff6cf"/>' +
