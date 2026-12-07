@@ -6983,9 +6983,9 @@
          レジェンダリー→ノーマルへ進む巻き戻しも dir=+1 なので右から入る。
          以前は dir=+1 で今の箱が右へ抜け新しい箱が左から入っていた（空間モデルと逆）ため、
          アニメーション側の符号を反転して直した。
-         ドラッグの割り当て自体は従来通り維持する（右ドラッグ＝dir=+1＝次の箱、
-         左ドラッグ＝dir=-1＝前の箱）。そのためドラッグ方向とスライドの向きが
-         食い違う場面があるが、仕様どおりアニメーションを空間モデルに合わせている */
+         ドラッグの割り当ては一般的なページ送りのメタファーに合わせている
+         （左ドラッグ＝dir=+1＝次の箱、右ドラッグ＝dir=-1＝前の箱）。
+         指の動きとスライドの向きが一致する */
       function switchGameBox(dir) {
         if (boxSliding) return;
         var n = GAME_BOXES.length;
@@ -7058,7 +7058,7 @@
         boxDrag = null;
         if (d.dragging) {
           if (!cancelled && Math.abs(d.dx) >= 56) {
-            switchGameBox(d.dx > 0 ? 1 : -1);
+            switchGameBox(d.dx > 0 ? -1 : 1);
           } else {
             // しきい値未満は元の位置へスナップバック
             boxWrap.style.transition = "transform 0.22s ease";
