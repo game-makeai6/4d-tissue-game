@@ -462,6 +462,9 @@
       @media (max-width: 899px) {
         #screen-game .stage { flex: 0 0 auto; justify-content: flex-start; margin-top: auto; }
         #screen-game .recent-area { margin-top: auto; margin-bottom: auto; }
+        /* スマホ版のみ：チケット表示中（確定箱）のピルは上部バーの右端に寄せる。
+           ノーマル箱のストックピルは従来どおり中央表示のまま */
+        #screen-game .stock-pill.ticket-mode { grid-column: 3; justify-self: end; }
       }
       @media (prefers-reduced-motion: no-preference) {
         .recent-card.enter { animation: recent-in 0.3s ease; }
@@ -662,7 +665,10 @@
         display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
         box-sizing: border-box;
         background: var(--pink); color: #fff;
-        border-radius: 14px; padding: 6px 11px; width: 158px; height: 46px;
+        border-radius: 14px; padding: 6px 11px;
+        /* 外形サイズは全状態（残り回数あり／使い切り／disabled等）で完全に同一に固定する */
+        width: 158px; min-width: 158px; max-width: 158px;
+        height: 46px; min-height: 46px; max-height: 46px;
         font-weight: 800;
         box-shadow: 0 4px 0 var(--pink-deep), var(--shadow);
         transition: transform 0.08s ease;
@@ -670,10 +676,11 @@
       .refill-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--pink-deep), var(--shadow); }
       .refill-btn .refill-label { font-size: 0.92rem; line-height: 1.25; text-align: center; letter-spacing: 0.08em; }
       .refill-btn .refill-count { font-size: 0.68rem; opacity: 0.92; line-height: 1.3; text-align: center; }
-      /* 使い切り時：「全回復」の文字を消し、メッセージだけを1行で表示する（外形サイズは固定のまま） */
-      .refill-btn.exhausted { padding-left: 6px; padding-right: 6px; }
+      /* 使い切り時：「全回復」の文字を消し、メッセージをちょうど2行で表示する。
+         フォントサイズ・line-height は通常状態と揃え、2行でも高さ46pxの中に中央揃えで収める。
+         padding は通常状態と統一し、外形サイズは固定のまま */
       .refill-btn.exhausted .refill-label { display: none; }
-      .refill-btn.exhausted .refill-count { white-space: nowrap; font-size: 0.62rem; letter-spacing: 0; }
+      .refill-btn.exhausted .refill-count { white-space: normal; font-size: 0.68rem; line-height: 1.3; }
       html[lang="en"] .refill-btn.exhausted .refill-count { font-size: 0.5rem; letter-spacing: 0; }
       .refill-btn:disabled {
         background: var(--card); color: var(--ink-soft);
@@ -3354,7 +3361,7 @@
           stockOut: "ストック切れ… あと {0} 秒で回復",
           stockRegen: "あと {0} 秒で +1 回復（20秒ごとに1枚）",
           refillLeft: "あと {0} 回",
-          refillUsedUp: "この時間帯は使い切ったよ",
+          refillUsedUp: "この時間帯は、<br>使い切ったよ",
           toastStockFull: "ストックは満タンだよ！",
           toastRefillUsedUp: "この時間帯の分は使い切ったよ…",
           toastStockRefilled: "ストック全回復！",
@@ -6361,7 +6368,12 @@
       }
       function renderRefill() {
         var rem = refillRemaining();
-        refillCount.textContent = rem > 0 ? T("refillLeft", rem) : T("refillUsedUp");
+        if (rem > 0) {
+          refillCount.textContent = T("refillLeft", rem);
+        } else {
+          /* 使い切り文言は <br> を含むため innerHTML でセットし、ちょうど2行に分ける */
+          refillCount.innerHTML = T("refillUsedUp");
+        }
         refillBtn.disabled = rem <= 0;
         refillBtn.classList.toggle("exhausted", rem <= 0);
       }
@@ -7008,7 +7020,12 @@
             gamePillTicket.innerHTML = T(b.rarity === 5 ? "ticketPill5" : "ticketPillL", count);
           }
         }
-        if (pill) pill.classList.toggle("empty", count <= 0);
+        if (pill) {
+          pill.classList.toggle("empty", count <= 0);
+          /* チケット表示中だけ分かるクラス。キャッシュ判定に依存せず、呼ばれるたびに
+             現在の箱に合わせて同期する（スマホ版では右端カラムへ寄せるために使う） */
+          pill.classList.toggle("ticket-mode", b.type !== "normal");
+        }
       }
       /* 箱の見た目（ラベル・後光・ピル・次の1枚）を現在の箱に合わせる。
          カットイン待ち状態（nextRevealed）は新しい箱の「次の1枚」に合わせてリセットする */
