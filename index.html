@@ -2272,6 +2272,15 @@
         #screen-game .stage { padding-top: 96px; padding-bottom: 0; }
         .tap-hint { font-size: 1.15rem; margin-top: 12px; white-space: nowrap; }
         .game-total { font-size: 1rem; }
+        /* PC版のみ：累計引き抜き数は左下のストック行（ゲージ／ストック数／回復ボタン）と
+           重なって隠れるため、画面中央の最下段へ固定表示する。中央下段はヒント文・
+           ヒント下のスキップボタン（ステージ内）とも、右端の直近カード列とも重ならない。
+           チケット箱表示中（ストックピルがチケット所持数に差し替わる画面）でも同じ位置。
+           文言・スタイルは従来のまま、スマホ幅では従来どおり最下段左に置く */
+        #screen-game .game-total {
+          position: fixed; left: 50%; transform: translateX(-50%);
+          bottom: 22px; z-index: 40; white-space: nowrap;
+        }
         /* ゲーム画面：ストックゲージを縦向きにして画面左端に固定表示する。
            中身は下から溜まる残量表示で、割合は JS が --stock-pct（ストック残量%）に入れる。
            横バー時代の width 制御は !important の width:100% で打ち消し、height で溜める */
