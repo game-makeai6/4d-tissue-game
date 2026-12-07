@@ -4,7 +4,11 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
-    <link rel="icon" href="data:," /><link rel="apple-touch-icon" href="icon-180.png" /><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" /><link rel="manifest" href="manifest.webmanifest" /><meta name="apple-mobile-web-app-title" content="4次元箱ティッシュ" />
+    <link rel="icon" href="data:," />
+<link rel="apple-touch-icon" href="icon-180.png" />
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+<link rel="manifest" href="manifest.webmanifest" />
+<meta name="apple-mobile-web-app-title" content="4次元箱ティッシュ" />
     <title>4次元箱ティッシュ</title>
     <meta name="description" content="ティッシュを引き抜くだけの無料ブラウザゲーム『4次元箱ティッシュ』。全99種の奇想天外なアイテムを集めるコレクションゲーム。曜日限定の宝剣やレジェンダリー、コインショップや着せ替えも楽しめる、だらだら遊べるゆるゲーです。" />
     <link rel="canonical" href="https://game-makeai6.github.io/4d-tissue-game/" />
@@ -5905,9 +5909,11 @@
             '<defs><linearGradient id="rainbowleg" x1="0" y1="0" x2="1" y2="1">' +
             '<stop offset="0" stop-color="#ff6b6b"/><stop offset="0.22" stop-color="#ffa94d"/><stop offset="0.42" stop-color="#ffe066"/><stop offset="0.62" stop-color="#69db7c"/><stop offset="0.82" stop-color="#4dabf7"/><stop offset="1" stop-color="#b197fc"/>' +
             '</linearGradient></defs>' +
-            '<ellipse cx="80" cy="12" rx="46" ry="12" fill="none" stroke="#f5c33b" stroke-width="10" opacity="0.3"/>' +
+            '<ellipse cx="86" cy="7" rx="46" ry="12" fill="none" stroke="#f5c33b" stroke-width="10" opacity="0.3"/>' +
+            '<path d="M40 54 C33 47 22 46 15 51 C14 52 14.5 54 16.5 55.5 C20 55 22.5 56.5 23 60 C27 58.5 30 60.5 30.5 64.5 C34 63 37 65 37.5 69 C39.5 64 40.5 59 40 54 Z" fill="#ffffff" stroke="#f5c33b" stroke-width="2.5" stroke-linejoin="round"/>' +
+            '<g transform="translate(172 0) scale(-1 1)"><path d="M40 54 C33 47 22 46 15 51 C14 52 14.5 54 16.5 55.5 C20 55 22.5 56.5 23 60 C27 58.5 30 60.5 30.5 64.5 C34 63 37 65 37.5 69 C39.5 64 40.5 59 40 54 Z" fill="#ffffff" stroke="#f5c33b" stroke-width="2.5" stroke-linejoin="round"/></g>' +
             '<path d="' + TISSUE_PATH + '" fill="url(#rainbowleg)" stroke="#b97e0e" stroke-width="5" stroke-linejoin="round"/>' +
-            '<ellipse cx="80" cy="12" rx="42" ry="10" fill="none" stroke="#f5c33b" stroke-width="5.5"/>' +
+            '<ellipse cx="86" cy="7" rx="42" ry="10" fill="none" stroke="#f5c33b" stroke-width="5.5"/>' +
             '<path d="M40 30 l3.5 8 8 3.5 -8 3.5 -3.5 8 -3.5 -8 -8 -3.5 8 -3.5 Z" fill="#ffffff" opacity="0.95"/>' +
             '<path d="M118 62 l2.6 6 6 2.6 -6 2.6 -2.6 6 -2.6 -6 -6 -2.6 6 -2.6 Z" fill="#ffffff" opacity="0.95"/>' +
             '<path d="M78 92 l2.2 5.2 5.2 2.2 -5.2 2.2 -2.2 5.2 -2.2 -5.2 -5.2 -2.2 5.2 -2.2 Z" fill="#fff6cf"/>' +
@@ -6783,6 +6789,11 @@
         }
       }
       function playPullSfx(rarity, item) {
+        // 【確定箱の演出カット】★5確定箱・レジェンダリー確定箱では、レア度や
+        // 宝剣かどうかによらず、常に通常の「シュッ」だけにする
+        // （神々しい降臨音・宝剣の金属音・レジェンダリー用サウンドは使わない）。
+        // ノーマル箱では従来通りレア度別の音を使う
+        if (typeof isGuaranteedBox === "function" && isGuaranteedBox()) { playShu(); return; }
         // 宝剣セレクション（No.70〜76）を引くときだけ、レア度別の音ではなく剣を抜く金属音にする
         if (item && item.selection === "sword") { playSwordDraw(); return; }
         if (rarity >= 5) playDivine();
@@ -6809,10 +6820,13 @@
       var cutinActive = false;
       var nextRevealed = !(save && save.nextRarity >= 4); // 高レアの次回分は未公開から始める
       function updateRainbowOverlay() {
-        var on = screens.game.classList.contains("active") && nextRevealed && currentNext().rarity >= 5 && boxHasResource();
+        // 【確定箱の演出カット】確定箱では★5の画面発光（虹色オーバーレイ）を出さない
+        var on = !(typeof isGuaranteedBox === "function" && isGuaranteedBox()) && screens.game.classList.contains("active") && nextRevealed && currentNext().rarity >= 5 && boxHasResource();
         rainbowOverlay.classList.toggle("on", !!on);
       }
       function maybeShowCutin() {
+        // 【確定箱の演出カット】確定箱では★4以上のカットインを再生しない
+        if (typeof isGuaranteedBox === "function" && isGuaranteedBox()) { nextRevealed = true; return; }
         if (cutinActive || nextRevealed) return;
         if (!save || currentNext().rarity < 4) { nextRevealed = true; return; }
         if (!screens.game.classList.contains("active")) return;
@@ -6833,17 +6847,21 @@
         // 「次の1枚」とリソース（ストック／チケット）は現在の箱に応じて切り替わる
         var nxt = currentNext();
         var hasRes = boxHasResource();
-        var concealed = !nextRevealed && nxt.rarity >= 4;
-        // 次が宝剣セレクションのときだけ、公開後の予告を「箱から生えた剣のシルエット」に差し替える
+        // 【確定箱の演出カット】確定箱では予告を常に無地の白いティッシュにする：
+        // レア度色・銀のキラキラ・金の光・虹色・金の光輪（天使の輪）は付けず、
+        // 宝剣の剣予告（sword-peek）も出さない。隠し（シルエット）状態にもしない
+        var guaranteed = (typeof isGuaranteedBox === "function" && isGuaranteedBox());
+        var concealed = !guaranteed && !nextRevealed && nxt.rarity >= 4;
+        // 次が宝剣セレクションのときだけ、公開後の予告を「箱から生えた剣のシルエット」に差し替える（ノーマル箱のみ）
         var nextItem = tissueById(nxt.id);
-        var isSwordNext = !!(nextItem && nextItem.selection === "sword");
+        var isSwordNext = !guaranteed && !!(nextItem && nextItem.selection === "sword");
         tissueZone.innerHTML = (isSwordNext && !concealed && hasRes)
           ? swordPeekSVG()
-          : nextTissueSVG(nxt.rarity, !hasRes, concealed);
-        // 取り出し口まわりの常駐エフェクト
-        slotFx.className = "slot-fx" + (!concealed && hasRes && nxt.rarity === 4 ? " gold-fx" : (!concealed && hasRes && nxt.rarity >= 5 ? " rainbow-fx" : ""));
+          : nextTissueSVG(guaranteed ? 1 : nxt.rarity, !hasRes, concealed);
+        // 取り出し口まわりの常駐エフェクト（確定箱では一切付けない）
+        slotFx.className = "slot-fx" + (!guaranteed && !concealed && hasRes && nxt.rarity === 4 ? " gold-fx" : (!guaranteed && !concealed && hasRes && nxt.rarity >= 5 ? " rainbow-fx" : ""));
         slotFx.innerHTML = "";
-        if (!concealed && hasRes && nxt.rarity === 3) {
+        if (!guaranteed && !concealed && hasRes && nxt.rarity === 3) {
           var pos3 = [[8, 6], [78, 0], [46, -8], [90, 34], [2, 40]];
           for (var a = 0; a < pos3.length; a++) {
             var st = document.createElement("span");
@@ -6853,7 +6871,7 @@
             tissueZone.appendChild(st);
           }
         }
-        if (!concealed && hasRes && nxt.rarity === 4) {
+        if (!guaranteed && !concealed && hasRes && nxt.rarity === 4) {
           var pos4 = [[16, 0], [52, 0], [82, 0]];
           for (var b = 0; b < pos4.length; b++) {
             var gp = document.createElement("span");
@@ -6876,7 +6894,8 @@
       }
 
       /* ================= 専用箱カルーセル（ゲーム画面） =================
-         箱の並びはデータ駆動：ノーマル箱 → ★5確定箱 → レジェンダリー確定箱 →（一周してノーマルへ）。
+         箱の並びはデータ駆動で、この配列の順がそのまま空間的な左→右の並び：
+         ノーマル箱 → ★5確定箱 → レジェンダリー確定箱 →（一周してノーマルへ）。
          後からノーマルと★5の間にピックアップ箱を差し込めるよう、配列に1要素足すだけで
          並び・ラベル・後光・抽選が付いてくる構造にしている。
          選択中の箱はセーブせず実行時の状態だけに持ち、ゲーム画面を開くたびノーマル箱から始める。
@@ -6896,6 +6915,9 @@
       var gamePillTicket = document.getElementById("game-pill-ticket");
       var gamePillStock = document.querySelector("#screen-game .pill-stock");
       function currentBoxDef() { return GAME_BOXES[gameBoxIndex]; }
+      /* 確定箱（チケット箱）かどうか。★5確定箱とレジェンダリー確定箱だけが対象で、
+         ノーマル箱は対象外（カットイン・予告色・光輪・専用サウンドは従来通り） */
+      function isGuaranteedBox() { var b = currentBoxDef(); return !!b && b.type === "ticket"; }
       function ticketCountOf(box) { return box && box.ticketKey ? (save[box.ticketKey] || 0) : 0; }
       /* 現在の箱で引き抜けるリソース（ノーマル箱＝ストック、専用箱＝チケット）があるか */
       function boxHasResource() {
@@ -6942,13 +6964,25 @@
         var b = currentBoxDef();
         if (boxLabelText) boxLabelText.textContent = b.label;
         if (boxHalo) boxHalo.className = "box-halo" + (b.halo ? " " + b.halo : "");
-        nextRevealed = currentNext().rarity < 4;
+        // 確定箱ではカットイン待ち状態にしない（常に公開済み＝白い予告のまま）
+        nextRevealed = isGuaranteedBox() ? true : currentNext().rarity < 4;
         renderNextTissue();
         renderGamePill();
+        // 確定箱ではストック全回復ボタンを隠す（ノーマル箱のときだけ表示する）。
+        // #refill-controls はスマホ（右上）とPC（左下固定）で共用なので、ここで両方に効く
+        if (refillControls) refillControls.style.display = isGuaranteedBox() ? "none" : "";
         updateRainbowOverlay();
       }
       /* 箱の切り替え：dir=+1 で次の箱、-1 で前の箱（両端はループ）。
-         右スワイプ（dir=+1）では今の箱が右へ抜け、新しい箱が左から入る（指の動きに沿う動き） */
+         【変更2：空間モデルに統一】箱の並びは左から ノーマル → ★5確定 → レジェンダリー
+         →（ループしてノーマル）。次の箱（dir=+1）では入ってくる箱が右からスライドインし、
+         今の箱は左へスライドアウトする。前の箱（dir=-1）では入ってくる箱が左から入る。
+         レジェンダリー→ノーマルへ進む巻き戻しも dir=+1 なので右から入る。
+         以前は dir=+1 で今の箱が右へ抜け新しい箱が左から入っていた（空間モデルと逆）ため、
+         アニメーション側の符号を反転して直した。
+         ドラッグの割り当て自体は従来通り維持する（右ドラッグ＝dir=+1＝次の箱、
+         左ドラッグ＝dir=-1＝前の箱）。そのためドラッグ方向とスライドの向きが
+         食い違う場面があるが、仕様どおりアニメーションを空間モデルに合わせている */
       function switchGameBox(dir) {
         if (boxSliding) return;
         var n = GAME_BOXES.length;
@@ -6965,7 +6999,9 @@
         }
         boxSliding = true;
         var w = (boxWrap.offsetWidth || 320) + 60;
-        var outSign = dir > 0 ? 1 : -1;
+        // 次の箱（dir=+1）：今の箱は左へ（-）、新しい箱は右（+）から入る。
+        // 前の箱（dir=-1）：今の箱は右へ（+）、新しい箱は左（-）から入る
+        var outSign = dir > 0 ? -1 : 1;
         boxWrap.style.transition = "transform 0.26s ease";
         boxWrap.style.transform = "translateX(" + (outSign * w) + "px)";
         setTimeout(function () {
@@ -7035,7 +7071,8 @@
       boxWrap.addEventListener("pointerup", function (e) { finishBoxDrag(e, false); });
       boxWrap.addEventListener("pointercancel", function (e) { finishBoxDrag(e, true); });
 
-      /* ステージ左右端の三角矢印：タップでスワイプと同じ方向へ箱を切り替える */
+      /* ステージ左右端の三角矢印：▶＝次の箱（右から入る／switchGameBox(+1)）、
+         ◀＝前の箱（左から入る／switchGameBox(-1)）で統一する */
       document.getElementById("btn-box-prev").addEventListener("click", function () { switchGameBox(-1); });
       document.getElementById("btn-box-next").addEventListener("click", function () { switchGameBox(1); });
 
@@ -7313,10 +7350,11 @@
           nextRevealed = nxt.rarity < 4; // 次が高レアなら色を隠してカットイン待ちにする
         } else {
           // 専用箱：チケットを1枚消費し、ストックは減らさない。次の1枚はレア度内均等で引き直す
+          // 【確定箱の演出カット】次の1枚もカットイン待ちにせず、常に白い予告のままにする
           save[box.ticketKey] = ticketCountOf(box) - 1;
           var nxtB = rollBoxNext(box.rarity);
           boxNext[box.rarity] = nxtB;
-          nextRevealed = nxtB.rarity < 4;
+          nextRevealed = true;
         }
 
         var got = tissueById(gotId);
