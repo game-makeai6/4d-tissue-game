@@ -5,10 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="data:," />
-<link rel="apple-touch-icon" href="icon-180.png" />
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
-<link rel="manifest" href="manifest.webmanifest" />
-<meta name="apple-mobile-web-app-title" content="4次元箱ティッシュ" />
+    <link rel="apple-touch-icon" href="icon-180.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <meta name="apple-mobile-web-app-title" content="4次元箱ティッシュ" />
     <title>4次元箱ティッシュ</title>
     <meta name="description" content="ティッシュを引き抜くだけの無料ブラウザゲーム『4次元箱ティッシュ』。全99種の奇想天外なアイテムを集めるコレクションゲーム。曜日限定の宝剣やレジェンダリー、コインショップや着せ替えも楽しめる、だらだら遊べるゆるゲーです。" />
     <link rel="canonical" href="https://game-makeai6.github.io/4d-tissue-game/" />
@@ -566,6 +566,12 @@
       .backup-btn.sub { background: var(--card); color: var(--ink); border: 2px solid var(--card-line); box-shadow: none; }
       .backup-btn.sub:active { transform: scale(0.98); }
       .backup-btn.danger { background: #d63a3a; color: #fff; border: none; box-shadow: none; }
+      /* 設定モーダル内の補助ボタン4つだけを言語ボタン（.lang-btn）並みのコンパクトサイズにする。
+         IDセレクタで対象を限定するので、他モーダルの .backup-btn / .close-btn には影響しない。
+         幅（全幅）は現状のまま維持する */
+      #btn-code-issue, #btn-code-restore, #btn-redeem, #settings-close {
+        font-size: 0.76rem; padding: 5px 9px; min-height: 32px;
+      }
       .code-box {
         width: 100%; margin-top: 10px; padding: 9px 11px;
         border: 2px solid var(--card-line); border-radius: 12px;
@@ -653,9 +659,10 @@
       .refill-controls { display: none; justify-self: end; }
       .refill-controls.show { display: block; }
       .refill-btn {
-        display: flex; flex-direction: column; align-items: center; gap: 1px;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+        box-sizing: border-box;
         background: var(--pink); color: #fff;
-        border-radius: 14px; padding: 6px 11px; min-height: 46px; max-width: 158px;
+        border-radius: 14px; padding: 6px 11px; width: 158px; height: 46px;
         font-weight: 800;
         box-shadow: 0 4px 0 var(--pink-deep), var(--shadow);
         transition: transform 0.08s ease;
@@ -663,6 +670,11 @@
       .refill-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--pink-deep), var(--shadow); }
       .refill-btn .refill-label { font-size: 0.92rem; line-height: 1.25; text-align: center; letter-spacing: 0.08em; }
       .refill-btn .refill-count { font-size: 0.68rem; opacity: 0.92; line-height: 1.3; text-align: center; }
+      /* 使い切り時：「全回復」の文字を消し、メッセージだけを1行で表示する（外形サイズは固定のまま） */
+      .refill-btn.exhausted { padding-left: 6px; padding-right: 6px; }
+      .refill-btn.exhausted .refill-label { display: none; }
+      .refill-btn.exhausted .refill-count { white-space: nowrap; font-size: 0.62rem; letter-spacing: 0; }
+      html[lang="en"] .refill-btn.exhausted .refill-count { font-size: 0.5rem; letter-spacing: 0; }
       .refill-btn:disabled {
         background: var(--card); color: var(--ink-soft);
         border: 2px solid var(--card-line);
@@ -1994,6 +2006,8 @@
       }
       .lang-btn.active { background: var(--pink); border-color: var(--pink); color: #fff; }
       .lang-btn:active { transform: scale(0.95); }
+      /* 名前設定モーダル上部の言語行（設定モーダルと同じ見た目・サイズ） */
+      .name-lang-row { margin-bottom: 14px; }
       /* 英語表示のとき：長いセレクション名が図鑑セルからはみ出さないよう少し小さくする */
       html[lang="en"] .zukan-cell .sel-label { font-size: 0.42rem; }
       /* 英語表示のとき：お知らせバナーの文字を少し小さくして1行に収める */
@@ -2314,8 +2328,9 @@
         .skip-toggle-pc { display: inline-flex; margin-top: 12px; }
         /* 直近カード表示は画面右端に縦一列で固定表示する（左端の縦ストックゲージと対の配置）。
            列の中心は画面の縦方向の真ん中に置く（top:50%＋translateY(-50%)）。
-           最大6枚まで上から古い順に下へ増えていき、超えた分は JS がトラックごと上へ流して
-           一番上の古いカードを消す。1枚を大きめ（幅204px・高さ約102px）にしても
+           最大6枚まで上から古い順に下へ増えていき、超えた分は JS が一番上の古いカードの
+           高さを畳んで消す（トラックを transform で流す方式は中央寄せの再計算と重なって
+           終了時に列が跳ねるため使わない）。1枚を大きめ（幅204px・高さ約102px）にしても
            6枚×102px＋間隔5つ×10px＋ビューポート余白で約700pxに収まり、画面内に収まる */
         .recent-area {
           position: fixed; right: 22px; top: 50%; transform: translateY(-50%); z-index: 40;
@@ -2325,6 +2340,13 @@
         .recent-card { flex: none; width: 100%; min-height: 102px; padding: 12px 6px 10px; }
         .recent-card .recent-icon { height: 46px; }
         .recent-card .recent-icon svg { max-height: 46px; }
+        /* PC版の退出カード（上限超過時に JS が一番上の古いカードへ .leaving を付ける）：
+           高さを畳んで消す。border-box のため height:0 でパディング・枠線ごと潰れ、
+           gap 分は JS が margin-bottom:-10px を併せてアニメーションさせて吸収する */
+        .recent-card.leaving {
+          overflow: hidden; opacity: 0;
+          transition: height 0.32s ease, margin-bottom 0.32s ease, opacity 0.32s ease;
+        }
         .recent-stars { font-size: 0.66rem; }
         /* PC版の NEW バッジはカードが広くアイコンと被らないため、従来どおりカード内側の左上に置く
            （左斜め上にはみ出させるのはスマホ版のみ） */
@@ -2824,6 +2846,13 @@
     <!-- ============ プレイヤーネーム入力モーダル ============ -->
     <div class="overlay name-overlay" id="name-overlay">
       <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="name-title">
+        <div class="lang-row name-lang-row">
+          <span class="lang-label">🌐 <span data-i18n="settingsLang">言語 / Language</span></span>
+          <span class="lang-btns">
+            <button class="lang-btn" id="name-lang-btn-ja" type="button">日本語</button>
+            <button class="lang-btn" id="name-lang-btn-en" type="button">English</button>
+          </span>
+        </div>
         <div class="name-emoji" aria-hidden="true">🧻</div>
         <h3 id="name-title">プレイヤーネームを決めよう！</h3>
         <p class="name-lead" id="name-lead">ゲームを始める前に、あなたの名前を教えてね。</p>
@@ -3201,8 +3230,8 @@
           desc: "課金勢にむかってガチャチケ単発で出たわ！と報告する人間は埋めてやむなし、という法律ができるらしい（適当）", descEn: "Apparently a law is in the works: anyone who goes up to paying players and reports 'I got it in one pull with a free ticket!' deserves to be buried. (Probably.)" },
         { id: 96, name: "社会の教科書", nameEn: "Social Studies Textbook", rarity: 3,
           desc: "使い古された社会科の教科書。偉人の写真には漏れなく鼻毛とほうれい線が書き足されている。", descEn: "A worn-out social studies textbook. Without exception, every great figure's portrait has nose hairs and laugh lines doodled in." },
-        { id: 97, name: "有馬記念のマークカード", nameEn: "Arima Kinen Betting Card", rarity: 4,
-          desc: "命を燃やせ、、！いけぇ！そこだよ！刺せ、刺せよぉ、！！頼むよぉ、、帰らぬ中年男性を量産した罪深きシート。", descEn: "Burn your life away...! Gooo! There! Push through, push throoough!! Pleeease... A sinful sheet that has mass-produced middle-aged men who never came home." },
+        { id: 97, name: "有馬記念のマークカード", nameEn: "Arima Kinen Betting Mark Card", rarity: 4,
+          desc: "命を燃やせ、、！いけぇ！そこだよ！刺せ、刺せよぉ、！！頼むよぉ、、帰らぬ中年男性を量産した罪深きシート。", descEn: "Burn your life away...! Gooo! There! Push through, push throoough!! Pleeease...! A sinful mark card from the Arima Kinen, Japan's huge year-end horse race — a sheet that has mass-produced middle-aged men who never came home." },
         { id: 98, name: "四つ葉のしおり", nameEn: "Four-Leaf Clover Bookmark", rarity: 4,
           desc: "四葉のクローバーを挟んだしおり。プレスされ、全身ペラペラになって絶命した四つ葉くんは、果たして幸せを分けてくれるのだろうか。", descEn: "A bookmark with a four-leaf clover pressed inside. Pressed flat, paper-thin all over, poor little four-leaf has perished — will it really share its happiness with us?" },
         { id: 99, name: "生命保険のご案内", nameEn: "Life Insurance Pamphlet", rarity: 4,
@@ -5777,7 +5806,7 @@
           return '<svg width="' + w + '" height="' + h97 + '" viewBox="0 0 160 125" aria-hidden="true">' +
             '<rect x="28" y="12" width="104" height="102" rx="5" fill="#ffffff" stroke="#8d8578" stroke-width="3.6"/>' +
             '<path d="M28 34 H132" stroke="#d8d2c6" stroke-width="2.6"/>' +
-            '<text x="42" y="28" text-anchor="middle" font-size="9.5" font-weight="800" fill="#8a4b3a">有馬記念</text>' +
+            '<text x="54" y="28" text-anchor="middle" font-size="9.5" font-weight="800" fill="#8a4b3a">有馬記念</text>' +
             '<g fill="none" stroke="#9aa5ae" stroke-width="2">' +
             '<ellipse cx="48" cy="48" rx="8" ry="5"/><ellipse cx="72" cy="48" rx="8" ry="5"/><ellipse cx="96" cy="48" rx="8" ry="5"/>' +
             '<ellipse cx="48" cy="66" rx="8" ry="5"/><ellipse cx="72" cy="66" rx="8" ry="5"/><ellipse cx="96" cy="66" rx="8" ry="5"/>' +
@@ -6334,6 +6363,7 @@
         var rem = refillRemaining();
         refillCount.textContent = rem > 0 ? T("refillLeft", rem) : T("refillUsedUp");
         refillBtn.disabled = rem <= 0;
+        refillBtn.classList.toggle("exhausted", rem <= 0);
       }
       ensureRefillSlot();
       refillBtn.addEventListener("click", function () {
@@ -6731,6 +6761,25 @@
         src.connect(f); f.connect(g); g.connect(sfxMaster);
         src.start(t); src.stop(t + 0.22);
       }
+      /* ボタンタップ時の汎用クリック音：短く柔らかいポップ音 */
+      function playUiClick() {
+        if (!sfxIsOn() || !sfxEnsureCtx()) return;
+        var t = sfxCtx.currentTime + 0.01;
+        sfxTone(720, 520, t, 0.07, 0.10, "triangle");
+      }
+      /* ボタンとして判定のある要素をタップしたらクリック音を鳴らす（委譲で将来のボタンも対象）。
+         ただし引き抜き操作・連打ミッション・効果音トグル・お知らせ内バナー・入力要素は対象外。 */
+      document.addEventListener("click", function (e) {
+        var t = e.target;
+        if (!t || typeof t.closest !== "function") return;
+        if (t.closest("input, textarea, select")) return;
+        if (t.closest("#notice-overlay .notice-banner")) return;
+        if (t.closest("#tissue-zone, #btn-title-pull, #mash-box, #sfx-btn")) return;
+        var btn = t.closest('button, [role="button"]');
+        if (!btn) return;
+        if (btn.disabled || btn.getAttribute("aria-disabled") === "true") return;
+        playUiClick();
+      });
       /* レア度4：キュイイーン（宝箱を開けたような音） */
       function playTreasure() {
         if (!sfxIsOn() || !sfxEnsureCtx()) return;
@@ -7154,7 +7203,7 @@
          （並びは新しい順に左→右で、最新が常に左端に出る。枚数が増えると古いカードは
          右へずれていき、4枚目でトラックごと1枚分右へスライドし一番古いカードが右へ消える）。
          PC版（900px以上）は画面右端に縦一列で最大6枚（上から古い順に下へ増えていき、
-         超えたらトラックごと上へ流れて一番上の古いカードが消える）。
+         超えたら一番上の古いカードが高さを畳んで消え、列全体が滑らかに上へ詰まる）。
          カードをタップすると、そのアイテムの詳細シート（初ゲット時の説明画面と同じもの）が開く
          （初ゲットでなくても開ける）。初ゲットのカードには左上に NEW バッジを付ける。
          今引いた最新の1枚にはアウトライン＋下段中央に「GET！」を付けて目立たせ、
@@ -7243,22 +7292,45 @@
           card.classList.add("enter"); // 上限まではスッと現れるだけ（スマホ＝左から／PC＝下から）
           return;
         }
-        // 上限を超えたら：トラックごと1枚分流し（スマホ＝右へ／PC＝上へ）、一番古いカードを消す
+        // 上限を超えたら：一番古いカードを消す（スマホ＝トラックごと右へ流す／PC＝高さを畳む）
         if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
           recentTrack.removeChild(pc ? recentTrack.firstElementChild : recentTrack.lastElementChild);
           return;
         }
-        var step = (pc ? recentTrack.children[0].offsetHeight : recentTrack.children[0].offsetWidth) + 10; // カードの大きさ＋gap(10px)
         if (pc) {
-          recentTrack.classList.add("sliding");
-          recentTrack.style.transform = "translateY(" + (-step) + "px)";
-          recentSlideTimer = setTimeout(function () {
+          /* PC版：一番上の古いカードを「高さ畳み」で消す。以前はトラックを transform で
+             上へ流していたが、列が中央寄せ（top:50%＋translateY(-50%)）のため、終了処理
+             （transform解除＋要素除去＋再センタリング）が重なると列全体が半カード分跳ねて
+             確定し、タイマー処理の遅延・競合があると退出カードの残りが上端に残って列が
+             ずれて見えることがあった。畳み方式では高さの減少に合わせて列が滑らかに詰まり、
+             終了状態は常に正確に6枚分になる。除去は畳み対象の要素そのものを捕まえて行い、
+             transitionend 本体＋保険タイマーの二重駆動（どちらが先でも1回だけ実行）にする */
+          var exitEl = recentTrack.firstElementChild;
+          var exitDone = false;
+          var finishExit = function () {
+            if (exitDone) return;
+            exitDone = true;
+            if (recentSlideTimer !== exitTimer) return; // 割り込み済み（別の畳みが進行中）なら何もしない
+            clearTimeout(exitTimer);
             recentSlideTimer = null;
-            recentTrack.classList.remove("sliding");
-            recentTrack.style.transform = "";
-            if (recentTrack.firstElementChild) recentTrack.removeChild(recentTrack.firstElementChild);
-          }, 340);
+            if (exitEl && exitEl.parentNode === recentTrack) recentTrack.removeChild(exitEl);
+            while (recentTrack.children.length > recentMax()) {
+              recentTrack.removeChild(recentTrack.firstElementChild);
+            }
+          };
+          var exitTimer = setTimeout(finishExit, 420); // transitionend が来ない環境向けの保険
+          recentSlideTimer = exitTimer; // finishRecentSlide からも止められるよう共有する
+          exitEl.addEventListener("transitionend", function (e) {
+            if (e.propertyName === "height") finishExit();
+          });
+          exitEl.style.height = exitEl.offsetHeight + "px"; // 現在の高さに固定してから畳む（transition を効かせる）
+          exitEl.style.minHeight = "0px";
+          void exitEl.offsetWidth; // リフロー確定（開始状態を固定してから畳み始める）
+          exitEl.classList.add("leaving");
+          exitEl.style.height = "0px";
+          exitEl.style.marginBottom = "-10px"; // gap(10px)分を吸収し、除去の瞬間の跳ねをなくす
         } else {
+          var step = recentTrack.children[0].offsetWidth + 10; // カードの大きさ＋gap(10px)
           /* スマホ：新しいカードを左端に差し込んだ直後は、まずトラックを1枚分左へ寄せて
              既存カードが元の位置に見える状態にし、そこから右へスライドさせて
              新カードを左端に出現させつつ、一番古いカードを右端から押し出す */
@@ -7712,6 +7784,7 @@
       var nameError = document.getElementById("name-error");
       var nameSaveBtn = document.getElementById("name-save");
       var nameCancelBtn = document.getElementById("name-cancel");
+      var nameSetupRename = false; // 名前モーダルが「編集」モードで開いているか（言語切替時の文言再描画に使う）
       var playerNameText = document.getElementById("player-name-text");
       var equippedBadgeSlot = document.getElementById("equipped-badge-slot");
       var badgePickGrid = document.getElementById("badge-pick-grid");
@@ -8301,10 +8374,17 @@
           badgePickGrid.appendChild(note);
         }
       }
+      /* 名前モーダルの文言（タイトル・リード・開始／保存ボタン）を現在の言語とモードで描き直す。
+         モーダルを開いたまま言語を切り替えたときにも即座に反映するために使う */
+      function refreshNameTexts() {
+        nameTitle.textContent = nameSetupRename ? T("nameTitleEdit") : T("nameTitleNew");
+        nameLead.textContent = nameSetupRename ? T("nameLeadEdit") : T("nameLeadNew");
+        nameSaveBtn.textContent = nameSetupRename ? T("nameSaveEdit") : T("nameSaveNew");
+        if (nameError.textContent) nameError.textContent = T("nameErrorEmpty");
+      }
       function openNameSetup(isRename) {
-        nameTitle.textContent = isRename ? T("nameTitleEdit") : T("nameTitleNew");
-        nameLead.textContent = isRename ? T("nameLeadEdit") : T("nameLeadNew");
-        nameSaveBtn.textContent = isRename ? T("nameSaveEdit") : T("nameSaveNew");
+        nameSetupRename = !!isRename;
+        refreshNameTexts();
         nameCancelBtn.style.display = isRename ? "block" : "none";
         nameInput.value = isRename && hasName() ? save.playerName : "";
         nameError.textContent = "";
@@ -8351,15 +8431,22 @@
       /* 言語切替（設定モーダル）：選んだ言語をセーブに保存し、画面全体をその言語で描き直す */
       var langBtnJa = document.getElementById("lang-btn-ja");
       var langBtnEn = document.getElementById("lang-btn-en");
+      var nameLangBtnJa = document.getElementById("name-lang-btn-ja");
+      var nameLangBtnEn = document.getElementById("name-lang-btn-en");
       function updateLangBtns() {
         if (langBtnJa) langBtnJa.classList.toggle("active", curLang() === "ja");
         if (langBtnEn) langBtnEn.classList.toggle("active", curLang() === "en");
+        if (nameLangBtnJa) nameLangBtnJa.classList.toggle("active", curLang() === "ja");
+        if (nameLangBtnEn) nameLangBtnEn.classList.toggle("active", curLang() === "en");
       }
       function applyLanguage() {
         document.documentElement.lang = curLang();
         document.title = T("docTitle");
         applyStaticTexts();
         updateLangBtns();
+        /* 名前モーダルが開いている間は、その文言とプロフィール行も新しい言語で描き直す
+           （入力中の名前テキストには触れないので消えない） */
+        if (nameOverlay.classList.contains("open")) { refreshNameTexts(); renderProfileRows(); }
       }
       function setLang(l) {
         if (!save || save.lang === l) { updateLangBtns(); return; }
@@ -8380,6 +8467,8 @@
       }
       if (langBtnJa) langBtnJa.addEventListener("click", function () { setLang("ja"); });
       if (langBtnEn) langBtnEn.addEventListener("click", function () { setLang("en"); });
+      if (nameLangBtnJa) nameLangBtnJa.addEventListener("click", function () { setLang("ja"); });
+      if (nameLangBtnEn) nameLangBtnEn.addEventListener("click", function () { setLang("en"); });
 
       /* ================= 背景・ティッシュ箱スキン（着せ替え）の変更画面 =================
          プロフィール編集画面の各行には現在のものを表示し、「変更」ボタンで専用画面を開く。
