@@ -398,6 +398,11 @@
       .game-top .stock-pill { justify-self: center; margin-top: 2px; }
       #screen-game .stock-pill { font-size: 0.82rem; padding: 4px 11px; gap: 6px; }
       #screen-game .stock-pill .num { font-size: 1rem; }
+      /* チケット枚数ピル（★5／レジェンダリー）は必ず1行に収める：折り返しを禁止し、
+         列の幅に収まらない分はピルが左方向へ広がって表示する（他要素の配置は変えない）。
+         日本語・英語どちらの文言でも1行になるよう、ピル側にも nowrap を付ける */
+      #screen-game .pill-ticket { white-space: nowrap; }
+      #screen-game .stock-pill.ticket-mode { white-space: nowrap; }
 
       /* ---------- 直近カード表示（スマホ：下に横3枚・左寄せで最新が左端、4枚目で全体が右へ流れて一番古いものが消える／PC：右に縦6枚、下記PCレイアウト参照） ---------- */
       .recent-area { min-height: 108px; padding-top: 12px; }
@@ -461,7 +466,7 @@
         #screen-game .recent-area { margin-top: auto; margin-bottom: auto; }
         /* スマホ版のみ：チケット表示中（確定箱）のピルは上部バーの右端に寄せる。
            ノーマル箱のストックピルは従来どおり中央表示のまま */
-        #screen-game .stock-pill.ticket-mode { grid-column: 3; justify-self: end; }
+        #screen-game .stock-pill.ticket-mode { grid-column: 3; justify-self: end; min-width: max-content; }
       }
       @media (prefers-reduced-motion: no-preference) {
         .recent-card.enter { animation: recent-in 0.3s ease; }
