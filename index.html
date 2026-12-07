@@ -5,10 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="data:," />
-<link rel="apple-touch-icon" href="icon-180.png" />
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
-<link rel="manifest" href="manifest.webmanifest" />
-<meta name="apple-mobile-web-app-title" content="4次元箱ティッシュ" />
     <title>4次元箱ティッシュ</title>
     <meta name="description" content="ティッシュを引き抜くだけの無料ブラウザゲーム『4次元箱ティッシュ』。全99種の奇想天外なアイテムを集めるコレクションゲーム。曜日限定の宝剣やレジェンダリー、コインショップや着せ替えも楽しめる、だらだら遊べるゆるゲーです。" />
     <link rel="canonical" href="https://game-makeai6.github.io/4d-tissue-game/" />
@@ -300,13 +296,53 @@
          スマホ：4+136-96＝ティッシュ台座の上端が44px、実描画の先端はさらに下。
          PC：ステージ padding-top 96 + 136 - 170 で先端は吹き出しより十分下になる。
          増えた分は .tap-hint の margin-top を詰めて相殺し、一画面に収める */
-      .box-wrap { position: relative; width: min(320px, 86vw); margin-top: 136px; }
+      .box-wrap { position: relative; width: min(320px, 86vw); margin-top: 136px; touch-action: pan-y; }
+      /* 専用箱カルーセル：スライド中に箱がステージの左右へはみ出しても横スクロールさせない
+         （縦方向はティッシュの飛び出しがあるので clip ではなく visible のままにする） */
+      #screen-game .stage { overflow-x: clip; }
+      /* 専用箱の後光：箱のシルエットに沿った柔らかい光。box-wrap 内の最背面に置き、
+         文字や他のUIに干渉しないよう控えめな大きさ・透明度にする。ノーマル箱では出さない */
+      .box-halo {
+        position: absolute; left: 0; right: 0; top: 11%; bottom: -4px; z-index: 0;
+        border-radius: 30px; pointer-events: none; opacity: 0;
+      }
+      .box-halo.gold {
+        opacity: 0.55;
+        background: radial-gradient(ellipse at 50% 55%, rgba(255, 214, 64, 0.95) 0%, rgba(255, 176, 0, 0.5) 52%, rgba(255, 176, 0, 0) 78%);
+        filter: blur(14px);
+      }
+      .box-halo.rainbow {
+        opacity: 0.48;
+        background: linear-gradient(120deg, rgba(255, 107, 129, 0.9), rgba(255, 169, 77, 0.9), rgba(255, 224, 102, 0.9), rgba(140, 233, 154, 0.9), rgba(102, 217, 232, 0.9), rgba(177, 151, 252, 0.9));
+        filter: blur(16px);
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .box-halo.rainbow { animation: halo-hue 7s linear infinite; }
+        @keyframes halo-hue { to { filter: blur(16px) hue-rotate(360deg); } }
+      }
+      /* スワイプ誘導の三角矢印：ステージ左右端に半透明で常時表示し、タップでも箱を切り替える。
+         小さな当たり判定に留め、箱のタップ（引き抜き）領域や boxWrap のスワイプ判定には干渉しない */
+      .swipe-arrow {
+        position: absolute; top: 50%; transform: translateY(-50%); z-index: 6;
+        width: 34px; height: 64px; padding: 0;
+        display: flex; align-items: center; justify-content: center;
+        background: rgba(60, 20, 40, 0.28); color: #ffffff;
+        border: none; border-radius: 999px;
+        font-size: 0.95rem; line-height: 1;
+        opacity: 0.55; cursor: pointer; pointer-events: auto;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .swipe-arrow:active { opacity: 0.85; }
+      .swipe-arrow-left { left: 6px; }
+      .swipe-arrow-right { right: 6px; }
       .tissue-zone {
         position: absolute; left: 50%; transform: translateX(-50%);
         top: -96px; width: 190px; height: 130px;
         display: flex; align-items: flex-end; justify-content: center;
         cursor: pointer; z-index: 3;
-        touch-action: manipulation;
+        /* 横スワイプ（箱カルーセル）とタップ（引き抜き）を Pointer Events で判別するため、
+           このゾーンではブラウザのジェスチャ処理を行わない */
+        touch-action: none;
       }
       .tissue-zone:focus-visible { outline: 3px solid var(--pink); outline-offset: 4px; border-radius: 16px; }
       .next-tissue { width: 150px; height: auto; display: block; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.12)); transform-origin: bottom center; }
@@ -1169,6 +1205,15 @@
       .coin-row .cr-state { font-size: 0.72rem; font-weight: 800; color: var(--ink-soft); white-space: nowrap; }
       .coin-row .cr-state.short { color: #d35450; }
       .coin-row .cr-state.done { color: #2e7d32; }
+      /* レア度確定チケット行：所持数表示と週初回半額タグ、半額時の元価格（取り消し線） */
+      .coin-row .cr-owned { font-size: 0.74rem; font-weight: 800; color: var(--pink-deep); margin-top: 1px; }
+      .coin-row .cr-half-tag {
+        display: inline-block; background: var(--gold); color: #5c3c05;
+        font-size: 0.66rem; font-weight: 800; line-height: 1.5;
+        padding: 0 7px; border-radius: 999px; margin-left: 4px;
+        vertical-align: 1px; white-space: nowrap;
+      }
+      .coin-row .cr-price s { opacity: 0.55; font-size: 0.82rem; margin-right: 5px; }
       /* 購入確認モーダル */
       .shop-confirm-badge { display: flex; justify-content: center; margin: 2px auto 4px; }
       .shop-confirm-lines { font-weight: 700; font-size: 0.92rem; line-height: 1.8; color: var(--ink-soft); margin: 8px 0 2px; }
@@ -2271,6 +2316,10 @@
         /* PC版の NEW バッジはカードが広くアイコンと被らないため、従来どおりカード内側の左上に置く
            （左斜め上にはみ出させるのはスマホ版のみ） */
         .recent-new { top: 5px; left: 5px; }
+        /* PC版のスワイプ矢印は右端の直近カード列（幅204px＋余白）と重ならないよう、
+           箱（幅520px）のすぐ外側に寄せる */
+        .swipe-arrow-left { left: calc(50% - 308px); }
+        .swipe-arrow-right { right: calc(50% - 308px); }
         .zukan-cell { min-height: 150px; }
         .back-btn { font-size: 1.05rem; }
         /* タイトル画面のみ：左端に縦カラム（上からプロフィール→お知らせ→設定、69px＝従来の約1.5倍、
@@ -2523,7 +2572,7 @@
       <section class="screen" id="screen-game">
         <div class="game-top">
           <button class="back-btn" id="btn-game-back" type="button" data-i18n="back">‹ もどる</button>
-          <span class="stock-pill" data-stock-pill><span data-i18n="stock">ストック</span> <span class="num" data-stock-num>50</span> / 50</span>
+          <span class="stock-pill" data-stock-pill><span class="pill-stock"><span data-i18n="stock">ストック</span> <span class="num" data-stock-num>50</span> / 50</span><span class="pill-ticket" id="game-pill-ticket" style="display:none"></span></span>
           <div class="refill-controls" id="refill-controls">
             <button class="refill-btn" id="btn-stock-refill" type="button">
               <span class="refill-label" data-i18n="refillLabel">全回復</span>
@@ -2535,7 +2584,10 @@
 
         <div class="stage">
           <div class="dupe-toast" id="dupe-toast"></div>
+          <button class="swipe-arrow swipe-arrow-left" id="btn-box-prev" type="button" aria-label="前の箱へ">◀</button>
+          <button class="swipe-arrow swipe-arrow-right" id="btn-box-next" type="button" aria-label="次の箱へ">▶</button>
           <div class="box-wrap" id="box-wrap">
+            <div class="box-halo" id="box-halo" aria-hidden="true"></div>
             <div class="slot-fx" id="slot-fx" aria-hidden="true"></div>
             <div class="tissue-zone" id="tissue-zone" role="button" tabindex="0" data-i18n-aria="tissueZoneAria" aria-label="ティッシュを引き抜く">
               <!-- 次に出るティッシュがここに表示される -->
@@ -2545,8 +2597,9 @@
               <rect class="skin-lid" x="10" y="30" width="300" height="34" rx="17" fill="#e0447e"/>
               <ellipse class="skin-slot" cx="160" cy="44" rx="72" ry="10" fill="#7c1d3f"/>
               <ellipse cx="160" cy="42" rx="72" ry="9" fill="#93264e"/>
-              <text x="160" y="118" text-anchor="middle" font-size="25" font-weight="800" fill="#ffffff" letter-spacing="6" class="box4d-text">4次元箱</text>
-              <text x="160" y="148" text-anchor="middle" font-size="13" font-weight="700" fill="#ffd9e7" letter-spacing="4">TISSUE</text>
+              <text id="box-label-text" x="160" y="90" text-anchor="middle" font-size="13" font-weight="800" fill="#ffffff" letter-spacing="2">ノーマル</text>
+              <text x="160" y="121" text-anchor="middle" font-size="25" font-weight="800" fill="#ffffff" letter-spacing="6" class="box4d-text">4次元箱</text>
+              <text x="160" y="150" text-anchor="middle" font-size="13" font-weight="700" fill="#ffd9e7" letter-spacing="4">TISSUE</text>
               <circle cx="42" cy="150" r="5" fill="#ffd9e7" opacity="0.7"/>
               <circle cx="278" cy="150" r="5" fill="#ffd9e7" opacity="0.7"/>
               <circle cx="42" cy="86" r="4" fill="#ffd9e7" opacity="0.5"/>
@@ -3308,6 +3361,13 @@
           confirmItemLines: "「{0}」と交換する？<br>必要なコイン：<span class=\"hl\">{1} 枚</span>（今 {2} 枚持ってるよ）<br>交換後の残り：<span class=\"hl\">{3} 枚</span><br>※買っただけでは見た目は変わらないよ。<span class=\"hl\">プロフィールから変更可能！</span>",
           boughtTitle: "ゲットしました！",
           boughtLines: "「{0}」を手に入れたよ！<br><span class=\"hl\">プロフィールから変更可能！</span><br>プロフィール画面の「変更」ボタンから切り替えられるよ",
+          confirmTicketTitle: "チケットと交換する？",
+          ticketOwned: "所持：{0}枚",
+          ticketHalfTag: "今週の初回半額！",
+          ticketBoughtLines: "「{0}」を手に入れた！（所持：{1}枚）",
+          ticketPill5: "🎟 ★5チケット <span class=\"num\">{0}</span> 枚",
+          ticketPillL: "🎟 レジェンダリーチケット <span class=\"num\">{0}</span> 枚",
+          noTicket: "チケットがないよ！ショップで交換しよう",
           slotLabel: "{0}個目",
           slotNone: "なし",
           slotLockedLabel: "未開放",
@@ -3516,6 +3576,13 @@
           confirmItemLines: "Trade for “{0}”?<br>Cost: <span class=\"hl\">{1} coins</span> (you have {2})<br>Left after trade: <span class=\"hl\">{3} coins</span><br>*Buying it won't change your look yet. <span class=\"hl\">You can change it from your profile!</span>",
           boughtTitle: "You got it!",
           boughtLines: "You got “{0}”!<br><span class=\"hl\">You can change it from your profile!</span><br>Use the “Change” button on the profile screen to switch.",
+          confirmTicketTitle: "Trade for this ticket?",
+          ticketOwned: "Owned: {0}",
+          ticketHalfTag: "First one this week: half price!",
+          ticketBoughtLines: "You got the “{0}”! (You have {1})",
+          ticketPill5: "🎟 ★5 Ticket <span class=\"num\">×{0}</span>",
+          ticketPillL: "🎟 Legendary Ticket <span class=\"num\">×{0}</span>",
+          noTicket: "No tickets! Trade for some in the shop.",
           slotLabel: "Slot {0}",
           slotNone: "None",
           slotLockedLabel: "Locked",
@@ -5829,8 +5896,9 @@
             '<defs><linearGradient id="rainbowleg" x1="0" y1="0" x2="1" y2="1">' +
             '<stop offset="0" stop-color="#ff6b6b"/><stop offset="0.22" stop-color="#ffa94d"/><stop offset="0.42" stop-color="#ffe066"/><stop offset="0.62" stop-color="#69db7c"/><stop offset="0.82" stop-color="#4dabf7"/><stop offset="1" stop-color="#b197fc"/>' +
             '</linearGradient></defs>' +
-            '<ellipse cx="80" cy="14" rx="34" ry="9" fill="none" stroke="#f5c33b" stroke-width="5"/>' +
+            '<ellipse cx="80" cy="12" rx="46" ry="12" fill="none" stroke="#f5c33b" stroke-width="10" opacity="0.3"/>' +
             '<path d="' + TISSUE_PATH + '" fill="url(#rainbowleg)" stroke="#b97e0e" stroke-width="5" stroke-linejoin="round"/>' +
+            '<ellipse cx="80" cy="12" rx="42" ry="10" fill="none" stroke="#f5c33b" stroke-width="5.5"/>' +
             '<path d="M40 30 l3.5 8 8 3.5 -8 3.5 -3.5 8 -3.5 -8 -8 -3.5 8 -3.5 Z" fill="#ffffff" opacity="0.95"/>' +
             '<path d="M118 62 l2.6 6 6 2.6 -6 2.6 -2.6 6 -2.6 -6 -6 -2.6 6 -2.6 Z" fill="#ffffff" opacity="0.95"/>' +
             '<path d="M78 92 l2.2 5.2 5.2 2.2 -5.2 2.2 -2.2 5.2 -2.2 -5.2 -5.2 -2.2 5.2 -2.2 Z" fill="#fff6cf"/>' +
@@ -6007,7 +6075,7 @@
       }
       function defaultSave() {
         var n = rollNext();
-        return { stock: MAX_STOCK, nextRegenAt: null, counts: {}, total: 0, nextId: n.id, nextRarity: n.rarity, bgmOn: true, sfxOn: true, skipNewFx: false, lang: "ja", playerName: null, legendaryMovieSeen: false, yearbookMovieSeen: false, catMovieSeen: false, alienMovieSeen: false, konbiniMovieSeen: false, boxMovieSeen: false, equippedBadgeId: null, equippedBadgeIds: [null, null, null], stockRefillDate: null, stockRefillUsed: 0, playerId: genPlayerId(), idSwapDone: true, no99RenumberDone: true, specialCelebrated: {}, coins: 0, shopBadges: {}, giftBadges: {}, usedCodes: [], ownedBackgrounds: ["default", "darkblue", "yellowgreen", "orange", "white"], bgId: "default", ownedSkins: ["default", "blue", "red", "yellow", "green"], skinId: "default" };
+        return { stock: MAX_STOCK, nextRegenAt: null, counts: {}, total: 0, nextId: n.id, nextRarity: n.rarity, bgmOn: true, sfxOn: true, skipNewFx: false, lang: "ja", playerName: null, legendaryMovieSeen: false, yearbookMovieSeen: false, catMovieSeen: false, alienMovieSeen: false, konbiniMovieSeen: false, boxMovieSeen: false, equippedBadgeId: null, equippedBadgeIds: [null, null, null], stockRefillDate: null, stockRefillUsed: 0, playerId: genPlayerId(), idSwapDone: true, no99RenumberDone: true, specialCelebrated: {}, coins: 0, shopBadges: {}, giftBadges: {}, usedCodes: [], ownedBackgrounds: ["default", "darkblue", "yellowgreen", "orange", "white"], bgId: "default", ownedSkins: ["default", "blue", "red", "yellow", "green"], skinId: "default", tickets5: 0, ticketsL: 0, ticketWeek: null, ticketHalf5: false, ticketHalfL: false };
       }
       /* 装備バッジ枠（最大3個）を [id|null, id|null, id|null] に正規化する。
          旧セーブの equippedBadgeId（1個だけの形式）は1個目の枠に引き継ぐ。
@@ -6055,6 +6123,16 @@
             // コイン所持数（旧セーブには無いので0枚扱い）。セーブ本体に含まれるため、3か所保存と引き継ぎコードのどちらでも引き継がれる
             if (typeof s.coins !== "number" || !(s.coins >= 0)) s.coins = 0;
             s.coins = Math.floor(s.coins);
+            // レア度確定チケットの所持数と週初回半額の管理（旧セーブには無いので 0 / 未使用扱い）。
+            // ticketWeek は「今週の月曜」を表すキー文字列で、種類ごとの半額使用済みフラグとセットで使う。
+            // セーブ本体に含まれるため、3か所保存と引き継ぎコードのどちらでも引き継がれる
+            if (typeof s.tickets5 !== "number" || !(s.tickets5 >= 0)) s.tickets5 = 0;
+            s.tickets5 = Math.floor(s.tickets5);
+            if (typeof s.ticketsL !== "number" || !(s.ticketsL >= 0)) s.ticketsL = 0;
+            s.ticketsL = Math.floor(s.ticketsL);
+            if (typeof s.ticketWeek !== "string") s.ticketWeek = null;
+            s.ticketHalf5 = s.ticketHalf5 === true;
+            s.ticketHalfL = s.ticketHalfL === true;
             // 表示言語（旧セーブには無いので日本語扱い）。セーブ本体に含まれるため3か所保存・引き継ぎコードでも引き継がれる
             if (s.lang !== "en") s.lang = "ja";
             // コインショップで購入したバッジの記録（限定バッジの key → true）。旧セーブには無いので空扱い
@@ -6553,7 +6631,16 @@
         renderCoinCounts();
         window.scrollTo(0, 0);
         updateRainbowOverlay();
-        if (name === "game") { maybeShowCutin(); fitRecentNames(); } // 隠れている間に描いたカード名も、表示された時点で1行に収め直す
+        if (name === "game") {
+          // ゲーム画面を開いたときは常にノーマル箱から開始する（選択中の箱はセーブしない）
+          if (gameBoxIndex !== 0) {
+            gameBoxIndex = 0;
+            boxWrap.style.transition = "";
+            boxWrap.style.transform = "";
+            applyBoxAppearance();
+          }
+          maybeShowCutin(); fitRecentNames(); // 隠れている間に描いたカード名も、表示された時点で1行に収め直す
+        }
       }
 
       var stockNums = document.querySelectorAll("[data-stock-num]");
@@ -6576,6 +6663,8 @@
         }
         // PC表示の縦ゲージ用：ストック残量の割合（%）もカスタムプロパティで渡す（下から溜まる表示に使う）
         regenBar.parentNode.style.setProperty("--stock-pct", Math.round((save.stock / MAX_STOCK) * 100) + "%");
+        // ゲーム画面のピルは、専用箱の間だけチケット所持数表示に差し替える
+        renderGamePill();
       }
       /* ================= 効果音（Web Audio API生成・BGMとは独立） ================= */
       var sfxCtx = null, sfxMaster = null, sfxNoiseBuf = null;
@@ -6711,12 +6800,12 @@
       var cutinActive = false;
       var nextRevealed = !(save && save.nextRarity >= 4); // 高レアの次回分は未公開から始める
       function updateRainbowOverlay() {
-        var on = screens.game.classList.contains("active") && nextRevealed && save.nextRarity >= 5 && save.stock > 0;
+        var on = screens.game.classList.contains("active") && nextRevealed && currentNext().rarity >= 5 && boxHasResource();
         rainbowOverlay.classList.toggle("on", !!on);
       }
       function maybeShowCutin() {
         if (cutinActive || nextRevealed) return;
-        if (!save || save.nextRarity < 4) { nextRevealed = true; return; }
+        if (!save || currentNext().rarity < 4) { nextRevealed = true; return; }
         if (!screens.game.classList.contains("active")) return;
         cutinActive = true;
         renderNextTissue(); // カットイン中はシルエットのまま色を隠す
@@ -6732,17 +6821,20 @@
       }
 
       function renderNextTissue() {
-        var concealed = !nextRevealed && save.nextRarity >= 4;
+        // 「次の1枚」とリソース（ストック／チケット）は現在の箱に応じて切り替わる
+        var nxt = currentNext();
+        var hasRes = boxHasResource();
+        var concealed = !nextRevealed && nxt.rarity >= 4;
         // 次が宝剣セレクションのときだけ、公開後の予告を「箱から生えた剣のシルエット」に差し替える
-        var nextItem = tissueById(save.nextId);
+        var nextItem = tissueById(nxt.id);
         var isSwordNext = !!(nextItem && nextItem.selection === "sword");
-        tissueZone.innerHTML = (isSwordNext && !concealed && save.stock > 0)
+        tissueZone.innerHTML = (isSwordNext && !concealed && hasRes)
           ? swordPeekSVG()
-          : nextTissueSVG(save.nextRarity, save.stock <= 0, concealed);
+          : nextTissueSVG(nxt.rarity, !hasRes, concealed);
         // 取り出し口まわりの常駐エフェクト
-        slotFx.className = "slot-fx" + (!concealed && save.stock > 0 && save.nextRarity === 4 ? " gold-fx" : (!concealed && save.stock > 0 && save.nextRarity >= 5 ? " rainbow-fx" : ""));
+        slotFx.className = "slot-fx" + (!concealed && hasRes && nxt.rarity === 4 ? " gold-fx" : (!concealed && hasRes && nxt.rarity >= 5 ? " rainbow-fx" : ""));
         slotFx.innerHTML = "";
-        if (!concealed && save.stock > 0 && save.nextRarity === 3) {
+        if (!concealed && hasRes && nxt.rarity === 3) {
           var pos3 = [[8, 6], [78, 0], [46, -8], [90, 34], [2, 40]];
           for (var a = 0; a < pos3.length; a++) {
             var st = document.createElement("span");
@@ -6752,7 +6844,7 @@
             tissueZone.appendChild(st);
           }
         }
-        if (!concealed && save.stock > 0 && save.nextRarity === 4) {
+        if (!concealed && hasRes && nxt.rarity === 4) {
           var pos4 = [[16, 0], [52, 0], [82, 0]];
           for (var b = 0; b < pos4.length; b++) {
             var gp = document.createElement("span");
@@ -6773,6 +6865,170 @@
         renderCoinCounts();
         applyAppearance();
       }
+
+      /* ================= 専用箱カルーセル（ゲーム画面） =================
+         箱の並びはデータ駆動：ノーマル箱 → ★5確定箱 → レジェンダリー確定箱 →（一周してノーマルへ）。
+         後からノーマルと★5の間にピックアップ箱を差し込めるよう、配列に1要素足すだけで
+         並び・ラベル・後光・抽選が付いてくる構造にしている。
+         選択中の箱はセーブせず実行時の状態だけに持ち、ゲーム画面を開くたびノーマル箱から始める。
+         専用箱では「次の1枚」をそのレア度の全アイテムから均等に事前抽選して保持し
+         （曜日限定の宝剣も曜日に関係なく含む）、引き抜くたびチケットを1枚消費する。
+         ノーマル箱の「次の1枚」は従来どおり save.nextId / save.nextRarity を使う */
+      var GAME_BOXES = [
+        { type: "normal", label: "ノーマル", rarity: 0, ticketKey: null, halo: "" },
+        { type: "ticket", label: "⭐︎⭐︎⭐︎⭐︎⭐︎", rarity: 5, ticketKey: "tickets5", halo: "gold" },
+        { type: "ticket", label: "legendary", rarity: 6, ticketKey: "ticketsL", halo: "rainbow" }
+      ];
+      var gameBoxIndex = 0; // 現在の箱（GAME_BOXES のインデックス）。テスト用にグローバルから参照できる形にしている
+      var boxNext = {}; // 専用箱の「次の1枚」：レア度 → { id, rarity }
+      var boxSliding = false;
+      var boxLabelText = document.getElementById("box-label-text");
+      var boxHalo = document.getElementById("box-halo");
+      var gamePillTicket = document.getElementById("game-pill-ticket");
+      var gamePillStock = document.querySelector("#screen-game .pill-stock");
+      function currentBoxDef() { return GAME_BOXES[gameBoxIndex]; }
+      function ticketCountOf(box) { return box && box.ticketKey ? (save[box.ticketKey] || 0) : 0; }
+      /* 現在の箱で引き抜けるリソース（ノーマル箱＝ストック、専用箱＝チケット）があるか */
+      function boxHasResource() {
+        var b = currentBoxDef();
+        return b.type === "normal" ? save.stock > 0 : ticketCountOf(b) > 0;
+      }
+      /* 専用箱の抽選：そのレア度の全アイテムから均等（曜日制限は適用しない） */
+      function rollBoxNext(rarity) {
+        var pool = TISSUES.filter(function (t) { return t.rarity === rarity; });
+        return { rarity: rarity, id: pool[Math.floor(Math.random() * pool.length)].id };
+      }
+      /* 現在の箱の「次の1枚」。ノーマル箱はセーブ側、専用箱は事前抽選の保持分を返す */
+      function currentNext() {
+        var b = currentBoxDef();
+        if (b.type === "normal") return { id: save.nextId, rarity: save.nextRarity };
+        if (!boxNext[b.rarity]) boxNext[b.rarity] = rollBoxNext(b.rarity);
+        return boxNext[b.rarity];
+      }
+      /* ゲーム画面のストックピル：専用箱の間だけチケット所持数表示に差し替える
+         （renderStock の最後から毎回呼ばれる。表示内容が変わったときだけDOMを書き換える） */
+      var lastPillKey = null;
+      function renderGamePill() {
+        if (!gamePillTicket || !gamePillStock) return;
+        var b = currentBoxDef();
+        var count = b.type === "normal" ? save.stock : ticketCountOf(b);
+        var key = b.type + ":" + b.rarity + ":" + count + ":" + curLang();
+        var pill = gamePillTicket.parentNode;
+        if (key !== lastPillKey) {
+          lastPillKey = key;
+          if (b.type === "normal") {
+            gamePillStock.style.display = "";
+            gamePillTicket.style.display = "none";
+          } else {
+            gamePillStock.style.display = "none";
+            gamePillTicket.style.display = "";
+            gamePillTicket.innerHTML = T(b.rarity === 5 ? "ticketPill5" : "ticketPillL", count);
+          }
+        }
+        if (pill) pill.classList.toggle("empty", count <= 0);
+      }
+      /* 箱の見た目（ラベル・後光・ピル・次の1枚）を現在の箱に合わせる。
+         カットイン待ち状態（nextRevealed）は新しい箱の「次の1枚」に合わせてリセットする */
+      function applyBoxAppearance() {
+        var b = currentBoxDef();
+        if (boxLabelText) boxLabelText.textContent = b.label;
+        if (boxHalo) boxHalo.className = "box-halo" + (b.halo ? " " + b.halo : "");
+        nextRevealed = currentNext().rarity < 4;
+        renderNextTissue();
+        renderGamePill();
+        updateRainbowOverlay();
+      }
+      /* 箱の切り替え：dir=+1 で次の箱、-1 で前の箱（両端はループ）。
+         右スワイプ（dir=+1）では今の箱が右へ抜け、新しい箱が左から入る（指の動きに沿う動き） */
+      function switchGameBox(dir) {
+        if (boxSliding) return;
+        var n = GAME_BOXES.length;
+        var target = ((gameBoxIndex + dir) % n + n) % n;
+        if (target === gameBoxIndex) return;
+        var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (reduce) {
+          gameBoxIndex = target;
+          boxWrap.style.transition = "";
+          boxWrap.style.transform = "";
+          applyBoxAppearance();
+          maybeShowCutin();
+          return;
+        }
+        boxSliding = true;
+        var w = (boxWrap.offsetWidth || 320) + 60;
+        var outSign = dir > 0 ? 1 : -1;
+        boxWrap.style.transition = "transform 0.26s ease";
+        boxWrap.style.transform = "translateX(" + (outSign * w) + "px)";
+        setTimeout(function () {
+          gameBoxIndex = target;
+          applyBoxAppearance();
+          boxWrap.style.transition = "none";
+          boxWrap.style.transform = "translateX(" + (-outSign * w) + "px)";
+          void boxWrap.offsetWidth;
+          boxWrap.style.transition = "transform 0.26s ease";
+          boxWrap.style.transform = "translateX(0px)";
+          setTimeout(function () {
+            boxWrap.style.transition = "";
+            boxWrap.style.transform = "";
+            boxSliding = false;
+            maybeShowCutin();
+          }, 280);
+        }, 280);
+      }
+      /* タップ（引き抜き）と横スワイプ（箱切り替え）を移動量のしきい値で区別する。
+         Pointer Events で実装しているのでマウスドラッグでも切り替えられる（PC確認用）。
+         横移動がしきい値を超えたらスワイプ扱いにし、その回のタップでは引き抜かない */
+      var boxDrag = null;
+      boxWrap.addEventListener("pointerdown", function (e) {
+        if (boxSliding) return;
+        if (e.button !== undefined && e.button > 0) return;
+        e.preventDefault();
+        boxDrag = { id: e.pointerId, startX: e.clientX, startY: e.clientY, dx: 0, dragging: false, dead: false };
+      });
+      boxWrap.addEventListener("pointermove", function (e) {
+        if (!boxDrag || boxDrag.dead || e.pointerId !== boxDrag.id) return;
+        var dx = e.clientX - boxDrag.startX;
+        var dy = e.clientY - boxDrag.startY;
+        if (!boxDrag.dragging) {
+          if (Math.abs(dx) >= 14 && Math.abs(dx) > Math.abs(dy)) {
+            boxDrag.dragging = true;
+            try { boxWrap.setPointerCapture(e.pointerId); } catch (err) { /* キャプチャ不可の環境ではそのまま続ける */ }
+            boxWrap.style.transition = "none";
+          } else if (Math.abs(dy) >= 14) {
+            boxDrag.dead = true; // 縦方向の動きはスクロールに譲る
+            return;
+          } else {
+            return;
+          }
+        }
+        boxDrag.dx = dx;
+        boxWrap.style.transform = "translateX(" + dx + "px)";
+      });
+      function finishBoxDrag(e, cancelled) {
+        if (!boxDrag || e.pointerId !== boxDrag.id) return;
+        var d = boxDrag;
+        boxDrag = null;
+        if (d.dragging) {
+          if (!cancelled && Math.abs(d.dx) >= 56) {
+            switchGameBox(d.dx > 0 ? 1 : -1);
+          } else {
+            // しきい値未満は元の位置へスナップバック
+            boxWrap.style.transition = "transform 0.22s ease";
+            boxWrap.style.transform = "translateX(0px)";
+            setTimeout(function () {
+              if (!boxSliding) { boxWrap.style.transition = ""; boxWrap.style.transform = ""; }
+            }, 240);
+          }
+        } else if (!cancelled && !d.dead) {
+          pull(); // ほぼ動いていない＝タップとして引き抜く
+        }
+      }
+      boxWrap.addEventListener("pointerup", function (e) { finishBoxDrag(e, false); });
+      boxWrap.addEventListener("pointercancel", function (e) { finishBoxDrag(e, true); });
+
+      /* ステージ左右端の三角矢印：タップでスワイプと同じ方向へ箱を切り替える */
+      document.getElementById("btn-box-prev").addEventListener("click", function () { switchGameBox(-1); });
+      document.getElementById("btn-box-next").addEventListener("click", function () { switchGameBox(1); });
 
       /* 1秒ごとに回復チェック＆表示更新（閉じていた分は applyRegen が一括計算） */
       setInterval(function () {
@@ -7020,28 +7276,39 @@
 
       var pulling = false;
       function pull() {
-        if (pulling || cutinActive) return;
-        if (!nextRevealed && save.nextRarity >= 4) { maybeShowCutin(); return; }
+        if (pulling || cutinActive || boxSliding) return;
+        var box = currentBoxDef();
+        var cur = currentNext();
+        if (!nextRevealed && cur.rarity >= 4) { maybeShowCutin(); return; }
         var now = Date.now();
         applyRegen(now);
-        if (save.stock <= 0) {
+        if (!boxHasResource()) {
           boxWrap.classList.remove("shake");
           void boxWrap.offsetWidth;
           boxWrap.classList.add("shake");
+          if (box.type !== "normal") showCopyToast(T("noTicket")); // チケット0枚の専用箱は引かずに案内だけ出す
           renderAll();
           return;
         }
         pulling = true;
-        var rolledRarity = save.nextRarity;
-        var gotId = save.nextId;
+        var rolledRarity = cur.rarity;
+        var gotId = cur.id;
         playPullSfx(rolledRarity, tissueById(gotId));
-        save.stock--;
-        if (save.stock < MAX_STOCK && !save.nextRegenAt) save.nextRegenAt = now + REGEN_MS;
         save.total++;
-        var nxt = rollNext();
-        save.nextId = nxt.id;
-        save.nextRarity = nxt.rarity;
-        nextRevealed = nxt.rarity < 4; // 次が高レアなら色を隠してカットイン待ちにする
+        if (box.type === "normal") {
+          save.stock--;
+          if (save.stock < MAX_STOCK && !save.nextRegenAt) save.nextRegenAt = now + REGEN_MS;
+          var nxt = rollNext();
+          save.nextId = nxt.id;
+          save.nextRarity = nxt.rarity;
+          nextRevealed = nxt.rarity < 4; // 次が高レアなら色を隠してカットイン待ちにする
+        } else {
+          // 専用箱：チケットを1枚消費し、ストックは減らさない。次の1枚はレア度内均等で引き直す
+          save[box.ticketKey] = ticketCountOf(box) - 1;
+          var nxtB = rollBoxNext(box.rarity);
+          boxNext[box.rarity] = nxtB;
+          nextRevealed = nxtB.rarity < 4;
+        }
 
         var got = tissueById(gotId);
         var isNew = !save.counts[got.id];
@@ -7112,7 +7379,7 @@
           setTimeout(function () { pulling = false; maybeShowCutin(); }, 200);
         }
       }
-      tissueZone.addEventListener("pointerdown", function (e) { e.preventDefault(); pull(); });
+      /* タップでの引き抜きは box-wrap 側の Pointer Events ハンドラ（タップ／スワイプ判別）が担う */
       tissueZone.addEventListener("keydown", function (e) {
         if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pull(); }
       });
@@ -7513,17 +7780,117 @@
         return null;
       }
       var coinShopList = document.getElementById("coin-shop-list");
+      /* ================= レア度確定チケット（コインショップの消費アイテム） =================
+         進化バッジ行の下・着せ替え行の上に2行並べる。どちらも購入回数無制限で、
+         買うたび所持数+1。種類ごとに「その週の初回購入だけ半額」で、週の区切りは
+         端末ローカル時間の月曜リセット（半額は切り上げ：15→8 / 30→15） */
+      var TICKET_DEFS = [
+        { key: "5", name: "★5確定チケット", nameEn: "★5 Guaranteed Ticket", desc: "★5が確定で出る特別な箱を引けるチケット。", descEn: "A ticket to pull from a special box that always gives a ★5.", price: 15 },
+        { key: "L", name: "レジェンダリー確定チケット", nameEn: "Legendary Guaranteed Ticket", desc: "レジェンダリーが確定で出る特別な箱を引けるチケット。", descEn: "A ticket to pull from a special box that always gives a Legendary.", price: 30 }
+      ];
+      function ticketDefByKey(key) {
+        for (var i = 0; i < TICKET_DEFS.length; i++) if (TICKET_DEFS[i].key === key) return TICKET_DEFS[i];
+        return null;
+      }
+      /* 今週の月曜を表すキー文字列（端末ローカル時間）。曜日は getDay()（0=日〜6=土） */
+      function ticketWeekKey() {
+        var d = new Date();
+        var monday = new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7));
+        return monday.getFullYear() + "-" + (monday.getMonth() + 1) + "-" + monday.getDate();
+      }
+      /* 週が切り替わっていたら半額使用済みフラグをリセットする。切り替わっていたら true */
+      function ensureTicketWeek() {
+        var wk = ticketWeekKey();
+        if (save.ticketWeek !== wk) {
+          save.ticketWeek = wk;
+          save.ticketHalf5 = false;
+          save.ticketHalfL = false;
+          return true;
+        }
+        return false;
+      }
+      function ticketHalfAvailable(def) {
+        ensureTicketWeek();
+        return def.key === "5" ? save.ticketHalf5 !== true : save.ticketHalfL !== true;
+      }
+      function ticketPriceNow(def) {
+        return ticketHalfAvailable(def) ? Math.ceil(def.price / 2) : def.price;
+      }
+      function ticketOwnedCount(def) {
+        return def.key === "5" ? (save.tickets5 || 0) : (save.ticketsL || 0);
+      }
+      /* チケットのアイコン：★5＝虹色チケットに「⭐︎5」、レジェンダリー＝クリスタル質感チケットに「legendary」 */
+      function ticketIconSVG(def, suffix, w) {
+        var width = w || 56;
+        var height = Math.round(width * 38 / 56);
+        var gid = "ticketg" + def.key + (suffix || "");
+        var body = "M6 5 h44 a4 4 0 0 1 4 4 v4.5 a5.5 5.5 0 0 0 0 11 V29 a4 4 0 0 1 -4 4 H6 a4 4 0 0 1 -4 -4 v-4.5 a5.5 5.5 0 0 0 0 -11 V9 a4 4 0 0 1 4 -4 Z";
+        if (def.key === "5") {
+          return '<svg width="' + width + '" height="' + height + '" viewBox="0 0 56 38" aria-hidden="true">' +
+            '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="1" y2="1">' +
+            '<stop offset="0" stop-color="#ff6b81"/><stop offset="0.28" stop-color="#ffa94d"/><stop offset="0.52" stop-color="#ffe066"/><stop offset="0.76" stop-color="#8ce99a"/><stop offset="1" stop-color="#66d9e8"/>' +
+            "</linearGradient></defs>" +
+            '<path d="' + body + '" fill="url(#' + gid + ')" stroke="#b97e0e" stroke-width="1.6"/>' +
+            '<line x1="41" y1="8" x2="41" y2="30" stroke="#ffffff" stroke-width="1.6" stroke-dasharray="3 3" opacity="0.9"/>' +
+            '<text x="21" y="24" text-anchor="middle" font-size="14" font-weight="800" fill="#ffffff" stroke="#9a6a00" stroke-width="0.7" paint-order="stroke">⭐︎5</text>' +
+            "</svg>";
+        }
+        return '<svg width="' + width + '" height="' + height + '" viewBox="0 0 56 38" aria-hidden="true">' +
+          '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="1" y2="1">' +
+          '<stop offset="0" stop-color="#ffffff"/><stop offset="0.3" stop-color="#b9e6f2"/><stop offset="0.55" stop-color="#6fb9d6"/><stop offset="0.8" stop-color="#eafcff"/><stop offset="1" stop-color="#8fd0e4"/>' +
+          "</linearGradient></defs>" +
+          '<path d="' + body + '" fill="url(#' + gid + ')" stroke="#14748f" stroke-width="1.6"/>' +
+          '<path d="M8 12 L22 6 L17 17 Z" fill="#ffffff" opacity="0.55"/>' +
+          '<path d="M27 31 L39 25 L35 32 Z" fill="#ffffff" opacity="0.3"/>' +
+          '<line x1="45" y1="8" x2="45" y2="30" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="3 3" opacity="0.85"/>' +
+          '<text x="22.5" y="21.5" text-anchor="middle" font-size="6.4" font-weight="800" fill="#0e5a73" letter-spacing="0">legendary</text>' +
+          "</svg>";
+      }
+      /* チケットの行：左=アイコン、中央=名前＋説明（＋半額タグ・所持数）、右=価格エリア。
+         消費アイテムなので「所持中／コンプリート」で購入不可にはならず、常に購入できる */
+      function coinShopTicketRow(def) {
+        var count = ticketOwnedCount(def);
+        var coins = save.coins || 0;
+        var half = ticketHalfAvailable(def);
+        var price = half ? Math.ceil(def.price / 2) : def.price;
+        var short = coins < price;
+        var row = document.createElement(short ? "div" : "button");
+        row.className = "coin-row";
+        var priceHTML = half
+          ? '<span class="cr-price">' + coinSVG(18) + "<s>" + def.price + "</s>" + price + T("coinUnit") + "</span>"
+          : '<span class="cr-price">' + coinSVG(18) + price + T("coinUnit") + "</span>";
+        var right = priceHTML +
+          (short
+            ? '<span class="cr-state short">' + T("shopShort", price - coins) + "</span>"
+            : '<span class="cr-state">' + T("shopTap") + "</span>");
+        row.innerHTML =
+          '<span class="cr-icon">' + ticketIconSVG(def, "row") + "</span>" +
+          '<span class="cr-main"><span class="cr-name" style="display:block;">' + defName(def) + "</span>" +
+          '<span class="cr-desc" style="display:block;">' + defDesc(def) + (half ? '<span class="cr-half-tag">' + T("ticketHalfTag") + "</span>" : "") + "</span>" +
+          '<span class="cr-owned" style="display:block;">' + T("ticketOwned", count) + "</span></span>" +
+          '<span class="cr-right">' + right + "</span>";
+        if (row.tagName === "BUTTON") {
+          row.type = "button";
+          row.addEventListener("click", function () { openTicketConfirm(def); });
+        }
+        return row;
+      }
       /* 進化ライン（男女）ごとに1枠だけ表示する。その枠には「次に交換できる段階」の
          バッジだけを出し、それ以降の段階は見せない。交換すると同じ枠の中身が
          次の段階のバッジに入れ替わる。最終段階まで交換済みなら、最終バッジを
          コンプリート表示にする */
       function renderCoinShop() {
         renderCoinCounts();
+        if (ensureTicketWeek()) persist(); // 週が切り替わっていたら半額フラグのリセットを保存する
         if (!coinShopList) return;
         coinShopList.innerHTML = "";
         ["m", "f"].forEach(function (line) {
           var row = coinShopLineRow(line);
           if (row) coinShopList.appendChild(row);
+        });
+        /* レア度確定チケット：進化バッジの下・着せ替えの上に並べる */
+        TICKET_DEFS.forEach(function (def) {
+          coinShopList.appendChild(coinShopTicketRow(def));
         });
         /* 買い切りの着せ替え商品（背景・箱スキン）：進化バッジの下に同じ1列リスト形式で並べる。
            購入済みは「所持中」表示にして再購入できない */
@@ -7600,6 +7967,7 @@
       var shopConfirmCancelBtn = document.getElementById("shop-confirm-cancel");
       var pendingShopDef = null;
       var pendingCosme = null; // { kind: "bg"|"skin", def, bought: bool }
+      var pendingTicket = null; // { def, price, half, bought: bool }
       function resetShopConfirmView() {
         shopConfirmTitle.textContent = T("confirmBadgeTitle");
         shopConfirmOkBtn.textContent = T("confirmOk");
@@ -7608,6 +7976,7 @@
       function openShopConfirm(def) {
         pendingShopDef = def;
         pendingCosme = null;
+        pendingTicket = null;
         resetShopConfirmView();
         shopConfirmBadge.innerHTML = specialBadgeHTML(def, 110);
         var prev = shopPrevDef(def);
@@ -7623,6 +7992,7 @@
          確認画面と購入完了画面の両方に必ず出す */
       function openCosmeConfirm(kind, def) {
         pendingShopDef = null;
+        pendingTicket = null;
         pendingCosme = { kind: kind, def: def, bought: false };
         resetShopConfirmView();
         shopConfirmTitle.textContent = T("confirmItemTitle");
@@ -7651,9 +8021,50 @@
         shopConfirmOkBtn.textContent = T("close");
         shopConfirmCancelBtn.style.display = "none";
       }
+      /* チケットの交換確認：価格は開いた時点の価格（週初回なら半額）で固定し、
+         確認モーダルにもその価格を表示する。着せ替え専用の案内は出さない */
+      function openTicketConfirm(def) {
+        pendingShopDef = null;
+        pendingCosme = null;
+        if (ensureTicketWeek()) persist();
+        var half = ticketHalfAvailable(def);
+        var price = half ? Math.ceil(def.price / 2) : def.price;
+        pendingTicket = { def: def, price: price, half: half, bought: false };
+        resetShopConfirmView();
+        shopConfirmTitle.textContent = T("confirmTicketTitle");
+        shopConfirmBadge.innerHTML = ticketIconSVG(def, "cf", 104);
+        shopConfirmLines.innerHTML = T("confirmBadgeLines", defName(def), price, save.coins || 0, (save.coins || 0) - price);
+        shopConfirmOverlay.classList.add("open");
+      }
+      /* チケットの購入：コインを引いて所持数+1。半額で買った場合はその種類の今週の半額を使い切る */
+      function buyTicket(pt) {
+        if (!pt || !pt.def) return false;
+        if ((save.coins || 0) < pt.price) return false;
+        ensureTicketWeek();
+        save.coins -= pt.price;
+        if (pt.def.key === "5") {
+          save.tickets5 = (save.tickets5 || 0) + 1;
+          if (pt.half) save.ticketHalf5 = true;
+        } else {
+          save.ticketsL = (save.ticketsL || 0) + 1;
+          if (pt.half) save.ticketHalfL = true;
+        }
+        persist();
+        renderCoinCounts();
+        renderCoinShop();
+        return true;
+      }
+      /* チケットの購入完了表示：同じモーダルを完了画面に切り替える（シンプルな文面） */
+      function showTicketBought(pt) {
+        shopConfirmTitle.textContent = T("boughtTitle");
+        shopConfirmLines.innerHTML = T("ticketBoughtLines", defName(pt.def), ticketOwnedCount(pt.def));
+        shopConfirmOkBtn.textContent = T("close");
+        shopConfirmCancelBtn.style.display = "none";
+      }
       function closeShopConfirm() {
         pendingShopDef = null;
         pendingCosme = null;
+        pendingTicket = null;
         shopConfirmOverlay.classList.remove("open");
       }
       function buyShopBadge(def) {
@@ -7691,6 +8102,17 @@
         showSpecialCelebration(def);
       }
       document.getElementById("shop-confirm-ok").addEventListener("click", function () {
+        if (pendingTicket) {
+          if (pendingTicket.bought) { closeShopConfirm(); return; } // 完了画面の「とじる」
+          var pt = pendingTicket;
+          if (buyTicket(pt)) {
+            pt.bought = true;
+            showTicketBought(pt);
+          } else {
+            closeShopConfirm();
+          }
+          return;
+        }
         if (pendingCosme) {
           if (pendingCosme.bought) { closeShopConfirm(); return; } // 完了画面の「とじる」
           var pc = pendingCosme;
