@@ -5,10 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="data:," />
-    <link rel="apple-touch-icon" href="icon-180.png" />
-    <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
-    <link rel="manifest" href="manifest.webmanifest" />
-    <meta name="apple-mobile-web-app-title" content="4次元箱ティッシュ" />
     <title>4次元箱ティッシュ</title>
     <meta name="description" content="ティッシュを引き抜くだけの無料ブラウザゲーム『4次元箱ティッシュ』。全99種の奇想天外なアイテムを集めるコレクションゲーム。曜日限定の宝剣やレジェンダリー、コインショップや着せ替えも楽しめる、だらだら遊べるゆるゲーです。" />
     <link rel="canonical" href="https://game-makeai6.github.io/4d-tissue-game/" />
@@ -119,6 +115,7 @@
         display: inline-flex; align-items: center; gap: 4px;
         font-weight: 800; font-size: 0.95rem; color: var(--ink-soft);
         padding: 8px 12px 8px 6px; border-radius: 999px;
+        white-space: nowrap; flex-shrink: 0;
       }
       .back-btn:active { background: var(--pink-soft); }
       .top-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; row-gap: 6px; }
@@ -665,22 +662,22 @@
         display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
         box-sizing: border-box;
         background: var(--pink); color: #fff;
-        border-radius: 14px; padding: 6px 11px;
+        border-radius: 14px; padding: 4px 8px;
         /* 外形サイズは全状態（残り回数あり／使い切り／disabled等）で完全に同一に固定する */
-        width: 158px; min-width: 158px; max-width: 158px;
-        height: 46px; min-height: 46px; max-height: 46px;
+        width: 124px; min-width: 124px; max-width: 124px;
+        height: 38px; min-height: 38px; max-height: 38px;
         font-weight: 800;
         box-shadow: 0 4px 0 var(--pink-deep), var(--shadow);
         transition: transform 0.08s ease;
       }
       .refill-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--pink-deep), var(--shadow); }
-      .refill-btn .refill-label { font-size: 0.92rem; line-height: 1.25; text-align: center; letter-spacing: 0.08em; }
-      .refill-btn .refill-count { font-size: 0.68rem; opacity: 0.92; line-height: 1.3; text-align: center; }
+      .refill-btn .refill-label { font-size: 0.80rem; line-height: 1.2; text-align: center; letter-spacing: 0.08em; }
+      .refill-btn .refill-count { font-size: 0.60rem; opacity: 0.92; line-height: 1.25; text-align: center; }
       /* 使い切り時：「全回復」の文字を消し、メッセージをちょうど2行で表示する。
-         フォントサイズ・line-height は通常状態と揃え、2行でも高さ46pxの中に中央揃えで収める。
+         フォントサイズ・line-height は通常状態と揃え、2行でも高さ38pxの中に中央揃えで収める。
          padding は通常状態と統一し、外形サイズは固定のまま */
       .refill-btn.exhausted .refill-label { display: none; }
-      .refill-btn.exhausted .refill-count { white-space: normal; font-size: 0.68rem; line-height: 1.3; }
+      .refill-btn.exhausted .refill-count { white-space: normal; font-size: 0.60rem; line-height: 1.25; }
       html[lang="en"] .refill-btn.exhausted .refill-count { font-size: 0.5rem; letter-spacing: 0; }
       .refill-btn:disabled {
         background: var(--card); color: var(--ink-soft);
@@ -6773,11 +6770,11 @@
         src.connect(f); f.connect(g); g.connect(sfxMaster);
         src.start(t); src.stop(t + 0.22);
       }
-      /* ボタンタップ時の汎用クリック音：短く柔らかいポップ音 */
+      /* ボタンタップ時の汎用クリック音：短く高いビープ音（ピッ） */
       function playUiClick() {
         if (!sfxIsOn() || !sfxEnsureCtx()) return;
         var t = sfxCtx.currentTime + 0.01;
-        sfxTone(720, 520, t, 0.07, 0.10, "triangle");
+        sfxTone(1500, 1400, t, 0.06, 0.08, "sine");
       }
       /* ボタンとして判定のある要素をタップしたらクリック音を鳴らす（委譲で将来のボタンも対象）。
          ただし引き抜き操作・連打ミッション・効果音トグル・お知らせ内バナー・入力要素は対象外。 */
@@ -6988,9 +6985,9 @@
         var b = currentBoxDef();
         return b.type === "normal" ? save.stock > 0 : ticketCountOf(b) > 0;
       }
-      /* 専用箱の抽選：そのレア度の全アイテムから均等（曜日制限は適用しない） */
+      /* 専用箱の抽選：そのレア度のアイテムから均等。曜日限定アイテムは通常箱と同じく当該曜日のみプールに入る */
       function rollBoxNext(rarity) {
-        var pool = TISSUES.filter(function (t) { return t.rarity === rarity; });
+        var pool = TISSUES.filter(function (t) { return t.rarity === rarity && isAvailableToday(t); });
         return { rarity: rarity, id: pool[Math.floor(Math.random() * pool.length)].id };
       }
       /* 現在の箱の「次の1枚」。ノーマル箱はセーブ側、専用箱は事前抽選の保持分を返す */
