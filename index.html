@@ -1369,6 +1369,8 @@
 
       /* ---------- 背景・箱スキンの変更専用画面 ---------- */
       .cosme-overlay { z-index: 70; }
+      /* スキン変更画面の見出しは文字数が多く既定サイズだと2行に折り返すので、少し小さくして必ず1行に収める */
+      #skin-edit-title { font-size: clamp(1rem, 4.8vw, 1.2rem); white-space: nowrap; }
       /* バッジ変更画面では、元のプロフィール画面内向けの区切り線を消してそのまま使う */
       .cosme-overlay .badge-pick-zone { margin-top: 4px; padding-top: 0; border-top: none; }
       .cosme-note { font-size: 0.8rem; color: var(--ink-soft); font-weight: 700; margin: 5px 0 0; line-height: 1.65; text-align: center; }
