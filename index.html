@@ -273,6 +273,39 @@
         background: #e5322d; border: 2.5px solid #fff;
         box-shadow: 0 1px 5px rgba(0, 0, 0, 0.35);
       }
+      /* ゲーム画面からタイトルに戻ったときだけ出る「+○○ XP」ポップ。
+         チップの真下に浮かぶ小さなピルで、パッと出て数秒で消える。
+         pointer-events: none でチップのタップ（報酬小窓）を邪魔しない */
+      .rank-xp-pop {
+        position: absolute; top: calc(100% + 8px); right: 2px; z-index: 30;
+        padding: 5px 14px; border-radius: 999px;
+        background: var(--pink-deep); color: #fff;
+        font-size: 0.98rem; font-weight: 800; letter-spacing: 0.04em; white-space: nowrap;
+        box-shadow: var(--shadow);
+        opacity: 0; transform: translateY(5px) scale(0.65);
+        pointer-events: none;
+      }
+      .rank-xp-pop.show {
+        opacity: 1; transform: translateY(0) scale(1);
+        transition: opacity 0.16s ease, transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+      }
+      .rank-xp-pop.hide {
+        opacity: 0; transform: translateY(-7px) scale(0.92);
+        transition: opacity 0.35s ease, transform 0.35s ease;
+      }
+      /* ランクアップの瞬間、ランク数字が少し弾む */
+      .rank-chip .rank-num { display: inline-block; }
+      @media (prefers-reduced-motion: no-preference) {
+        .rank-chip.rank-up .rank-num { animation: rank-num-pop 0.45s ease; }
+        @keyframes rank-num-pop {
+          0% { transform: scale(1); }
+          40% { transform: scale(1.5); }
+          100% { transform: scale(1); }
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .rank-xp-pop, .rank-xp-pop.show, .rank-xp-pop.hide { transition: none; }
+      }
       /* ---------- ランク報酬の小窓（モーダル） ---------- */
       .rank-sheet { text-align: left; }
       .rank-sheet h3 { text-align: center; }
@@ -290,7 +323,9 @@
       }
       .rank-row .rank-row-lv { flex: none; font-size: 0.78rem; color: var(--ink-soft); letter-spacing: 0.03em; min-width: 52px; }
       .rank-row .rank-row-icon { flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 48px; }
-      .rank-row .rank-row-icon .bg-swatch-muscle { width: 54px; height: 38px; border-radius: 8px; flex: none; }
+      .rank-row .rank-row-icon .bg-swatch-muscle,
+      .rank-row .rank-row-icon .bg-swatch-flower,
+      .rank-row .rank-row-icon .frame-swatch { width: 54px; height: 38px; border-radius: 8px; flex: none; }
       .rank-row .rank-row-icon .skin-swatch { border-radius: 8px; }
       .rank-row .rank-row-icon .skin-swatch svg { width: 62px; height: auto; display: block; }
       .rank-row .rank-row-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
@@ -1449,37 +1484,6 @@
       .badge-pick:disabled { cursor: default; }
       .badge-pick:disabled:active { transform: none; }
 
-      /* ---------- バッジ装備枠（最大3個）のタブと鍵表示 ---------- */
-      .badge-slot-tabs { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; }
-      .badge-slot-tab {
-        display: inline-flex; align-items: center; gap: 6px;
-        background: var(--bg); border: 2px solid var(--card-line); border-radius: 999px;
-        padding: 5px 12px; min-height: 44px;
-        font-weight: 800; font-size: 0.8rem; color: var(--ink);
-      }
-      .badge-slot-tab:active { transform: scale(0.96); }
-      .badge-slot-tab.active { border-color: var(--pink); background: var(--pink-soft); }
-      .badge-slot-tab.locked { color: var(--ink-soft); }
-      .badge-slot-tab .bst-empty { font-size: 0.72rem; font-weight: 800; color: var(--ink-soft); }
-      .badge-slot-help-btn {
-        width: 28px; height: 28px; border-radius: 50%; flex: none;
-        background: var(--card); border: 2px solid var(--card-line);
-        color: var(--ink-soft); font-weight: 800; font-size: 0.82rem; line-height: 1;
-        display: inline-flex; align-items: center; justify-content: center;
-      }
-      .badge-slot-help-btn:active { transform: scale(0.92); }
-      .badge-slot-locked {
-        display: flex; align-items: center; justify-content: center; gap: 8px;
-        font-weight: 800; color: var(--ink-soft); font-size: 0.9rem;
-        background: var(--bg); border: 2px dashed var(--card-line); border-radius: 16px;
-        padding: 20px 10px;
-      }
-      .badge-slot-locked .bsl-lock { font-size: 1.7rem; line-height: 1; }
-      .badge-slot-help-text {
-        font-size: 0.8rem; font-weight: 700; color: var(--ink-soft);
-        text-align: center; margin: 0; line-height: 1.65;
-      }
-
       /* ---------- プロフィール編集：バッジ／背景／箱スキンの行＋「変更」ボタン ---------- */
       .profile-rows {
         margin-top: 18px; padding-top: 14px; border-top: 2px dashed var(--card-line);
@@ -1809,6 +1813,46 @@
       }
       .profile-row-current .bg-swatch-muscle { width: 54px; height: 34px; border-radius: 9px; flex: none; }
 
+      /* ---------- 背景「花の背景」（プレイヤーランク65の報酬） ----------
+         ユーザーの参考写真（壁紙柄）をもとに作り直した花柄：一番後ろは
+         白地にして、丸っこい5枚花びらの花（大小混ざって散らばり、中心に
+         小さな点、ところどころに葉っぱと茎）をピンク・黄色・黄緑の3色で
+         透明度を上げて（薄く）重ねた、淡く明るい仕上がり。
+         320pxタイルに不規則に配置して敷く。明るい地なので文字は
+         濃いプラム系で読みやすく保ち、カード地は白にする
+         （ダークモードでもこの配色で固定する） */
+      body[data-bg="flower"] {
+        --bg: #ffffff;
+        --bg-dot: transparent;
+        --ink: #4a2c3a;
+        --ink-soft: #96707f;
+        --card: #ffffff;
+        --card-line: #f2c4d5;
+        --pink-deep: #d63a72;
+        --pink-soft: #ffe9f1;
+        --gold-deep: #b97e0e;
+        --crystal-deep: #14748f;
+        --shadow: 0 10px 24px rgba(190, 110, 140, 0.18);
+        --toast-bg: rgba(74, 44, 58, 0.92);
+        --toast-ink: #fff6f9;
+        background-color: #ffffff;
+        background-image:
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 320'%3E%3Cg opacity='0.50'%3E%3Ccircle cx='67.5' cy='57.6' r='14.1' fill='%23f78fb8'/%3E%3Ccircle cx='80.6' cy='72.3' r='14.1' fill='%23f78fb8'/%3E%3Ccircle cx='70.8' cy='89.3' r='14.1' fill='%23f78fb8'/%3E%3Ccircle cx='51.6' cy='85.2' r='14.1' fill='%23f78fb8'/%3E%3Ccircle cx='49.5' cy='65.6' r='14.1' fill='%23f78fb8'/%3E%3C/g%3E%3Ccircle cx='64.0' cy='74.0' r='5.9' fill='%23ffb703' opacity='.85'/%3E%3Cg opacity='0.55'%3E%3Ccircle cx='192.5' cy='39.1' r='9.6' fill='%23ffd94d'/%3E%3Ccircle cx='205.3' cy='43.3' r='9.6' fill='%23ffd94d'/%3E%3Ccircle cx='205.3' cy='56.7' r='9.6' fill='%23ffd94d'/%3E%3Ccircle cx='192.5' cy='60.9' r='9.6' fill='%23ffd94d'/%3E%3Ccircle cx='184.6' cy='50.0' r='9.6' fill='%23ffd94d'/%3E%3C/g%3E%3Ccircle cx='197.2' cy='53.7' r='2.2' fill='%23f78fb8' opacity='.85'/%3E%3Ccircle cx='192.2' cy='49.2' r='2.2' fill='%23f78fb8' opacity='.85'/%3E%3Ccircle cx='198.6' cy='47.1' r='2.2' fill='%23f78fb8' opacity='.85'/%3E%3Cg opacity='0.50'%3E%3Ccircle cx='278.2' cy='90.8' r='7.0' fill='%23b5d93d'/%3E%3Ccircle cx='282.2' cy='99.7' r='7.0' fill='%23b5d93d'/%3E%3Ccircle cx='274.9' cy='106.3' r='7.0' fill='%23b5d93d'/%3E%3Ccircle cx='266.4' cy='101.4' r='7.0' fill='%23b5d93d'/%3E%3Ccircle cx='268.4' cy='91.8' r='7.0' fill='%23b5d93d'/%3E%3C/g%3E%3Ccircle cx='274.0' cy='98.0' r='2.9' fill='%23ffb703' opacity='.85'/%3E%3Cg opacity='0.52'%3E%3Ccircle cx='135.6' cy='148.5' r='12.6' fill='%23ffd94d'/%3E%3Ccircle cx='139.9' cy='165.6' r='12.6' fill='%23ffd94d'/%3E%3Ccircle cx='125.0' cy='174.9' r='12.6' fill='%23ffd94d'/%3E%3Ccircle cx='111.5' cy='163.6' r='12.6' fill='%23ffd94d'/%3E%3Ccircle cx='118.1' cy='147.3' r='12.6' fill='%23ffd94d'/%3E%3C/g%3E%3Ccircle cx='126.0' cy='160.0' r='5.3' fill='%23f78fb8' opacity='.85'/%3E%3Cg opacity='0.50'%3E%3Ccircle cx='248.5' cy='181.1' r='9.2' fill='%23f78fb8'/%3E%3Ccircle cx='259.9' cy='187.2' r='9.2' fill='%23f78fb8'/%3E%3Ccircle cx='257.6' cy='199.9' r='9.2' fill='%23f78fb8'/%3E%3Ccircle cx='244.8' cy='201.7' r='9.2' fill='%23f78fb8'/%3E%3Ccircle cx='239.2' cy='190.1' r='9.2' fill='%23f78fb8'/%3E%3C/g%3E%3Ccircle cx='250.5' cy='195.7' r='2.1' fill='%23ffb703' opacity='.85'/%3E%3Ccircle cx='246.5' cy='190.6' r='2.1' fill='%23ffb703' opacity='.85'/%3E%3Ccircle cx='253.0' cy='189.7' r='2.1' fill='%23ffb703' opacity='.85'/%3E%3Cg opacity='0.50'%3E%3Ccircle cx='59.1' cy='213.6' r='8.5' fill='%23b5d93d'/%3E%3Ccircle cx='57.0' cy='225.3' r='8.5' fill='%23b5d93d'/%3E%3Ccircle cx='45.2' cy='226.9' r='8.5' fill='%23b5d93d'/%3E%3Ccircle cx='40.0' cy='216.2' r='8.5' fill='%23b5d93d'/%3E%3Ccircle cx='48.6' cy='208.0' r='8.5' fill='%23b5d93d'/%3E%3C/g%3E%3Ccircle cx='50.0' cy='218.0' r='3.6' fill='%23ffb703' opacity='.85'/%3E%3Cg opacity='0.52'%3E%3Ccircle cx='170.8' cy='247.1' r='6.3' fill='%23f78fb8'/%3E%3Ccircle cx='175.5' cy='254.5' r='6.3' fill='%23f78fb8'/%3E%3Ccircle cx='169.8' cy='261.3' r='6.3' fill='%23f78fb8'/%3E%3Ccircle cx='161.7' cy='258.0' r='6.3' fill='%23f78fb8'/%3E%3Ccircle cx='162.3' cy='249.2' r='6.3' fill='%23f78fb8'/%3E%3C/g%3E%3Ccircle cx='168.0' cy='254.0' r='2.6' fill='%23ffb703' opacity='.85'/%3E%3Cg opacity='0.55'%3E%3Ccircle cx='288.5' cy='279.9' r='5.9' fill='%23ffd94d'/%3E%3Ccircle cx='296.7' cy='280.8' r='5.9' fill='%23ffd94d'/%3E%3Ccircle cx='298.4' cy='288.9' r='5.9' fill='%23ffd94d'/%3E%3Ccircle cx='291.3' cy='293.0' r='5.9' fill='%23ffd94d'/%3E%3Ccircle cx='285.1' cy='287.5' r='5.9' fill='%23ffd94d'/%3E%3C/g%3E%3Ccircle cx='293.2' cy='288.1' r='1.4' fill='%23f78fb8' opacity='.85'/%3E%3Ccircle cx='289.6' cy='286.0' r='1.4' fill='%23f78fb8' opacity='.85'/%3E%3Ccircle cx='293.2' cy='283.9' r='1.4' fill='%23f78fb8' opacity='.85'/%3E%3Cg opacity='0.48'%3E%3Ccircle cx='28.1' cy='290.3' r='10.0' fill='%23f78fb8'/%3E%3Ccircle cx='37.8' cy='300.3' r='10.0' fill='%23f78fb8'/%3E%3Ccircle cx='31.2' cy='312.7' r='10.0' fill='%23f78fb8'/%3E%3Ccircle cx='17.5' cy='310.3' r='10.0' fill='%23f78fb8'/%3E%3Ccircle cx='15.5' cy='296.4' r='10.0' fill='%23f78fb8'/%3E%3C/g%3E%3Ccircle cx='26.0' cy='302.0' r='4.2' fill='%23ffb703' opacity='.85'/%3E%3Cg opacity='0.50'%3E%3Ccircle cx='96.5' cy='16.0' r='5.2' fill='%23b5d93d'/%3E%3Ccircle cx='103.2' cy='18.7' r='5.2' fill='%23b5d93d'/%3E%3Ccircle cx='102.7' cy='26.0' r='5.2' fill='%23b5d93d'/%3E%3Ccircle cx='95.7' cy='27.7' r='5.2' fill='%23b5d93d'/%3E%3Ccircle cx='91.9' cy='21.6' r='5.2' fill='%23b5d93d'/%3E%3C/g%3E%3Ccircle cx='98.0' cy='22.0' r='2.2' fill='%23ffb703' opacity='.85'/%3E%3Cg opacity='0.50'%3E%3Ccircle cx='327.2' cy='133.0' r='7.4' fill='%23f78fb8'/%3E%3Ccircle cx='327.0' cy='143.3' r='7.4' fill='%23f78fb8'/%3E%3Ccircle cx='317.1' cy='146.3' r='7.4' fill='%23f78fb8'/%3E%3Ccircle cx='311.2' cy='137.8' r='7.4' fill='%23f78fb8'/%3E%3Ccircle cx='317.4' cy='129.6' r='7.4' fill='%23f78fb8'/%3E%3C/g%3E%3Ccircle cx='320.0' cy='138.0' r='3.1' fill='%23ffb703' opacity='.85'/%3E%3Cg opacity='0.50'%3E%3Ccircle cx='7.2' cy='133.0' r='7.4' fill='%23f78fb8'/%3E%3Ccircle cx='7.0' cy='143.3' r='7.4' fill='%23f78fb8'/%3E%3Ccircle cx='-2.9' cy='146.3' r='7.4' fill='%23f78fb8'/%3E%3Ccircle cx='-8.8' cy='137.8' r='7.4' fill='%23f78fb8'/%3E%3Ccircle cx='-2.6' cy='129.6' r='7.4' fill='%23f78fb8'/%3E%3C/g%3E%3Ccircle cx='0.0' cy='138.0' r='3.1' fill='%23ffb703' opacity='.85'/%3E%3Cg transform='translate(222 128) rotate(18)'%3E%3Cpath d='M0 26 Q4 6 0 -24' fill='none' stroke='%23a9cf3d' stroke-width='2.4' stroke-linecap='round' opacity='.5'/%3E%3Cellipse cx='-6' cy='-16' rx='10' ry='4.4' fill='%23a9cf3d' opacity='.5' transform='rotate(-38 -6 -16)'/%3E%3Cellipse cx='7' cy='2' rx='9' ry='4' fill='%23a9cf3d' opacity='.45' transform='rotate(28 7 2)'/%3E%3C/g%3E%3Cg transform='translate(306 238) rotate(-24)'%3E%3Cpath d='M0 26 Q4 6 0 -24' fill='none' stroke='%23a9cf3d' stroke-width='2.4' stroke-linecap='round' opacity='.5'/%3E%3Cellipse cx='-6' cy='-16' rx='10' ry='4.4' fill='%23a9cf3d' opacity='.5' transform='rotate(-38 -6 -16)'/%3E%3Cellipse cx='7' cy='2' rx='9' ry='4' fill='%23a9cf3d' opacity='.45' transform='rotate(28 7 2)'/%3E%3C/g%3E%3Cellipse cx='152.0' cy='104.0' rx='9.0' ry='4.0' fill='%23a9cf3d' opacity='0.45' transform='rotate(24 152.0 104.0)'/%3E%3Cellipse cx='36.0' cy='148.0' rx='8.0' ry='3.5' fill='%23a9cf3d' opacity='0.45' transform='rotate(-42 36.0 148.0)'/%3E%3Cellipse cx='214.0' cy='292.0' rx='8.5' ry='3.7' fill='%23a9cf3d' opacity='0.40' transform='rotate(40 214.0 292.0)'/%3E%3C/svg%3E");
+        background-size: 320px 320px;
+        background-position: 50% 0;
+      }
+      /* 背景スウォッチ「花」（プロフィール行・変更画面・ランク報酬で共用。
+         小さな枠の中にお花が1つ見えるよう、本体より小さいタイルで敷く） */
+      .bg-swatch-flower {
+        background-color: #ffffff;
+        background-image:
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 320'%3E%3Cg opacity='0.50'%3E%3Ccircle cx='67.5' cy='57.6' r='14.1' fill='%23f78fb8'/%3E%3Ccircle cx='80.6' cy='72.3' r='14.1' fill='%23f78fb8'/%3E%3Ccircle cx='70.8' cy='89.3' r='14.1' fill='%23f78fb8'/%3E%3Ccircle cx='51.6' cy='85.2' r='14.1' fill='%23f78fb8'/%3E%3Ccircle cx='49.5' cy='65.6' r='14.1' fill='%23f78fb8'/%3E%3C/g%3E%3Ccircle cx='64.0' cy='74.0' r='5.9' fill='%23ffb703' opacity='.85'/%3E%3Cg opacity='0.55'%3E%3Ccircle cx='192.5' cy='39.1' r='9.6' fill='%23ffd94d'/%3E%3Ccircle cx='205.3' cy='43.3' r='9.6' fill='%23ffd94d'/%3E%3Ccircle cx='205.3' cy='56.7' r='9.6' fill='%23ffd94d'/%3E%3Ccircle cx='192.5' cy='60.9' r='9.6' fill='%23ffd94d'/%3E%3Ccircle cx='184.6' cy='50.0' r='9.6' fill='%23ffd94d'/%3E%3C/g%3E%3Ccircle cx='197.2' cy='53.7' r='2.2' fill='%23f78fb8' opacity='.85'/%3E%3Ccircle cx='192.2' cy='49.2' r='2.2' fill='%23f78fb8' opacity='.85'/%3E%3Ccircle cx='198.6' cy='47.1' r='2.2' fill='%23f78fb8' opacity='.85'/%3E%3Cg opacity='0.50'%3E%3Ccircle cx='278.2' cy='90.8' r='7.0' fill='%23b5d93d'/%3E%3Ccircle cx='282.2' cy='99.7' r='7.0' fill='%23b5d93d'/%3E%3Ccircle cx='274.9' cy='106.3' r='7.0' fill='%23b5d93d'/%3E%3Ccircle cx='266.4' cy='101.4' r='7.0' fill='%23b5d93d'/%3E%3Ccircle cx='268.4' cy='91.8' r='7.0' fill='%23b5d93d'/%3E%3C/g%3E%3Ccircle cx='274.0' cy='98.0' r='2.9' fill='%23ffb703' opacity='.85'/%3E%3Cg opacity='0.52'%3E%3Ccircle cx='135.6' cy='148.5' r='12.6' fill='%23ffd94d'/%3E%3Ccircle cx='139.9' cy='165.6' r='12.6' fill='%23ffd94d'/%3E%3Ccircle cx='125.0' cy='174.9' r='12.6' fill='%23ffd94d'/%3E%3Ccircle cx='111.5' cy='163.6' r='12.6' fill='%23ffd94d'/%3E%3Ccircle cx='118.1' cy='147.3' r='12.6' fill='%23ffd94d'/%3E%3C/g%3E%3Ccircle cx='126.0' cy='160.0' r='5.3' fill='%23f78fb8' opacity='.85'/%3E%3Cg opacity='0.50'%3E%3Ccircle cx='248.5' cy='181.1' r='9.2' fill='%23f78fb8'/%3E%3Ccircle cx='259.9' cy='187.2' r='9.2' fill='%23f78fb8'/%3E%3Ccircle cx='257.6' cy='199.9' r='9.2' fill='%23f78fb8'/%3E%3Ccircle cx='244.8' cy='201.7' r='9.2' fill='%23f78fb8'/%3E%3Ccircle cx='239.2' cy='190.1' r='9.2' fill='%23f78fb8'/%3E%3C/g%3E%3Ccircle cx='250.5' cy='195.7' r='2.1' fill='%23ffb703' opacity='.85'/%3E%3Ccircle cx='246.5' cy='190.6' r='2.1' fill='%23ffb703' opacity='.85'/%3E%3Ccircle cx='253.0' cy='189.7' r='2.1' fill='%23ffb703' opacity='.85'/%3E%3Cg opacity='0.50'%3E%3Ccircle cx='59.1' cy='213.6' r='8.5' fill='%23b5d93d'/%3E%3Ccircle cx='57.0' cy='225.3' r='8.5' fill='%23b5d93d'/%3E%3Ccircle cx='45.2' cy='226.9' r='8.5' fill='%23b5d93d'/%3E%3Ccircle cx='40.0' cy='216.2' r='8.5' fill='%23b5d93d'/%3E%3Ccircle cx='48.6' cy='208.0' r='8.5' fill='%23b5d93d'/%3E%3C/g%3E%3Ccircle cx='50.0' cy='218.0' r='3.6' fill='%23ffb703' opacity='.85'/%3E%3Cg opacity='0.52'%3E%3Ccircle cx='170.8' cy='247.1' r='6.3' fill='%23f78fb8'/%3E%3Ccircle cx='175.5' cy='254.5' r='6.3' fill='%23f78fb8'/%3E%3Ccircle cx='169.8' cy='261.3' r='6.3' fill='%23f78fb8'/%3E%3Ccircle cx='161.7' cy='258.0' r='6.3' fill='%23f78fb8'/%3E%3Ccircle cx='162.3' cy='249.2' r='6.3' fill='%23f78fb8'/%3E%3C/g%3E%3Ccircle cx='168.0' cy='254.0' r='2.6' fill='%23ffb703' opacity='.85'/%3E%3Cg opacity='0.55'%3E%3Ccircle cx='288.5' cy='279.9' r='5.9' fill='%23ffd94d'/%3E%3Ccircle cx='296.7' cy='280.8' r='5.9' fill='%23ffd94d'/%3E%3Ccircle cx='298.4' cy='288.9' r='5.9' fill='%23ffd94d'/%3E%3Ccircle cx='291.3' cy='293.0' r='5.9' fill='%23ffd94d'/%3E%3Ccircle cx='285.1' cy='287.5' r='5.9' fill='%23ffd94d'/%3E%3C/g%3E%3Ccircle cx='293.2' cy='288.1' r='1.4' fill='%23f78fb8' opacity='.85'/%3E%3Ccircle cx='289.6' cy='286.0' r='1.4' fill='%23f78fb8' opacity='.85'/%3E%3Ccircle cx='293.2' cy='283.9' r='1.4' fill='%23f78fb8' opacity='.85'/%3E%3Cg opacity='0.48'%3E%3Ccircle cx='28.1' cy='290.3' r='10.0' fill='%23f78fb8'/%3E%3Ccircle cx='37.8' cy='300.3' r='10.0' fill='%23f78fb8'/%3E%3Ccircle cx='31.2' cy='312.7' r='10.0' fill='%23f78fb8'/%3E%3Ccircle cx='17.5' cy='310.3' r='10.0' fill='%23f78fb8'/%3E%3Ccircle cx='15.5' cy='296.4' r='10.0' fill='%23f78fb8'/%3E%3C/g%3E%3Ccircle cx='26.0' cy='302.0' r='4.2' fill='%23ffb703' opacity='.85'/%3E%3Cg opacity='0.50'%3E%3Ccircle cx='96.5' cy='16.0' r='5.2' fill='%23b5d93d'/%3E%3Ccircle cx='103.2' cy='18.7' r='5.2' fill='%23b5d93d'/%3E%3Ccircle cx='102.7' cy='26.0' r='5.2' fill='%23b5d93d'/%3E%3Ccircle cx='95.7' cy='27.7' r='5.2' fill='%23b5d93d'/%3E%3Ccircle cx='91.9' cy='21.6' r='5.2' fill='%23b5d93d'/%3E%3C/g%3E%3Ccircle cx='98.0' cy='22.0' r='2.2' fill='%23ffb703' opacity='.85'/%3E%3Cg opacity='0.50'%3E%3Ccircle cx='327.2' cy='133.0' r='7.4' fill='%23f78fb8'/%3E%3Ccircle cx='327.0' cy='143.3' r='7.4' fill='%23f78fb8'/%3E%3Ccircle cx='317.1' cy='146.3' r='7.4' fill='%23f78fb8'/%3E%3Ccircle cx='311.2' cy='137.8' r='7.4' fill='%23f78fb8'/%3E%3Ccircle cx='317.4' cy='129.6' r='7.4' fill='%23f78fb8'/%3E%3C/g%3E%3Ccircle cx='320.0' cy='138.0' r='3.1' fill='%23ffb703' opacity='.85'/%3E%3Cg opacity='0.50'%3E%3Ccircle cx='7.2' cy='133.0' r='7.4' fill='%23f78fb8'/%3E%3Ccircle cx='7.0' cy='143.3' r='7.4' fill='%23f78fb8'/%3E%3Ccircle cx='-2.9' cy='146.3' r='7.4' fill='%23f78fb8'/%3E%3Ccircle cx='-8.8' cy='137.8' r='7.4' fill='%23f78fb8'/%3E%3Ccircle cx='-2.6' cy='129.6' r='7.4' fill='%23f78fb8'/%3E%3C/g%3E%3Ccircle cx='0.0' cy='138.0' r='3.1' fill='%23ffb703' opacity='.85'/%3E%3Cg transform='translate(222 128) rotate(18)'%3E%3Cpath d='M0 26 Q4 6 0 -24' fill='none' stroke='%23a9cf3d' stroke-width='2.4' stroke-linecap='round' opacity='.5'/%3E%3Cellipse cx='-6' cy='-16' rx='10' ry='4.4' fill='%23a9cf3d' opacity='.5' transform='rotate(-38 -6 -16)'/%3E%3Cellipse cx='7' cy='2' rx='9' ry='4' fill='%23a9cf3d' opacity='.45' transform='rotate(28 7 2)'/%3E%3C/g%3E%3Cg transform='translate(306 238) rotate(-24)'%3E%3Cpath d='M0 26 Q4 6 0 -24' fill='none' stroke='%23a9cf3d' stroke-width='2.4' stroke-linecap='round' opacity='.5'/%3E%3Cellipse cx='-6' cy='-16' rx='10' ry='4.4' fill='%23a9cf3d' opacity='.5' transform='rotate(-38 -6 -16)'/%3E%3Cellipse cx='7' cy='2' rx='9' ry='4' fill='%23a9cf3d' opacity='.45' transform='rotate(28 7 2)'/%3E%3C/g%3E%3Cellipse cx='152.0' cy='104.0' rx='9.0' ry='4.0' fill='%23a9cf3d' opacity='0.45' transform='rotate(24 152.0 104.0)'/%3E%3Cellipse cx='36.0' cy='148.0' rx='8.0' ry='3.5' fill='%23a9cf3d' opacity='0.45' transform='rotate(-42 36.0 148.0)'/%3E%3Cellipse cx='214.0' cy='292.0' rx='8.5' ry='3.7' fill='%23a9cf3d' opacity='0.40' transform='rotate(40 214.0 292.0)'/%3E%3C/svg%3E");
+        background-size: 118px 118px;
+        background-position: center;
+        border: 1px solid #eec3d2;
+      }
+      .profile-row-current .bg-swatch-flower { width: 54px; height: 34px; border-radius: 9px; flex: none; }
+
 
       /* ---------- 箱スキン「もこもこの扉」 ----------
          質感表現はシンプルに割り切る：模様は白地に柔らかいクリーム状の
@@ -1982,6 +2026,26 @@
          （汎用の楕円・丸の一律塗りルールの対象にしない） */
       .muscle-deco { display: none; }
       body[data-skin="muscle"] .muscle-deco { display: block; }
+
+      /* ---------- 箱スキン「お花のティッシュ箱」（プレイヤーランク85の報酬） ----------
+         淡いクリーム色の地に、ピンク・黄色・黄緑の花びらと小花を満遍なく
+         敷き詰めた柄（body 直下の隠しSVG定義 #flower-petals）を本体とふたに敷く。
+         明るい地で白文字が消えないよう、箱の文字は濃いピンクにする。
+         柄はパターン側で完結させ、文字（引き抜く！／4次元箱／ラベル）の
+         位置・大きさは他スキンと完全に同じにする */
+      body[data-skin="flower"] .skin-body { fill: url("#flower-petals"); stroke: #c96a8b; stroke-width: 2.4; }
+      body[data-skin="flower"] .skin-lid { fill: url("#flower-petals"); stroke: #c96a8b; stroke-width: 2.4; }
+      /* タイトル画面の箱は viewBox の座標系が小さい分、線の太さを座標に合わせて調整する */
+      body[data-skin="flower"] .title-box-art .skin-body,
+      body[data-skin="flower"] .title-box-art .skin-lid { stroke-width: 1.4; }
+      body[data-skin="flower"] .skin-slot { fill: #a34a68; }
+      /* ゲーム画面の箱：取り出し口内側の楕円・飾りの丸は花の色味に合わせ、
+         文字は明るい地でも読める濃いピンクにする */
+      body[data-skin="flower"] .box-svg ellipse:not(.skin-slot) { fill: #e79bb8; }
+      body[data-skin="flower"] .box-svg > circle { fill: #f6c453; }
+      body[data-skin="flower"] .box-svg text { fill: #a02c55; }
+      body[data-skin="flower"] .box-svg text + text { fill: #c25e83; }
+      body[data-skin="flower"] .title-box-art text { fill: #a02c55; }
 
       /* ---------- 背景「濃い青の背景」「黄緑の背景」「オレンジの背景」「白い背景」（色違いのデフォルト） ----------
          デフォルト背景（点々模様）の地の色違い。模様は本体の body ルールが
@@ -2165,6 +2229,54 @@
         margin-top: 12px; font-weight: 800; color: var(--pink-deep);
         background: var(--pink-soft); border-radius: 12px; padding: 10px 12px; font-size: 0.92rem;
       }
+
+      /* ---------- ランキング枠「成金のランキング枠」（プレイヤーランク95の報酬） ----------
+         ランキングの行全体をヒョウ柄にし、行の文字は金の文字＋太めの
+         濃茶アウトライン（text-shadow の8方向重ね）で読みやすくする。
+         .me のピンク地より後に書いて、自分の行でもヒョウ柄が勝つようにする */
+      .rank-row.frame-nouveau {
+        background-color: #e9b949;
+        background-image:
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 90'%3E%3Crect width='120' height='90' fill='%23e9b949'/%3E%3Cg fill='%233a2408'%3E%3Cellipse cx='18' cy='16' rx='10' ry='6' transform='rotate(-24 18 16)'/%3E%3Cellipse cx='52' cy='10' rx='7' ry='4.5' transform='rotate(18 52 10)'/%3E%3Cellipse cx='88' cy='20' rx='11' ry='6.5' transform='rotate(-12 88 20)'/%3E%3Cellipse cx='30' cy='48' rx='9' ry='5.5' transform='rotate(30 30 48)'/%3E%3Cellipse cx='66' cy='44' rx='12' ry='7' transform='rotate(-28 66 44)'/%3E%3Cellipse cx='102' cy='52' rx='8' ry='5' transform='rotate(14 102 52)'/%3E%3Cellipse cx='12' cy='78' rx='8' ry='5' transform='rotate(-18 12 78)'/%3E%3Cellipse cx='48' cy='76' rx='10' ry='6' transform='rotate(22 48 76)'/%3E%3Cellipse cx='86' cy='80' rx='9' ry='5.5' transform='rotate(-30 86 80)'/%3E%3Cellipse cx='114' cy='84' rx='7' ry='4.5'/%3E%3C/g%3E%3Cg fill='%23f7d774' opacity='.5'%3E%3Cellipse cx='38' cy='30' rx='6' ry='3.6' transform='rotate(16 38 30)'/%3E%3Cellipse cx='80' cy='62' rx='6.5' ry='4' transform='rotate(-20 80 62)'/%3E%3Cellipse cx='108' cy='6' rx='5.5' ry='3.4'/%3E%3C/g%3E%3C/svg%3E");
+        background-size: 120px 90px;
+        border-color: #8a5a12;
+      }
+      .rank-row.frame-nouveau .rank-num,
+      .rank-row.frame-nouveau .rank-name,
+      .rank-row.frame-nouveau .rank-rate,
+      .rank-row.frame-nouveau .rank-count {
+        color: #ffe98a;
+        text-shadow:
+          -2px 0 0 #2e1c02, 2px 0 0 #2e1c02, 0 -2px 0 #2e1c02, 0 2px 0 #2e1c02,
+          -1.5px -1.5px 0 #2e1c02, 1.5px -1.5px 0 #2e1c02, -1.5px 1.5px 0 #2e1c02, 1.5px 1.5px 0 #2e1c02;
+      }
+
+      /* ---------- ランキング枠のスウォッチ（プロフィール行・変更画面・ランク報酬で共用） ---------- */
+      .frame-swatch {
+        display: inline-flex; align-items: center; justify-content: center; overflow: hidden;
+      }
+      .frame-swatch .frame-swatch-text { font-weight: 800; font-size: 0.72rem; line-height: 1; }
+      .frame-swatch-default {
+        background-color: var(--bg);
+        background-image: radial-gradient(var(--bg-dot) 2px, transparent 2.3px);
+        background-size: 13px 13px;
+        border: 1px solid var(--card-line);
+        color: var(--ink);
+      }
+      .frame-swatch-nouveau {
+        background-color: #e9b949;
+        background-image:
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 90'%3E%3Crect width='120' height='90' fill='%23e9b949'/%3E%3Cg fill='%233a2408'%3E%3Cellipse cx='18' cy='16' rx='10' ry='6' transform='rotate(-24 18 16)'/%3E%3Cellipse cx='52' cy='10' rx='7' ry='4.5' transform='rotate(18 52 10)'/%3E%3Cellipse cx='88' cy='20' rx='11' ry='6.5' transform='rotate(-12 88 20)'/%3E%3Cellipse cx='30' cy='48' rx='9' ry='5.5' transform='rotate(30 30 48)'/%3E%3Cellipse cx='66' cy='44' rx='12' ry='7' transform='rotate(-28 66 44)'/%3E%3Cellipse cx='102' cy='52' rx='8' ry='5' transform='rotate(14 102 52)'/%3E%3Cellipse cx='12' cy='78' rx='8' ry='5' transform='rotate(-18 12 78)'/%3E%3Cellipse cx='48' cy='76' rx='10' ry='6' transform='rotate(22 48 76)'/%3E%3Cellipse cx='86' cy='80' rx='9' ry='5.5' transform='rotate(-30 86 80)'/%3E%3Cellipse cx='114' cy='84' rx='7' ry='4.5'/%3E%3C/g%3E%3Cg fill='%23f7d774' opacity='.5'%3E%3Cellipse cx='38' cy='30' rx='6' ry='3.6' transform='rotate(16 38 30)'/%3E%3Cellipse cx='80' cy='62' rx='6.5' ry='4' transform='rotate(-20 80 62)'/%3E%3Cellipse cx='108' cy='6' rx='5.5' ry='3.4'/%3E%3C/g%3E%3C/svg%3E");
+        background-size: 60px 45px;
+        border: 1px solid #8a5a12;
+      }
+      .frame-swatch-nouveau .frame-swatch-text {
+        color: #ffe98a;
+        text-shadow:
+          -1.3px 0 0 #2e1c02, 1.3px 0 0 #2e1c02, 0 -1.3px 0 #2e1c02, 0 1.3px 0 #2e1c02,
+          -1px -1px 0 #2e1c02, 1px -1px 0 #2e1c02, -1px 1px 0 #2e1c02, 1px 1px 0 #2e1c02;
+      }
+      .profile-row-current .frame-swatch { width: 54px; height: 34px; border-radius: 9px; flex: none; }
 
       /* ---------- お知らせモーダル ---------- */
       .notice-empty {
@@ -2647,6 +2759,47 @@
             <path d="M92 44 q6 -9 12 0 q6 -9 12 0" />
           </g>
         </pattern>
+        <!-- 箱スキン「お花のティッシュ箱」用の塗り定義（淡いクリーム色の地に、
+             ピンク・黄色・黄緑の花びらと小さな5枚花を満遍なく敷き詰めた柄。
+             花びらは1枚ずつ角度を変えて散らし、小花はタイル内に3つ置く）。
+             body[data-skin="flower"] のとき CSS の fill: url(...) から参照される -->
+        <linearGradient id="flower-skin-grad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#fff8ee" />
+          <stop offset="1" stop-color="#ffedf3" />
+        </linearGradient>
+        <pattern id="flower-petals" width="120" height="84" patternUnits="userSpaceOnUse">
+          <rect width="120" height="84" fill="url(#flower-skin-grad)" />
+          <g>
+            <path d="M0 -9 C5.5 -5 5.5 5 0 10 C-5.5 5 -5.5 -5 0 -9 Z" transform="translate(14 12) rotate(24)" fill="#f78fb8" opacity="0.85" />
+            <path d="M0 -9 C5.5 -5 5.5 5 0 10 C-5.5 5 -5.5 -5 0 -9 Z" transform="translate(52 6) rotate(-32)" fill="#ffd94d" opacity="0.9" />
+            <path d="M0 -9 C5.5 -5 5.5 5 0 10 C-5.5 5 -5.5 -5 0 -9 Z" transform="translate(96 14) rotate(58)" fill="#b5d93d" opacity="0.85" />
+            <path d="M0 -9 C5.5 -5 5.5 5 0 10 C-5.5 5 -5.5 -5 0 -9 Z" transform="translate(114 44) rotate(-12)" fill="#f78fb8" opacity="0.85" />
+            <path d="M0 -9 C5.5 -5 5.5 5 0 10 C-5.5 5 -5.5 -5 0 -9 Z" transform="translate(34 44) rotate(140)" fill="#b5d93d" opacity="0.8" />
+            <path d="M0 -9 C5.5 -5 5.5 5 0 10 C-5.5 5 -5.5 -5 0 -9 Z" transform="translate(74 34) rotate(96)" fill="#f78fb8" opacity="0.8" />
+            <path d="M0 -9 C5.5 -5 5.5 5 0 10 C-5.5 5 -5.5 -5 0 -9 Z" transform="translate(8 66) rotate(-64)" fill="#ffd94d" opacity="0.9" />
+            <path d="M0 -9 C5.5 -5 5.5 5 0 10 C-5.5 5 -5.5 -5 0 -9 Z" transform="translate(58 70) rotate(18)" fill="#f78fb8" opacity="0.85" />
+            <path d="M0 -9 C5.5 -5 5.5 5 0 10 C-5.5 5 -5.5 -5 0 -9 Z" transform="translate(102 74) rotate(-104)" fill="#ffd94d" opacity="0.9" />
+            <path d="M0 -9 C5.5 -5 5.5 5 0 10 C-5.5 5 -5.5 -5 0 -9 Z" transform="translate(28 82) rotate(76)" fill="#b5d93d" opacity="0.8" />
+          </g>
+          <g transform="translate(84 58) scale(0.62)">
+            <g fill="#f78fb8">
+              <ellipse cx="0" cy="-9" rx="5" ry="9.5" /><ellipse cx="0" cy="-9" rx="5" ry="9.5" transform="rotate(72)" /><ellipse cx="0" cy="-9" rx="5" ry="9.5" transform="rotate(144)" /><ellipse cx="0" cy="-9" rx="5" ry="9.5" transform="rotate(216)" /><ellipse cx="0" cy="-9" rx="5" ry="9.5" transform="rotate(288)" />
+            </g>
+            <circle r="4.4" fill="#ffb703" />
+          </g>
+          <g transform="translate(44 26) scale(0.55)">
+            <g fill="#ffd94d">
+              <ellipse cx="0" cy="-9" rx="5" ry="9.5" /><ellipse cx="0" cy="-9" rx="5" ry="9.5" transform="rotate(72)" /><ellipse cx="0" cy="-9" rx="5" ry="9.5" transform="rotate(144)" /><ellipse cx="0" cy="-9" rx="5" ry="9.5" transform="rotate(216)" /><ellipse cx="0" cy="-9" rx="5" ry="9.5" transform="rotate(288)" />
+            </g>
+            <circle r="4.4" fill="#f08c00" />
+          </g>
+          <g transform="translate(112 84) scale(0.5)">
+            <g fill="#b5d93d">
+              <ellipse cx="0" cy="-9" rx="5" ry="9.5" /><ellipse cx="0" cy="-9" rx="5" ry="9.5" transform="rotate(72)" /><ellipse cx="0" cy="-9" rx="5" ry="9.5" transform="rotate(144)" /><ellipse cx="0" cy="-9" rx="5" ry="9.5" transform="rotate(216)" /><ellipse cx="0" cy="-9" rx="5" ry="9.5" transform="rotate(288)" />
+            </g>
+            <circle r="4.4" fill="#7cb342" />
+          </g>
+        </pattern>
       </defs>
     </svg>
     <div class="app">
@@ -2665,6 +2818,7 @@
             <span class="rank-chip-label">RANK <span class="rank-num" id="rank-num">1</span></span>
             <span class="rank-bar"><span class="rank-bar-fill" id="rank-bar-fill" style="width:0%"></span></span>
             <span class="rank-dot" id="rank-dot" style="display:none"></span>
+            <span class="rank-xp-pop" id="rank-xp-pop" aria-hidden="true"></span>
           </button>
           <div class="title-badge title-badge-spacer" aria-hidden="true">&nbsp;</div>
         </div>
@@ -3144,6 +3298,13 @@
             </div>
             <button class="profile-change-btn" id="btn-edit-skin" type="button" data-i18n="change">変更</button>
           </div>
+          <div class="profile-row">
+            <div class="profile-row-main">
+              <div class="profile-row-label" data-i18n="profileFrame">🏆 ランキング枠</div>
+              <div class="profile-row-current" id="profile-frame-preview"></div>
+            </div>
+            <button class="profile-change-btn" id="btn-edit-frame" type="button" data-i18n="change">変更</button>
+          </div>
         </div>
         <button class="close-btn" id="name-save" type="button">この名前ではじめる</button>
         <button class="name-cancel" id="name-cancel" type="button" style="display:none;" data-i18n="cancel">キャンセル</button>
@@ -3155,7 +3316,7 @@
       <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="badge-edit-title">
         <h3 id="badge-edit-title" style="margin-top:0;" data-i18n="badgeEditTitle">🏅 バッジを変更</h3>
         <div class="badge-pick-zone">
-          <p class="badge-pick-note" data-i18n="badgePickNote">集めたバッジを最大3個まで選んで、名前の横に表示できるよ。2個目の枠は累計10000回、3個目の枠は累計30000回引き抜くと解放されるよ。</p>
+          <p class="badge-pick-note" data-i18n="badgePickNote">集めたバッジを1個選んで、名前の横に表示できるよ。</p>
           <div class="badge-pick-grid" id="badge-pick-grid"></div>
         </div>
         <button class="name-cancel" id="badge-edit-back" type="button" style="margin-top:16px;" data-i18n="back">‹ もどる</button>
@@ -3179,6 +3340,16 @@
         <p class="cosme-note" data-i18n="skinNote">持っているスキンから選べるよ。タップするとすぐに切り替わるよ。</p>
         <div class="cosme-grid" id="skin-pick-grid"></div>
         <button class="name-cancel" id="skin-edit-back" type="button" style="margin-top:16px;" data-i18n="back">‹ もどる</button>
+      </div>
+    </div>
+
+    <!-- ============ ランキング枠変更専用画面（プロフィール編集から開く） ============ -->
+    <div class="overlay cosme-overlay" id="frame-edit-overlay">
+      <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="frame-edit-title">
+        <h3 id="frame-edit-title" style="margin-top:0;" data-i18n="frameEditTitle">🏆 ランキング枠を変更</h3>
+        <p class="cosme-note" data-i18n="frameNote">持っているランキング枠から選べるよ。ランキングで自分の行に付く枠で、他の人からも見えるよ。</p>
+        <div class="cosme-grid" id="frame-pick-grid"></div>
+        <button class="name-cancel" id="frame-edit-back" type="button" style="margin-top:16px;" data-i18n="back">‹ もどる</button>
       </div>
     </div>
 
@@ -3307,7 +3478,6 @@
           <div class="rank-xp-line" id="rank-xp-line"></div>
         </div>
         <div class="rank-reward-list" id="rank-reward-list"></div>
-        <p class="rank-soon" data-i18n="rankComingSoon">Rank 55以降の報酬は今後実装予定！お楽しみに</p>
         <button class="close-btn" id="rank-close" type="button" data-i18n="close">とじる</button>
       </div>
     </div>
@@ -3603,13 +3773,16 @@
           profileBadge: "🏅 バッジ",
           profileBg: "🖼️ 背景",
           profileSkin: "🧻 ティッシュ箱スキン",
+          profileFrame: "🏆 ランキング枠",
           change: "変更",
           badgeEditTitle: "🏅 バッジを変更",
-          badgePickNote: "集めたバッジを最大3個まで選んで、名前の横に表示できるよ。2個目の枠は累計10000回、3個目の枠は累計30000回引き抜くと解放されるよ。",
+          badgePickNote: "集めたバッジを1個選んで、名前の横に表示できるよ。",
           bgEditTitle: "🖼️ 背景を変更",
           bgNote: "持っている背景から選べるよ。タップするとすぐに切り替わるよ。",
           skinEditTitle: "🧻 ティッシュ箱スキンを変更",
           skinNote: "持っているスキンから選べるよ。タップするとすぐに切り替わるよ。",
+          frameEditTitle: "🏆 ランキング枠を変更",
+          frameNote: "持っているランキング枠から選べるよ。ランキングで自分の行に付く枠で、他の人からも見えるよ。",
           movieAria: "レジェンダリームービー",
           close: "とじる",
           badgeZoneTitle: "🏅 コレクションバッジ",
@@ -3689,28 +3862,17 @@
           ticketPill5: "🎟 ★5チケット <span class=\"num\">{0}</span> 枚",
           ticketPillL: "🎟 レジェンダリーチケット <span class=\"num\">{0}</span> 枚",
           noTicket: "チケットがないよ！ショップで交換しよう",
-          slotLabel: "{0}個目",
-          slotNone: "なし",
-          slotLockedLabel: "未開放",
-          slotAriaEdit: "{0}個目のバッジ枠を編集する",
-          slotAriaLocked: "{0}個目のバッジ枠（未開放）",
-          slotHelpAria: "{0}個目の枠の解放条件を表示する",
-          slotLockedMsg: "{0}個目の枠はまだ解放されていないよ",
-          slotHelpText: "累計{0}回引き抜くと解放されるよ（今は累計 {1} 回）",
           specialSection: "✨ 限定バッジ",
           specialTier: "限定バッジ",
-          equippedInSlot: "{0}個目に装備中",
-          ariaEquipped: "{0}（{1}個目の枠に装備中）",
           ariaEquip: "{0}を付ける",
           noneName: "付けない",
           noneTier: "バッジなし",
           ariaEquipBadge: "{0}の{1}バッジを付ける",
-          ariaEquippedBadge: "{0}の{1}バッジ（{2}個目の枠に装備中）",
           noBadgesNote: "まだバッジを持っていないよ。同じティッシュをたくさん集めると、自動でもらえるよ！",
           nameTitleNew: "プレイヤーネームを決めよう！",
           nameTitleEdit: "プレイヤーネームを変更",
           nameLeadNew: "ゲームを始める前に、あなたの名前を教えてね。",
-          nameLeadEdit: "名前の変更と、バッジ・背景・ティッシュ箱スキンの変更ができるよ。",
+          nameLeadEdit: "名前の変更と、バッジ・背景・ティッシュ箱スキン・ランキング枠の変更ができるよ。",
           nameSaveNew: "この名前ではじめる",
           nameSaveEdit: "変更する",
           nameErrorEmpty: "名前を入力してね！",
@@ -3762,7 +3924,6 @@
           rankClaimedLabel: "✓ 受け取り済み",
           rankLockedLabel: "Rank {0} で解放",
           rankRewardLv: "Rank {0}",
-          rankComingSoon: "Rank 55以降の報酬は今後実装予定！お楽しみに",
           rankClaimedBadge: "限定バッジ「{0}」を受け取った！バッジ変更画面で装備できるよ",
           rankClaimedTicket: "「{0}」を受け取った！（所持 {1} 枚）",
           rankClaimedCosme: "「{0}」を受け取った！プロフィールから変更可能！"
@@ -3832,13 +3993,16 @@
           profileBadge: "🏅 Badges",
           profileBg: "🖼️ Background",
           profileSkin: "🧻 Tissue Box Skin",
+          profileFrame: "🏆 Ranking Frame",
           change: "Change",
           badgeEditTitle: "🏅 Change Badges",
-          badgePickNote: "Pick up to 3 badges you've collected to show next to your name. Slot 2 unlocks at 10,000 total pulls, and slot 3 at 30,000.",
+          badgePickNote: "Pick 1 badge you've collected to show next to your name.",
           bgEditTitle: "🖼️ Change Background",
           bgNote: "Choose from the backgrounds you own. It switches the moment you tap.",
           skinEditTitle: "🧻 Change Tissue Box Skin",
           skinNote: "Choose from the skins you own. It switches the moment you tap.",
+          frameEditTitle: "🏆 Change Ranking Frame",
+          frameNote: "Choose from the ranking frames you own. It decorates your row in the ranking, and other players can see it too.",
           movieAria: "Legendary movie",
           close: "Close",
           badgeZoneTitle: "🏅 Collection Badge",
@@ -3918,28 +4082,17 @@
           ticketPill5: "🎟 ★5 Ticket <span class=\"num\">×{0}</span>",
           ticketPillL: "🎟 Legendary Ticket <span class=\"num\">×{0}</span>",
           noTicket: "No tickets! Trade for some in the shop.",
-          slotLabel: "Slot {0}",
-          slotNone: "None",
-          slotLockedLabel: "Locked",
-          slotAriaEdit: "Edit badge slot {0}",
-          slotAriaLocked: "Badge slot {0} (locked)",
-          slotHelpAria: "Show the unlock condition for slot {0}",
-          slotLockedMsg: "Slot {0} isn't unlocked yet",
-          slotHelpText: "Unlocks at {0} total pulls (you're at {1} now)",
           specialSection: "✨ Limited Badges",
           specialTier: "Limited Badge",
-          equippedInSlot: "In slot {0}",
-          ariaEquipped: "{0} (equipped in slot {1})",
           ariaEquip: "Equip {0}",
           noneName: "None",
           noneTier: "No badge",
           ariaEquipBadge: "Equip the {1} badge of {0}",
-          ariaEquippedBadge: "{1} badge of {0} (equipped in slot {2})",
           noBadgesNote: "You don't have any badges yet. Collect lots of the same tissue and you'll earn them automatically!",
           nameTitleNew: "Choose your player name!",
           nameTitleEdit: "Change player name",
           nameLeadNew: "Before you start playing, tell us your name.",
-          nameLeadEdit: "Change your name, badges, background and tissue box skin here.",
+          nameLeadEdit: "Change your name, badges, background, tissue box skin and ranking frame here.",
           nameSaveNew: "Start with this name",
           nameSaveEdit: "Save changes",
           nameErrorEmpty: "Please enter a name!",
@@ -3991,7 +4144,6 @@
           rankClaimedLabel: "✓ Claimed",
           rankLockedLabel: "Unlocks at Rank {0}",
           rankRewardLv: "Rank {0}",
-          rankComingSoon: "Rewards for Rank 55 and beyond are coming soon. Stay tuned!",
           rankClaimedBadge: "You got the limited badge “{0}”! Equip it from the badge change screen.",
           rankClaimedTicket: "You got “{0}”! (You have {1})",
           rankClaimedCosme: "You got “{0}”! You can change it from your profile!"
@@ -4248,10 +4400,11 @@
           note: "コインショップで交換した限定バッジ！画面左上の名前をタップしてバッジ設定を開くと、このバッジを名前の横に付けられるよ。", noteEn: "A limited badge traded at the Coin Shop! Tap your name at the top-left of the screen to open badge settings and wear it next to your name." },
         { key: "tgoddess", name: "ティッシュ女神バッジ", nameEn: "Tissue Goddess Badge", art: "shop", shop: true, line: "f", stage: 5, tier: 5, price: 200, person: "goddess",
           note: "コインショップで交換した限定バッジ！画面左上の名前をタップしてバッジ設定を開くと、このバッジを名前の横に付けられるよ。", noteEn: "A limited badge traded at the Coin Shop! Tap your name at the top-left of the screen to open badge settings and wear it next to your name." },
-        /* プレイヤーランク報酬のレベルバッジ（Rank 10/20/30/40/50）。
+        /* プレイヤーランク報酬のレベルバッジ（Rank 10/20/30/40/50/60/70/80/90/100）。
            獲得判定は所持数・購入記録ではなく、ランク報酬の受け取り記録（save.rankBadges）で判定する
-           （specialBadgeEarned 参照）。デザインはブロンズ枠＋ポップなフォントの大きな数字で統一し、
-           数字だけが変わる（art: "rank"、rankLv が数字） */
+           （specialBadgeEarned 参照）。デザインはポップなフォントの大きな数字で統一し、
+           数字だけが変わる（art: "rank"、rankLv が数字）。
+           Rank 10〜50 はブロンズ枠、Rank 60〜100 はシルバー枠＋シルバーの数字（frame: "silver"） */
         { key: "rank10", name: "レベル10バッジ", nameEn: "Level 10 Badge", art: "rank", rank: true, rankLv: 10,
           note: "プレイヤーランク10の報酬でもらった限定バッジ！バッジ変更画面で名前の横に付けられるよ。", noteEn: "A limited badge from the Player Rank 10 reward! Wear it next to your name from the badge change screen." },
         { key: "rank20", name: "レベル20バッジ", nameEn: "Level 20 Badge", art: "rank", rank: true, rankLv: 20,
@@ -4261,7 +4414,17 @@
         { key: "rank40", name: "レベル40バッジ", nameEn: "Level 40 Badge", art: "rank", rank: true, rankLv: 40,
           note: "プレイヤーランク40の報酬でもらった限定バッジ！バッジ変更画面で名前の横に付けられるよ。", noteEn: "A limited badge from the Player Rank 40 reward! Wear it next to your name from the badge change screen." },
         { key: "rank50", name: "レベル50バッジ", nameEn: "Level 50 Badge", art: "rank", rank: true, rankLv: 50,
-          note: "プレイヤーランク50の報酬でもらった限定バッジ！バッジ変更画面で名前の横に付けられるよ。", noteEn: "A limited badge from the Player Rank 50 reward! Wear it next to your name from the badge change screen." }
+          note: "プレイヤーランク50の報酬でもらった限定バッジ！バッジ変更画面で名前の横に付けられるよ。", noteEn: "A limited badge from the Player Rank 50 reward! Wear it next to your name from the badge change screen." },
+        { key: "rank60", name: "レベル60バッジ", nameEn: "Level 60 Badge", art: "rank", rank: true, rankLv: 60, frame: "silver",
+          note: "プレイヤーランク60の報酬でもらった限定バッジ！バッジ変更画面で名前の横に付けられるよ。", noteEn: "A limited badge from the Player Rank 60 reward! Wear it next to your name from the badge change screen." },
+        { key: "rank70", name: "レベル70バッジ", nameEn: "Level 70 Badge", art: "rank", rank: true, rankLv: 70, frame: "silver",
+          note: "プレイヤーランク70の報酬でもらった限定バッジ！バッジ変更画面で名前の横に付けられるよ。", noteEn: "A limited badge from the Player Rank 70 reward! Wear it next to your name from the badge change screen." },
+        { key: "rank80", name: "レベル80バッジ", nameEn: "Level 80 Badge", art: "rank", rank: true, rankLv: 80, frame: "silver",
+          note: "プレイヤーランク80の報酬でもらった限定バッジ！バッジ変更画面で名前の横に付けられるよ。", noteEn: "A limited badge from the Player Rank 80 reward! Wear it next to your name from the badge change screen." },
+        { key: "rank90", name: "レベル90バッジ", nameEn: "Level 90 Badge", art: "rank", rank: true, rankLv: 90, frame: "silver",
+          note: "プレイヤーランク90の報酬でもらった限定バッジ！バッジ変更画面で名前の横に付けられるよ。", noteEn: "A limited badge from the Player Rank 90 reward! Wear it next to your name from the badge change screen." },
+        { key: "rank100", name: "レベル100バッジ", nameEn: "Level 100 Badge", art: "rank", rank: true, rankLv: 100, frame: "silver",
+          note: "プレイヤーランク100の報酬でもらった限定バッジ！バッジ変更画面で名前の横に付けられるよ。", noteEn: "A limited badge from the Player Rank 100 reward! Wear it next to your name from the badge change screen." }
       ];
       function specialEquipKey(def) { return "special:" + def.key; }
       function specialBadgeByEquipKey(key) {
@@ -4492,24 +4655,44 @@
           '<text x="50" y="84" text-anchor="middle" font-family="\'Arial Rounded MT Bold\',\'Hiragino Maru Gothic ProN\',\'Hiragino Sans\',sans-serif" font-size="10" font-weight="800" letter-spacing="0.4" fill="#0d5a74" stroke="#ffffff" stroke-width="1.6" paint-order="stroke" stroke-linejoin="round">complete！</text>' +
           '</svg>';
       }
-      /* プレイヤーランク報酬のレベルバッジ：ブロンズ枠の丸バッジに、
+      /* プレイヤーランク報酬のレベルバッジ：金属枠の丸バッジに、
          ポップな丸ゴシックフォントで大きな数字を入れたデザイン。
-         Rank 10/20/30/40/50 で数字だけが変わり、枠・色・書体は全て共通 */
+         Rank 10〜50 はブロンズ枠（数字はピンク）、Rank 60〜100 は
+         シルバー枠＋シルバーの数字。レイアウト・書体は全て共通で、
+         数字と枠の色だけが変わる。3桁（100）は文字を少し小さくする */
       function rankBadgeSVG(def, size) {
         var lv = def && def.rankLv ? def.rankLv : 10;
+        var silver = !!(def && def.frame === "silver");
+        var numSize = lv >= 100 ? 30 : 39;
+        var grad = silver
+          ? '<linearGradient id="rankbadge-silver" x1="0" y1="0" x2="0" y2="1">' +
+            '<stop offset="0" stop-color="#f7f9fb"/><stop offset="0.5" stop-color="#ccd2da"/><stop offset="1" stop-color="#98a1ad"/>' +
+            '</linearGradient>' +
+            '<linearGradient id="rankbadge-silver-num" x1="0" y1="0" x2="0" y2="1">' +
+            '<stop offset="0" stop-color="#eef2f6"/><stop offset="0.55" stop-color="#bcc5cf"/><stop offset="1" stop-color="#8d97a3"/>' +
+            '</linearGradient>'
+          : '<linearGradient id="rankbadge-bronze" x1="0" y1="0" x2="0" y2="1">' +
+            '<stop offset="0" stop-color="#f0b269"/><stop offset="0.5" stop-color="#cd7f32"/><stop offset="1" stop-color="#9c5a1a"/>' +
+            '</linearGradient>';
+        var frameFill = silver ? "url(#rankbadge-silver)" : "url(#rankbadge-bronze)";
+        var frameStroke = silver ? "#75808c" : "#7c4a12";
+        var frameHi = silver ? "#ffffff" : "#ffe1ae";
+        var innerFill = silver ? "#f4f7fa" : "#fff6e6";
+        var innerStroke = silver ? "#8a939e" : "#a5681f";
+        var sparkFill = silver ? "#e8edf2" : "#ffe98a";
+        var sparkStroke = silver ? "#98a1ad" : "#b97e0e";
+        var levelFill = silver ? "#6d7681" : "#a5681f";
+        var numFill = silver ? "url(#rankbadge-silver-num)" : "#e0568c";
+        var numStroke = silver ? "#5f6873" : "#ffffff";
         return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 100 100" aria-hidden="true">' +
-          '<defs>' +
-          '<linearGradient id="rankbadge-bronze" x1="0" y1="0" x2="0" y2="1">' +
-          '<stop offset="0" stop-color="#f0b269"/><stop offset="0.5" stop-color="#cd7f32"/><stop offset="1" stop-color="#9c5a1a"/>' +
-          '</linearGradient>' +
-          '</defs>' +
-          '<circle cx="50" cy="50" r="46" fill="url(#rankbadge-bronze)" stroke="#7c4a12" stroke-width="2.4"/>' +
-          '<circle cx="50" cy="50" r="45" fill="none" stroke="#ffe1ae" stroke-width="1.4" opacity="0.75"/>' +
-          '<circle cx="50" cy="50" r="36.5" fill="#fff6e6" stroke="#a5681f" stroke-width="1.8"/>' +
-          '<path d="M14 30 l1.8 4.2 4.2 1.8 -4.2 1.8 -1.8 4.2 -1.8 -4.2 -4.2 -1.8 4.2 -1.8 Z" fill="#ffe98a" stroke="#b97e0e" stroke-width="1"/>' +
-          '<path d="M86 30 l1.8 4.2 4.2 1.8 -4.2 1.8 -1.8 4.2 -1.8 -4.2 -4.2 -1.8 4.2 -1.8 Z" fill="#ffe98a" stroke="#b97e0e" stroke-width="1"/>' +
-          '<text x="50" y="37" text-anchor="middle" font-family="\'Arial Rounded MT Bold\',\'Hiragino Maru Gothic ProN\',\'Hiragino Sans\',sans-serif" font-size="11.5" font-weight="800" letter-spacing="2.5" fill="#a5681f">LEVEL</text>' +
-          '<text x="50" y="76" text-anchor="middle" font-family="\'Arial Rounded MT Bold\',\'Hiragino Maru Gothic ProN\',\'Hiragino Sans\',sans-serif" font-size="39" font-weight="800" fill="#e0568c" stroke="#ffffff" stroke-width="1.2" paint-order="stroke" stroke-linejoin="round">' + lv + '</text>' +
+          '<defs>' + grad + '</defs>' +
+          '<circle cx="50" cy="50" r="46" fill="' + frameFill + '" stroke="' + frameStroke + '" stroke-width="2.4"/>' +
+          '<circle cx="50" cy="50" r="45" fill="none" stroke="' + frameHi + '" stroke-width="1.4" opacity="0.75"/>' +
+          '<circle cx="50" cy="50" r="36.5" fill="' + innerFill + '" stroke="' + innerStroke + '" stroke-width="1.8"/>' +
+          '<path d="M14 30 l1.8 4.2 4.2 1.8 -4.2 1.8 -1.8 4.2 -1.8 -4.2 -4.2 -1.8 4.2 -1.8 Z" fill="' + sparkFill + '" stroke="' + sparkStroke + '" stroke-width="1"/>' +
+          '<path d="M86 30 l1.8 4.2 4.2 1.8 -4.2 1.8 -1.8 4.2 -1.8 -4.2 -4.2 -1.8 4.2 -1.8 Z" fill="' + sparkFill + '" stroke="' + sparkStroke + '" stroke-width="1"/>' +
+          '<text x="50" y="37" text-anchor="middle" font-family="\'Arial Rounded MT Bold\',\'Hiragino Maru Gothic ProN\',\'Hiragino Sans\',sans-serif" font-size="11.5" font-weight="800" letter-spacing="2.5" fill="' + levelFill + '">LEVEL</text>' +
+          '<text x="50" y="76" text-anchor="middle" font-family="\'Arial Rounded MT Bold\',\'Hiragino Maru Gothic ProN\',\'Hiragino Sans\',sans-serif" font-size="' + numSize + '" font-weight="800" fill="' + numFill + '" stroke="' + numStroke + '" stroke-width="1.2" paint-order="stroke" stroke-linejoin="round">' + lv + '</text>' +
           '</svg>';
       }
       function specialBadgeSVG(def, size) {
@@ -6405,7 +6588,11 @@
         /* プレイヤーランク報酬専用（priceなし・freeなし）：ショップには並ばず、最初から所持もしていない。
            プレイヤーランク25の報酬を受け取ると所持リストへ入る */
         { id: "muscle", name: "筋トレの背景", nameEn: "Muscle Training Background",
-          desc: "ダンベルがいっぱいの背景。ティッシュを引き抜いて、ついでに筋肉も鍛えちゃおう！", descEn: "A background full of dumbbells. Pull tissues and train your muscles at the same time!" }
+          desc: "ダンベルがいっぱいの背景。ティッシュを引き抜いて、ついでに筋肉も鍛えちゃおう！", descEn: "A background full of dumbbells. Pull tissues and train your muscles at the same time!" },
+        /* プレイヤーランク報酬専用（priceなし・freeなし）：ショップには並ばず、最初から所持もしていない。
+           プレイヤーランク65の報酬を受け取ると所持リストへ入る */
+        { id: "flower", name: "花の背景", nameEn: "Flower Background",
+          desc: "ピンク・黄色・黄緑のお花がいっぱいの背景。お花畑でティッシュを引き抜こう！", descEn: "A background full of pink, yellow and yellow-green flowers. Pull tissues in a flower field!" }
       ];
       var BOX_SKINS = [
         { id: "default", name: "デフォルト", nameEn: "Default", free: true },
@@ -6428,7 +6615,11 @@
         /* プレイヤーランク報酬専用（priceなし・freeなし）：ショップには並ばず、最初から所持もしていない。
            プレイヤーランク45の報酬を受け取ると所持リストへ入る */
         { id: "muscle", name: "筋トレティッシュ箱", nameEn: "Muscle Training Tissue Box",
-          desc: "マットの上で腕立て伏せと腹筋に励む男たちが描かれたティッシュ箱。見てるだけで筋肉痛になりそう！", descEn: "A tissue box decorated with men doing push-ups and sit-ups on a mat. Just looking at it makes your muscles sore!" }
+          desc: "マットの上で腕立て伏せと腹筋に励む男たちが描かれたティッシュ箱。見てるだけで筋肉痛になりそう！", descEn: "A tissue box decorated with men doing push-ups and sit-ups on a mat. Just looking at it makes your muscles sore!" },
+        /* プレイヤーランク報酬専用（priceなし・freeなし）：ショップには並ばず、最初から所持もしていない。
+           プレイヤーランク85の報酬を受け取ると所持リストへ入る */
+        { id: "flower", name: "お花のティッシュ箱", nameEn: "Flower Tissue Box",
+          desc: "ピンク・黄色・黄緑の花びらが満遍なく敷き詰められたティッシュ箱。持ってるだけでお花畑気分！", descEn: "A tissue box covered all over with pink, yellow and yellow-green petals. Just holding it feels like a flower field!" }
       ];
       function backgroundById(id) {
         for (var i = 0; i < BACKGROUNDS.length; i++) if (BACKGROUNDS[i].id === id) return BACKGROUNDS[i];
@@ -6436,6 +6627,24 @@
       }
       function boxSkinById(id) {
         for (var i = 0; i < BOX_SKINS.length; i++) if (BOX_SKINS[i].id === id) return BOX_SKINS[i];
+        return null;
+      }
+      /* ================= ランキング枠（着せ替え） =================
+         ランキング画面で自分の行に付く枠の着せ替え。背景・箱スキンと同じく
+         所持リスト（save.ownedFrames）と選択中ID（save.frameId）で管理し、
+         プロフィール編集画面の「ランキング枠」行から専用画面で変更する。
+         選択中の枠はランキング送信データ（rankFrame フィールド）に含められ、
+         他のプレイヤーのランキング画面でもその人の行に枠が表示される。
+         デフォルト枠は今までの通常表示そのもの（free：全員が最初から所持） */
+      var RANK_FRAMES = [
+        { id: "default", name: "デフォルトの枠", nameEn: "Default Frame", free: true },
+        /* プレイヤーランク報酬専用（freeなし）：ショップには並ばず、最初から所持もしていない。
+           プレイヤーランク95の報酬を受け取ると所持リストへ入る */
+        { id: "nouveau", name: "成金のランキング枠", nameEn: "Nouveau Riche Ranking Frame",
+          desc: "ヒョウ柄でギラギラのランキング枠。文字は太めのアウトラインでバッチリ目立つ！", descEn: "A flashy leopard-print ranking frame. The bold outlined text really stands out!" }
+      ];
+      function rankFrameById(id) {
+        for (var i = 0; i < RANK_FRAMES.length; i++) if (RANK_FRAMES[i].id === id) return RANK_FRAMES[i];
         return null;
       }
       /* 所持リストを正規化する：定義に実在するIDだけを残し、デフォルトは必ず含める。
@@ -6495,8 +6704,8 @@
         return { rank: RANK_MAX, cur: rest, need: 0 };
       }
       /* ランク報酬の定義（lv = 解放ランク）。type: badge（限定バッジ key）/
-         ticket5・ticketL（確定チケット+1枚）/ bg・skin（着せ替え id）。
-         Rank 55以降の報酬は今後実装予定（小窓に案内文だけ出す） */
+         ticket5・ticketL（確定チケット+1枚）/ bg・skin・frame（着せ替え id）。
+         Rank 100までの報酬が全て並ぶ */
       var RANK_REWARDS = [
         { lv: 10, type: "badge", key: "rank10" },
         { lv: 15, type: "ticket5" },
@@ -6506,7 +6715,17 @@
         { lv: 35, type: "ticketL" },
         { lv: 40, type: "badge", key: "rank40" },
         { lv: 45, type: "skin", id: "muscle" },
-        { lv: 50, type: "badge", key: "rank50" }
+        { lv: 50, type: "badge", key: "rank50" },
+        { lv: 55, type: "ticket5" },
+        { lv: 60, type: "badge", key: "rank60" },
+        { lv: 65, type: "bg", id: "flower" },
+        { lv: 70, type: "badge", key: "rank70" },
+        { lv: 75, type: "ticketL" },
+        { lv: 80, type: "badge", key: "rank80" },
+        { lv: 85, type: "skin", id: "flower" },
+        { lv: 90, type: "badge", key: "rank90" },
+        { lv: 95, type: "frame", id: "nouveau" },
+        { lv: 100, type: "badge", key: "rank100" }
       ];
       /* 受け取れる報酬（ランク到達済み＆未受け取り）の件数。赤丸ドットの表示判定に使う */
       function rankClaimableCount() {
@@ -6540,22 +6759,27 @@
       }
       function defaultSave() {
         var n = rollNext();
-        return { stock: MAX_STOCK, nextRegenAt: null, counts: {}, total: 0, nextId: n.id, nextRarity: n.rarity, bgmOn: true, sfxOn: true, skipNewFx: false, lang: "ja", playerName: null, legendaryMovieSeen: false, yearbookMovieSeen: false, catMovieSeen: false, alienMovieSeen: false, konbiniMovieSeen: false, boxMovieSeen: false, equippedBadgeId: null, equippedBadgeIds: [null, null, null], stockRefillDate: null, stockRefillUsed: 0, playerId: genPlayerId(), idSwapDone: true, no99RenumberDone: true, specialCelebrated: {}, coins: 0, shopBadges: {}, giftBadges: {}, usedCodes: [], ownedBackgrounds: ["default", "darkblue", "yellowgreen", "orange", "white"], bgId: "default", ownedSkins: ["default", "blue", "red", "yellow", "green"], skinId: "default", tickets5: 0, ticketsL: 0, ticketWeek: null, ticketHalf5: false, ticketHalfL: false, rankXp: 0, rankClaimed: {}, rankBadges: {}, rankInitDone: true };
+        return { stock: MAX_STOCK, nextRegenAt: null, counts: {}, total: 0, nextId: n.id, nextRarity: n.rarity, bgmOn: true, sfxOn: true, skipNewFx: false, lang: "ja", playerName: null, legendaryMovieSeen: false, yearbookMovieSeen: false, catMovieSeen: false, alienMovieSeen: false, konbiniMovieSeen: false, boxMovieSeen: false, equippedBadgeId: null, equippedBadgeIds: [null, null, null], stockRefillDate: null, stockRefillUsed: 0, playerId: genPlayerId(), idSwapDone: true, no99RenumberDone: true, specialCelebrated: {}, coins: 0, shopBadges: {}, giftBadges: {}, usedCodes: [], ownedBackgrounds: ["default", "darkblue", "yellowgreen", "orange", "white"], bgId: "default", ownedSkins: ["default", "blue", "red", "yellow", "green"], skinId: "default", ownedFrames: ["default"], frameId: "default", tickets5: 0, ticketsL: 0, ticketWeek: null, ticketHalf5: false, ticketHalfL: false, rankXp: 0, rankClaimed: {}, rankBadges: {}, rankInitDone: true };
       }
-      /* 装備バッジ枠（最大3個）を [id|null, id|null, id|null] に正規化する。
-         旧セーブの equippedBadgeId（1個だけの形式）は1個目の枠に引き継ぐ。
-         同じバッジの重複装備は落とす。 */
+      /* 装備バッジは1枠固定。保存形式は互換のため [id|null, null, null] の
+         配列のままだが、使うのは1個目の枠だけ。
+         移行：1個目の枠に装備があればそのまま残す。1個目が空で2・3個目の
+         枠にだけ装備がある旧セーブは、装備していたもののうち最初の1つを
+         1個目の枠へ移す（所持バッジ自体は消えない）。
+         旧セーブの equippedBadgeId（1個だけの形式）も1個目の枠に引き継ぐ。 */
       function normalizeEquippedBadgeIds(s) {
         var arr = [null, null, null];
+        var candidates = [];
         if (s && Array.isArray(s.equippedBadgeIds)) {
           for (var i = 0; i < 3; i++) {
             var v = s.equippedBadgeIds[i];
             // 通常バッジはアイテムID（数値）、限定バッジは "special:<key>"（文字列）で入る
-            if ((typeof v === "number" || specialBadgeByEquipKey(v)) && arr.indexOf(v) === -1) arr[i] = v;
+            if (typeof v === "number" || specialBadgeByEquipKey(v)) candidates.push(v);
           }
         }
-        if (s && typeof s.equippedBadgeId === "number" && arr.indexOf(s.equippedBadgeId) === -1 && arr[0] === null) {
-          arr[0] = s.equippedBadgeId;
+        if (s && typeof s.equippedBadgeId === "number") candidates.push(s.equippedBadgeId);
+        for (var j = 0; j < candidates.length; j++) {
+          if (candidates[j] !== null && candidates[j] !== undefined) { arr[0] = candidates[j]; break; }
         }
         return arr;
       }
@@ -6635,9 +6859,13 @@
             if (typeof s.bgId !== "string" || s.ownedBackgrounds.indexOf(s.bgId) === -1) s.bgId = "default";
             s.ownedSkins = normalizeOwnedIds(s.ownedSkins, boxSkinById, BOX_SKINS);
             if (typeof s.skinId !== "string" || s.ownedSkins.indexOf(s.skinId) === -1) s.skinId = "default";
+            // ランキング枠の所持リストと選択中ID（旧セーブには無いのでデフォルト枠のみ所持扱い）。
+            // セーブ本体に含まれるため、3か所保存と引き継ぎコードのどちらでも引き継がれる
+            s.ownedFrames = normalizeOwnedIds(s.ownedFrames, rankFrameById, RANK_FRAMES);
+            if (typeof s.frameId !== "string" || s.ownedFrames.indexOf(s.frameId) === -1) s.frameId = "default";
             // 装備中バッジのアイテムID（旧セーブには無いので null 扱い）。バッジ自体は累計獲得数から自動判定される
             if (typeof s.equippedBadgeId !== "number") s.equippedBadgeId = null;
-            // 装備バッジ枠（最大3個）：旧セーブの1個は1個目の枠に引き継ぎ、equippedBadgeId は1個目の枠の控えとして同期しておく
+            // 装備バッジ（1枠固定）：旧セーブで2・3枠目にだけ装備がある場合は最初の1つを1枠目へ移し、equippedBadgeId は1枠目の控えとして同期しておく
             s.equippedBadgeIds = normalizeEquippedBadgeIds(s);
             s.equippedBadgeId = s.equippedBadgeIds[0];
             // ストック全回復の使用状況（旧セーブには無いので「未使用」扱い）。時間帯（12時・0時）が切り替わるとリセットされる
@@ -7114,7 +7342,13 @@
 
       /* ================= 画面表示 ================= */
       var screens = { title: document.getElementById("screen-title"), game: document.getElementById("screen-game"), zukan: document.getElementById("screen-zukan"), shop: document.getElementById("screen-shop"), coinshop: document.getElementById("screen-coinshop") };
+      /* ランク獲得演出用：今いる画面と、ゲーム画面に入った時点の累計経験値。
+         ゲーム→タイトル遷移のときだけ、増えた分の演出（playRankGainAnimation）を出す */
+      var currentScreenName = "title";
+      var rankXpOnGameEnter = null;
       function showScreen(name) {
+        var prevScreenName = currentScreenName;
+        currentScreenName = name;
         Object.keys(screens).forEach(function (k) { screens[k].classList.toggle("active", k === name); });
         refillControls.classList.toggle("show", name === "game"); // 全回復ボタンはゲーム画面だけに出す
         if (name === "zukan") { zukanPage = 1; renderZukan(); maybeCelebrateSpecialBadge(); }
@@ -7131,6 +7365,18 @@
             applyBoxAppearance();
           }
           maybeShowCutin(); fitRecentNames(); // 隠れている間に描いたカード名も、表示された時点で1行に収め直す
+        }
+        /* ランク獲得演出のフック：ゲーム画面に入った瞬間の累計経験値を覚え、
+           ゲーム画面からタイトルへ戻ったときだけ増分演出を再生する。
+           タイトル以外の画面へ移るときは、進行中の演出を畳んで表示を確定させる */
+        if (name === "game") {
+          rankXpOnGameEnter = save ? (save.rankXp || 0) : 0;
+        }
+        if (name === "title" && prevScreenName === "game") {
+          playRankGainAnimation(rankXpOnGameEnter);
+          rankXpOnGameEnter = null;
+        } else if (name !== "title") {
+          cancelRankGainAnimation();
         }
       }
 
@@ -8241,14 +8487,9 @@
       var playerNameText = document.getElementById("player-name-text");
       var equippedBadgeSlot = document.getElementById("equipped-badge-slot");
       var badgePickGrid = document.getElementById("badge-pick-grid");
-      var pendingBadgeIds = [null, null, null]; // 編集中のバッジ選択（枠ごと。保存ボタンで確定する）
-      var activeBadgeSlot = 0; // 編集モーダルで表示中の枠
-      var openSlotHelp = -1; // 解放条件の説明を表示中の枠（-1は非表示）
+      var pendingBadgeIds = [null, null, null]; // 編集中のバッジ選択（使うのは1枠目だけ。保存ボタンで確定する）
 
       function hasName() { return typeof save.playerName === "string" && save.playerName.trim().length > 0; }
-      /* 装備枠の開放条件（累計引き抜き総数）：1個目は最初から、2個目は10000回、3個目は30000回 */
-      var BADGE_SLOT_UNLOCKS = [0, 10000, 30000];
-      function badgeSlotUnlocked(slot) { return (save.total || 0) >= BADGE_SLOT_UNLOCKS[slot]; }
       /* 指定IDのバッジ情報（IDが実在し、今もその段階を持っている場合のみ有効）。
          限定バッジは "special:<key>" の文字列キーで指定され、{ special: 定義 } を返す
          （tissue を持たないので、ランキング送信では badgeSpecial 系フィールドで識別子を送る） */
@@ -8266,18 +8507,12 @@
         }
         return null;
       }
-      /* 装備中のバッジ一覧（最大3個、枠の順）。未開放の枠・無効なバッジは除く */
+      /* 装備中のバッジ一覧（1枠固定なので最大1個）。無効なバッジは除く */
       function equippedBadges() {
-        var out = [];
-        var ids = Array.isArray(save.equippedBadgeIds) ? save.equippedBadgeIds : [];
-        for (var i = 0; i < 3; i++) {
-          if (!badgeSlotUnlocked(i)) continue;
-          var b = badgeById(ids[i]);
-          if (b) out.push(b);
-        }
-        return out;
+        var b = equippedBadge();
+        return b ? [b] : [];
       }
-      /* 1個目の枠の装備バッジ */
+      /* 装備中のバッジ（1枠目） */
       function equippedBadge() {
         var ids = Array.isArray(save.equippedBadgeIds) ? save.equippedBadgeIds : [];
         return badgeById(ids[0]);
@@ -8654,12 +8889,10 @@
         if (prev && (save.shopBadges[prev.key] || (save.giftBadges && save.giftBadges[prev.key]))) {
           delete save.shopBadges[prev.key]; // 前段のバッジは消えて新しいバッジに置き換わる
           if (save.giftBadges) delete save.giftBadges[prev.key]; // プレゼントでもらった前段も同様に置き換わる
-          /* 前段バッジを装備中だった枠は、新しいバッジに自動で切り替える */
+          /* 前段バッジを装備中だったら（1枠目のみ）、新しいバッジに自動で切り替える */
           var prevKey = specialEquipKey(prev), newKey = specialEquipKey(def);
           if (Array.isArray(save.equippedBadgeIds)) {
-            for (var i = 0; i < save.equippedBadgeIds.length; i++) {
-              if (save.equippedBadgeIds[i] === prevKey) save.equippedBadgeIds[i] = newKey;
-            }
+            if (save.equippedBadgeIds[0] === prevKey) save.equippedBadgeIds[0] = newKey;
             save.equippedBadgeId = save.equippedBadgeIds[0];
           }
         }
@@ -8710,61 +8943,10 @@
       });
       renderCoinCounts();
 
-      /* 編集モーダルのバッジ選択：枠タブで切り替えて、枠ごとに獲得済みバッジ＋「付けない」から選ぶ。
-         未開放の枠は鍵表示になり、横の「？」ボタンで解放条件（累計引き抜き回数）を小さく説明する。
-         同じバッジを複数枠に重複装備はできない（他の枠で使用中のものは選べない）。 */
+      /* 編集モーダルのバッジ選択：装備は1枠固定。獲得済みバッジ＋「付けない」から選ぶ */
       function renderBadgePick() {
         badgePickGrid.innerHTML = "";
-        /* 枠タブ（未開放の枠には鍵マークと「？」ボタンを付ける） */
-        var tabs = document.createElement("div");
-        tabs.className = "badge-slot-tabs";
-        tabs.style.gridColumn = "1 / -1";
-        for (var sIdx = 0; sIdx < 3; sIdx++) {
-          (function (slot) {
-            var unlocked = badgeSlotUnlocked(slot);
-            var tab = document.createElement("button");
-            tab.type = "button";
-            tab.className = "badge-slot-tab" + (activeBadgeSlot === slot ? " active" : "") + (unlocked ? "" : " locked");
-            var cur = unlocked ? badgeById(pendingBadgeIds[slot]) : null;
-            tab.innerHTML = '<span class="bst-label">' + (unlocked ? "" : "🔒 ") + T("slotLabel", slot + 1) + "</span>" +
-              '<span class="bst-badge">' + (unlocked ? (cur ? anyBadgeHTML(cur, 30) : '<span class="bst-empty">' + T("slotNone") + '</span>') : '<span class="bst-empty">' + T("slotLockedLabel") + '</span>') + "</span>";
-            tab.setAttribute("aria-label", unlocked ? T("slotAriaEdit", slot + 1) : T("slotAriaLocked", slot + 1));
-            tab.addEventListener("click", function () { activeBadgeSlot = slot; openSlotHelp = -1; renderBadgePick(); });
-            tabs.appendChild(tab);
-            if (!unlocked) {
-              var helpBtn = document.createElement("button");
-              helpBtn.type = "button";
-              helpBtn.className = "badge-slot-help-btn";
-              helpBtn.textContent = "？";
-              helpBtn.setAttribute("aria-label", T("slotHelpAria", slot + 1));
-              helpBtn.addEventListener("click", function () {
-                activeBadgeSlot = slot;
-                openSlotHelp = openSlotHelp === slot ? -1 : slot;
-                renderBadgePick();
-              });
-              tabs.appendChild(helpBtn);
-            }
-          })(sIdx);
-        }
-        badgePickGrid.appendChild(tabs);
-        /* 未開放の枠を選んでいる間は、鍵の案内（と「？」を押したときの解放条件）を出す */
-        if (!badgeSlotUnlocked(activeBadgeSlot)) {
-          var lockBox = document.createElement("div");
-          lockBox.className = "badge-slot-locked";
-          lockBox.style.gridColumn = "1 / -1";
-          lockBox.innerHTML = '<span class="bsl-lock" aria-hidden="true">🔒</span><span>' + T("slotLockedMsg", activeBadgeSlot + 1) + "</span>";
-          badgePickGrid.appendChild(lockBox);
-          if (openSlotHelp === activeBadgeSlot) {
-            var helpText = document.createElement("p");
-            helpText.className = "badge-slot-help-text";
-            helpText.style.gridColumn = "1 / -1";
-            helpText.textContent = T("slotHelpText", BADGE_SLOT_UNLOCKS[activeBadgeSlot], save.total || 0);
-            badgePickGrid.appendChild(helpText);
-          }
-          return;
-        }
-        /* 開放済みの枠：その枠の選択肢を出す */
-        var slot = activeBadgeSlot;
+        var slot = 0;
         /* 限定バッジ：バッジ一覧の最上部に専用セクションとして並べる（獲得済みのものだけ）。
            SPECIAL_BADGES に足すだけで、ここに自動で並ぶ */
         var earnedSpecials = SPECIAL_BADGES.filter(function (def) { return specialBadgeEarned(def); });
@@ -8775,20 +8957,12 @@
           badgePickGrid.appendChild(secHead);
           earnedSpecials.forEach(function (def) {
             var key = specialEquipKey(def);
-            var usedSlotS = -1;
-            for (var ks = 0; ks < 3; ks++) { if (ks !== slot && pendingBadgeIds[ks] === key) usedSlotS = ks; }
             var sb = document.createElement("button");
             sb.type = "button";
-            sb.className = "badge-pick" + (pendingBadgeIds[slot] === key ? " selected" : "") + (usedSlotS >= 0 ? " used" : "");
-            if (usedSlotS >= 0) {
-              sb.disabled = true;
-              sb.setAttribute("aria-label", T("ariaEquipped", defName(def), usedSlotS + 1));
-              sb.innerHTML = specialBadgeHTML(def, 52) + '<span class="bp-name">' + defName(def) + '</span><span class="bp-tier">' + T("equippedInSlot", usedSlotS + 1) + "</span>";
-            } else {
-              sb.setAttribute("aria-label", T("ariaEquip", defName(def)));
-              sb.innerHTML = specialBadgeHTML(def, 52) + '<span class="bp-name">' + defName(def) + '</span><span class="bp-tier">' + T("specialTier") + '</span>';
-              sb.addEventListener("click", function () { pendingBadgeIds[slot] = key; renderBadgePick(); });
-            }
+            sb.className = "badge-pick" + (pendingBadgeIds[slot] === key ? " selected" : "");
+            sb.setAttribute("aria-label", T("ariaEquip", defName(def)));
+            sb.innerHTML = specialBadgeHTML(def, 52) + '<span class="bp-name">' + defName(def) + '</span><span class="bp-tier">' + T("specialTier") + '</span>';
+            sb.addEventListener("click", function () { pendingBadgeIds[slot] = key; renderBadgePick(); });
             badgePickGrid.appendChild(sb);
           });
         }
@@ -8803,20 +8977,12 @@
           var tier = badgeTier(t, save.counts[t.id] || 0);
           if (tier <= 0) return;
           ownedCount++;
-          var usedSlot = -1;
-          for (var k = 0; k < 3; k++) { if (k !== slot && pendingBadgeIds[k] === t.id) usedSlot = k; }
           var b = document.createElement("button");
           b.type = "button";
-          b.className = "badge-pick" + (pendingBadgeIds[slot] === t.id ? " selected" : "") + (usedSlot >= 0 ? " used" : "");
-          if (usedSlot >= 0) {
-            b.disabled = true;
-            b.setAttribute("aria-label", T("ariaEquippedBadge", itemName(t), badgeTierName(tier - 1), usedSlot + 1));
-            b.innerHTML = badgeHTML(t, tier, 52) + '<span class="bp-name">' + itemName(t) + '</span><span class="bp-tier">' + T("equippedInSlot", usedSlot + 1) + "</span>";
-          } else {
-            b.setAttribute("aria-label", T("ariaEquipBadge", itemName(t), badgeTierName(tier - 1)));
-            b.innerHTML = badgeHTML(t, tier, 52) + '<span class="bp-name">' + itemName(t) + '</span><span class="bp-tier">' + badgeTierName(tier - 1) + "</span>";
-            b.addEventListener("click", function () { pendingBadgeIds[slot] = t.id; renderBadgePick(); });
-          }
+          b.className = "badge-pick" + (pendingBadgeIds[slot] === t.id ? " selected" : "");
+          b.setAttribute("aria-label", T("ariaEquipBadge", itemName(t), badgeTierName(tier - 1)));
+          b.innerHTML = badgeHTML(t, tier, 52) + '<span class="bp-name">' + itemName(t) + '</span><span class="bp-tier">' + badgeTierName(tier - 1) + "</span>";
+          b.addEventListener("click", function () { pendingBadgeIds[slot] = t.id; renderBadgePick(); });
           badgePickGrid.appendChild(b);
         });
         if (ownedCount === 0 && earnedSpecials.length === 0) {
@@ -8843,9 +9009,7 @@
         nameError.textContent = "";
         pendingBadgeIds = [null, null, null];
         var savedIds = Array.isArray(save.equippedBadgeIds) ? save.equippedBadgeIds : [];
-        for (var pi = 0; pi < 3; pi++) pendingBadgeIds[pi] = (typeof savedIds[pi] === "number" || typeof savedIds[pi] === "string") ? savedIds[pi] : null;
-        activeBadgeSlot = 0;
-        openSlotHelp = -1;
+        pendingBadgeIds[0] = (typeof savedIds[0] === "number" || typeof savedIds[0] === "string") ? savedIds[0] : null;
         renderProfileRows();
         nameOverlay.classList.add("open");
         setTimeout(function () { try { nameInput.focus(); } catch (e) { /* フォーカスできなくても問題なし */ } }, 60);
@@ -8925,22 +9089,29 @@
 
       /* ================= 背景・ティッシュ箱スキン（着せ替え）の変更画面 =================
          プロフィール編集画面の各行には現在のものを表示し、「変更」ボタンで専用画面を開く。
-         バッジの付け替えUI（3枠＋限定バッジ一覧）も専用画面へ移し、プロフィール画面には置かない。
+         バッジの付け替えUI（1枠＋限定バッジ一覧）も専用画面へ移し、プロフィール画面には置かない。
          バッジの選択は従来どおり編集中の控え（pendingBadgeIds）に対して行い、
          プロフィール画面の保存ボタンで確定する。背景・スキンはタップした時点で
          保存され、その場で画面に反映される。 */
       var badgeEditOverlay = document.getElementById("badge-edit-overlay");
       var bgEditOverlay = document.getElementById("bg-edit-overlay");
       var skinEditOverlay = document.getElementById("skin-edit-overlay");
+      var frameEditOverlay = document.getElementById("frame-edit-overlay");
       var profileBadgePreview = document.getElementById("profile-badge-preview");
       var profileBgPreview = document.getElementById("profile-bg-preview");
       var profileSkinPreview = document.getElementById("profile-skin-preview");
+      var profileFramePreview = document.getElementById("profile-frame-preview");
       var bgPickGrid = document.getElementById("bg-pick-grid");
       var skinPickGrid = document.getElementById("skin-pick-grid");
+      var framePickGrid = document.getElementById("frame-pick-grid");
 
       /* 背景のスウォッチ（デフォルト＝今の水玉模様そのまま） */
       function backgroundSwatchHTML(def, cls) {
         return '<div class="' + cls + " bg-swatch-" + def.id + '" aria-hidden="true"></div>';
+      }
+      /* ランキング枠のスウォッチ（枠の見た目をした小さなチップに順位のサンプル文字を入れる） */
+      function rankFrameSwatchHTML(def, cls) {
+        return '<div class="' + cls + " frame-swatch frame-swatch-" + def.id + '" aria-hidden="true"><span class="frame-swatch-text">' + T("rankNum", 1) + "</span></div>";
       }
       /* ティッシュ箱スキンのミニプレビュー（デフォルト＝今のピンクの箱。
          鉄スキンは自己完結の defs を持つ鉄素材デザインで描く。本体と同じく黒い輪郭線付き。
@@ -9047,6 +9218,40 @@
             '<g transform="translate(252,76) rotate(10)"><path d="M-14 12 C-13 0 -8 -12 -2 -22 C0 -25 3 -25 5 -21 C10 -11 14 0 14 12 C8 15 -8 15 -14 12 Z" fill="#bd8550" stroke="#7d4e2c" stroke-width="3" stroke-linejoin="round"/><path d="M-8 9 C-7 2 -4 -6 0 -13 C3 -6 7 2 8 9 C4 11 -4 11 -8 9 Z" fill="#f6c1cf"/></g>' +
             "</svg>";
         }
+        if (def && def.id === "flower") {
+          /* お花の箱：本体の #flower-petals と同じ柄を自己完結の defs で描く。
+             淡いクリームの地に花びらと小花を敷き詰め、文字は濃いピンクにする */
+          var flowerSwirl = '<path d="M0 -9 C5.5 -5 5.5 5 0 10 C-5.5 5 -5.5 -5 0 -9 Z" transform="translate(14 12) rotate(24)" fill="#f78fb8" opacity="0.85"/>' +
+            '<path d="M0 -9 C5.5 -5 5.5 5 0 10 C-5.5 5 -5.5 -5 0 -9 Z" transform="translate(52 6) rotate(-32)" fill="#ffd94d" opacity="0.9"/>' +
+            '<path d="M0 -9 C5.5 -5 5.5 5 0 10 C-5.5 5 -5.5 -5 0 -9 Z" transform="translate(96 14) rotate(58)" fill="#b5d93d" opacity="0.85"/>' +
+            '<path d="M0 -9 C5.5 -5 5.5 5 0 10 C-5.5 5 -5.5 -5 0 -9 Z" transform="translate(114 44) rotate(-12)" fill="#f78fb8" opacity="0.85"/>' +
+            '<path d="M0 -9 C5.5 -5 5.5 5 0 10 C-5.5 5 -5.5 -5 0 -9 Z" transform="translate(34 44) rotate(140)" fill="#b5d93d" opacity="0.8"/>' +
+            '<path d="M0 -9 C5.5 -5 5.5 5 0 10 C-5.5 5 -5.5 -5 0 -9 Z" transform="translate(74 34) rotate(96)" fill="#f78fb8" opacity="0.8"/>' +
+            '<path d="M0 -9 C5.5 -5 5.5 5 0 10 C-5.5 5 -5.5 -5 0 -9 Z" transform="translate(8 66) rotate(-64)" fill="#ffd94d" opacity="0.9"/>' +
+            '<path d="M0 -9 C5.5 -5 5.5 5 0 10 C-5.5 5 -5.5 -5 0 -9 Z" transform="translate(58 70) rotate(18)" fill="#f78fb8" opacity="0.85"/>' +
+            '<path d="M0 -9 C5.5 -5 5.5 5 0 10 C-5.5 5 -5.5 -5 0 -9 Z" transform="translate(102 74) rotate(-104)" fill="#ffd94d" opacity="0.9"/>' +
+            '<path d="M0 -9 C5.5 -5 5.5 5 0 10 C-5.5 5 -5.5 -5 0 -9 Z" transform="translate(28 82) rotate(76)" fill="#b5d93d" opacity="0.8"/>';
+          var flowerSwMini = function (x, y, s, petal, center) {
+            return '<g transform="translate(' + x + " " + y + ") scale(" + s + ')"><g fill="' + petal + '">' +
+              '<ellipse cx="0" cy="-9" rx="5" ry="9.5"/><ellipse cx="0" cy="-9" rx="5" ry="9.5" transform="rotate(72)"/><ellipse cx="0" cy="-9" rx="5" ry="9.5" transform="rotate(144)"/><ellipse cx="0" cy="-9" rx="5" ry="9.5" transform="rotate(216)"/><ellipse cx="0" cy="-9" rx="5" ry="9.5" transform="rotate(288)"/>' +
+              '</g><circle r="4.4" fill="' + center + '"/></g>';
+          };
+          return '<svg viewBox="0 0 320 190" aria-hidden="true">' +
+            '<defs>' +
+              '<linearGradient id="flower-sw-grad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff8ee"/><stop offset="1" stop-color="#ffedf3"/></linearGradient>' +
+              '<pattern id="flower-sw-pattern" width="120" height="84" patternUnits="userSpaceOnUse"><rect width="120" height="84" fill="url(#flower-sw-grad)"/><g>' + flowerSwirl + '</g>' +
+              flowerSwMini(84, 58, 0.62, "#f78fb8", "#ffb703") + flowerSwMini(44, 26, 0.55, "#ffd94d", "#f08c00") + flowerSwMini(112, 84, 0.5, "#b5d93d", "#7cb342") +
+              '</pattern>' +
+            '</defs>' +
+            '<path d="M118 62 C112 30 132 12 148 26 C154 8 182 8 186 28 C202 14 218 32 210 62 Z" fill="#ffffff" stroke="#e8b7c8" stroke-width="3"/>' +
+            '<rect x="10" y="62" width="300" height="118" rx="18" fill="url(#flower-sw-pattern)" stroke="#c96a8b" stroke-width="4"/>' +
+            '<rect x="10" y="62" width="300" height="30" rx="15" fill="url(#flower-sw-pattern)" stroke="#c96a8b" stroke-width="4"/>' +
+            '<ellipse cx="160" cy="74" rx="72" ry="9" fill="#a34a68"/>' +
+            '<ellipse cx="160" cy="72" rx="72" ry="8" fill="#e79bb8"/>' +
+            '<text x="160" y="128" text-anchor="middle" font-size="25" font-weight="800" fill="#a02c55" letter-spacing="6">' + T("box4d") + '</text>' +
+            '<text x="160" y="154" text-anchor="middle" font-size="13" font-weight="700" fill="#c25e83" letter-spacing="4">TISSUE</text>' +
+            "</svg>";
+        }
         if (def && def.id === "muscle") {
           /* 筋トレ箱：肌色の箱＋最下部（細くした）と最上部の白マットの帯＋腕立て伏せ／
              腹筋を交互にする男の人の柄（本体の .muscle-deco と同じ配置・同じ絵柄で描く。
@@ -9117,30 +9322,28 @@
         document.body.setAttribute("data-bg", save.bgId || "default");
         document.body.setAttribute("data-skin", save.skinId || "default");
       }
-      /* プロフィール編集画面の3行（バッジ／背景／箱スキン）の現在表示を描き直す。
+      /* プロフィール編集画面の4行（バッジ／背景／箱スキン／ランキング枠）の現在表示を描き直す。
          バッジは編集中の選択（pendingBadgeIds）を、背景・スキンは保存済みの選択を表示する */
       function renderProfileRows() {
-        var picked = [];
-        for (var i = 0; i < 3; i++) {
-          if (!badgeSlotUnlocked(i)) continue;
-          var b = badgeById(pendingBadgeIds[i]);
-          if (b) picked.push(b);
-        }
-        profileBadgePreview.innerHTML = picked.length
-          ? '<span class="pr-badges">' + picked.map(function (b) { return anyBadgeHTML(b, 30); }).join("") + "</span>"
+        var picked = badgeById(pendingBadgeIds[0]);
+        profileBadgePreview.innerHTML = picked
+          ? '<span class="pr-badges">' + anyBadgeHTML(picked, 30) + "</span>"
           : '<span class="pr-none">' + T("profileNone") + '</span>';
         var bgDef = backgroundById(save.bgId) || BACKGROUNDS[0];
         profileBgPreview.innerHTML = backgroundSwatchHTML(bgDef, "") + '<span class="pr-name">' + defName(bgDef) + "</span>";
         var skinDef = boxSkinById(save.skinId) || BOX_SKINS[0];
         profileSkinPreview.innerHTML = '<span class="skin-swatch">' + boxSkinSwatchSVG(skinDef) + '</span><span class="pr-name">' + defName(skinDef) + "</span>";
+        var frameDef = rankFrameById(save.frameId) || RANK_FRAMES[0];
+        profileFramePreview.innerHTML = rankFrameSwatchHTML(frameDef, "") + '<span class="pr-name">' + defName(frameDef) + "</span>";
       }
       /* 変更専用画面のカード一覧（所持しているものだけ。使用中には目印を付ける） */
       function renderCosmePick(kind) {
         var isBg = kind === "bg";
-        var grid = isBg ? bgPickGrid : skinPickGrid;
-        var owned = isBg ? save.ownedBackgrounds : save.ownedSkins;
-        var current = isBg ? save.bgId : save.skinId;
-        var byId = isBg ? backgroundById : boxSkinById;
+        var isFrame = kind === "frame";
+        var grid = isBg ? bgPickGrid : (isFrame ? framePickGrid : skinPickGrid);
+        var owned = isBg ? save.ownedBackgrounds : (isFrame ? save.ownedFrames : save.ownedSkins);
+        var current = isBg ? save.bgId : (isFrame ? save.frameId : save.skinId);
+        var byId = isBg ? backgroundById : (isFrame ? rankFrameById : boxSkinById);
         grid.innerHTML = "";
         owned.forEach(function (id) {
           var def = byId(id);
@@ -9151,10 +9354,20 @@
           card.setAttribute("aria-label", id === current ? T("cosmeAriaUsing", defName(def)) : T("cosmeAriaChange", defName(def)));
           var preview = isBg
             ? backgroundSwatchHTML(def, "cosme-preview")
-            : '<div class="cosme-preview">' + boxSkinSwatchSVG(def) + "</div>";
+            : isFrame
+              ? rankFrameSwatchHTML(def, "cosme-preview")
+              : '<div class="cosme-preview">' + boxSkinSwatchSVG(def) + "</div>";
           card.innerHTML = (id === current ? '<span class="cosme-using">' + T("cosmeUsing") + '</span>' : "") + preview + '<span class="cosme-name">' + defName(def) + "</span>";
           card.addEventListener("click", function () {
-            if (isBg) { save.bgId = id; } else { save.skinId = id; }
+            if (isBg) { save.bgId = id; }
+            else if (isFrame) {
+              save.frameId = id;
+              /* 枠の変更は他のプレイヤーのランキングにも反映されるよう、その場で送信する */
+              if (typeof window.__tissueRankingSync === "function") {
+                try { window.__tissueRankingSync(); } catch (e) { /* ランキング送信の失敗は握りつぶす */ }
+              }
+            }
+            else { save.skinId = id; }
             persist();
             applyAppearance();
             renderCosmePick(kind);
@@ -9181,6 +9394,11 @@
         skinEditOverlay.classList.add("open");
       });
       document.getElementById("skin-edit-back").addEventListener("click", function () { skinEditOverlay.classList.remove("open"); });
+      document.getElementById("btn-edit-frame").addEventListener("click", function () {
+        renderCosmePick("frame");
+        frameEditOverlay.classList.add("open");
+      });
+      document.getElementById("frame-edit-back").addEventListener("click", function () { frameEditOverlay.classList.remove("open"); });
 
       /* ================= リセット ================= */
       var resetBtn = document.getElementById("btn-reset");
@@ -9737,19 +9955,153 @@
       var rankNumEl = document.getElementById("rank-num");
       var rankBarFillEl = document.getElementById("rank-bar-fill");
       var rankDotEl = document.getElementById("rank-dot");
+      var rankXpPopEl = document.getElementById("rank-xp-pop");
+      var rankChipEl = document.getElementById("btn-rank");
       var rankOverlay = document.getElementById("rank-overlay");
       var rankNowNumEl = document.getElementById("rank-now-num");
       var rankNowFillEl = document.getElementById("rank-now-fill");
       var rankXpLineEl = document.getElementById("rank-xp-line");
       var rankRewardListEl = document.getElementById("rank-reward-list");
       function fmtXp(n) { return String(Math.floor(n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
-      /* タイトル右上のチップ表示を最新の累計経験値に合わせる（renderAll から呼ばれる） */
+      /* タイトル右上のチップ表示を最新の累計経験値に合わせる（renderAll から呼ばれる）。
+         獲得演出の再生中はランク数字とゲージを演出側に任せ、通知ドットだけ更新する */
       function renderRank() {
         if (!save || !rankNumEl) return;
         var info = rankFromXp(save.rankXp || 0);
-        rankNumEl.textContent = info.rank;
-        rankBarFillEl.style.width = (info.rank >= RANK_MAX ? 100 : Math.max(0, Math.min(100, Math.floor(info.cur / info.need * 100)))) + "%";
+        if (!rankGainAnimActive) {
+          rankNumEl.textContent = info.rank;
+          rankBarFillEl.style.width = (info.rank >= RANK_MAX ? 100 : Math.max(0, Math.min(100, Math.floor(info.cur / info.need * 100)))) + "%";
+        }
         rankDotEl.style.display = rankClaimableCount() > 0 ? "block" : "none";
+      }
+      /* ================= ランク獲得演出（ゲーム→タイトル復帰時） =================
+         ゲーム画面に入った時点の累計経験値（showScreen が rankXpOnGameEnter に保存）と
+         現在の累計経験値を比べ、1以上増えていたらタイトル右上のチップで：
+         ①「+○○ XP」の数字ポップをパッと出して数秒で消す
+         ②ゲージとランク数字を「入室前の状態」に戻してから現在値までアニメーションで動かす
+            （ランクアップをまたぐ場合は満タン→次のランクのゲージ、と段階を踏む）
+         増えていなければ何も出さない。演出中もチップのタップは有効（ポップは
+         pointer-events: none）。タイトルを離れたら cancelRankGainAnimation で
+         表示を最終状態に確定させる */
+      var rankGainAnimActive = false;
+      var rankGainAnimToken = 0;
+      var rankGainTimers = [];
+      function rankBarPctOf(info) {
+        return info.rank >= RANK_MAX ? 100 : Math.max(0, Math.min(100, info.cur / info.need * 100));
+      }
+      function rankAnimLater(fn, ms) {
+        var t = setTimeout(fn, ms);
+        rankGainTimers.push(t);
+        return t;
+      }
+      function rankAnimClearTimers() {
+        rankGainTimers.forEach(function (t) { clearTimeout(t); });
+        rankGainTimers = [];
+      }
+      /* 演出を畳んでチップ表示を現在の累計経験値に確定させる */
+      function cancelRankGainAnimation() {
+        rankGainAnimToken++;
+        rankAnimClearTimers();
+        if (rankGainAnimActive) {
+          rankGainAnimActive = false;
+          if (rankBarFillEl) rankBarFillEl.style.transition = "";
+          renderRank();
+        }
+        if (rankXpPopEl) rankXpPopEl.classList.remove("show", "hide");
+        if (rankChipEl) rankChipEl.classList.remove("rank-up");
+      }
+      function playRankGainAnimation(fromXp) {
+        if (!save || !rankNumEl || !rankBarFillEl || !rankXpPopEl) return;
+        rankGainAnimToken++;
+        rankAnimClearTimers();
+        var token = rankGainAnimToken;
+        var alive = function () { return token === rankGainAnimToken; };
+        var toXp = save.rankXp || 0;
+        var gained = toXp - (typeof fromXp === "number" ? fromXp : toXp);
+        if (gained < 1) { rankGainAnimActive = false; renderRank(); return; }
+        var fromInfo = rankFromXp(fromXp);
+        var toInfo = rankFromXp(toXp);
+        rankGainAnimActive = true;
+        /* ① 獲得XPの数字ポップを出す */
+        rankXpPopEl.textContent = "+" + fmtXp(gained) + " XP";
+        rankXpPopEl.classList.remove("hide");
+        rankXpPopEl.classList.add("show");
+        /* ② ゲージとランク数字を「入室前」の状態へ即時に戻す（この後の遷移で現在値まで動かす） */
+        rankBarFillEl.style.transition = "none";
+        rankNumEl.textContent = fromInfo.rank;
+        rankBarFillEl.style.width = rankBarPctOf(fromInfo) + "%";
+        void rankBarFillEl.offsetWidth; // スタイルを確定させてから遷移を始める
+        var hidePopLater = function (ms) {
+          rankAnimLater(function () {
+            if (!alive()) return;
+            rankXpPopEl.classList.add("hide");
+            rankXpPopEl.classList.remove("show");
+            rankAnimLater(function () { rankXpPopEl.classList.remove("hide"); }, 500);
+          }, ms);
+        };
+        var reduceMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+        if (reduceMotion) {
+          /* モーション軽減：ゲージはすぐ最終状態にし、数字だけ短く見せる */
+          rankAnimLater(function () {
+            if (!alive()) return;
+            rankGainAnimActive = false;
+            rankBarFillEl.style.transition = "";
+            renderRank();
+          }, 350);
+          hidePopLater(1500);
+          return;
+        }
+        /* ゲージの移動ステップ列：{rank: そのステップで表示するランク, pct: 目標%, dur: ms}。
+           ランクをまたぐときは「満タンまで伸ばす→数字を切り替えて0から」を繰り返す */
+        var steps = [];
+        if (fromInfo.rank === toInfo.rank) {
+          steps.push({ rank: toInfo.rank, pct: rankBarPctOf(toInfo), dur: 950 });
+        } else {
+          steps.push({ rank: fromInfo.rank, pct: 100, dur: 650 });
+          for (var r = fromInfo.rank + 1; r < toInfo.rank; r++) {
+            steps.push({ rank: r, pct: 100, dur: 420 });
+          }
+          steps.push({ rank: toInfo.rank, pct: rankBarPctOf(toInfo), dur: 650 });
+        }
+        var totalMs = 380;
+        steps.forEach(function (st, i) {
+          totalMs += st.dur + 40 + (i > 0 && steps[i - 1].rank !== st.rank ? 160 : 0);
+        });
+        hidePopLater(Math.max(2600, totalMs + 500)); // 数字は最低でも約2.6秒見せる
+        var idx = 0;
+        var runStep = function () {
+          if (!alive()) return;
+          if (idx >= steps.length) {
+            rankGainAnimActive = false;
+            rankBarFillEl.style.transition = "";
+            renderRank();
+            return;
+          }
+          var st = steps[idx++];
+          if (String(rankNumEl.textContent) !== String(st.rank)) {
+            /* ランクが切り替わるステップ：数字を差し替えてゲージを0から伸ばす */
+            rankBarFillEl.style.transition = "none";
+            rankNumEl.textContent = st.rank;
+            rankBarFillEl.style.width = "0%";
+            void rankBarFillEl.offsetWidth;
+            if (rankChipEl) {
+              rankChipEl.classList.remove("rank-up");
+              void rankChipEl.offsetWidth;
+              rankChipEl.classList.add("rank-up");
+            }
+            rankAnimLater(function () {
+              if (!alive()) return;
+              rankBarFillEl.style.transition = "width " + st.dur + "ms ease";
+              rankBarFillEl.style.width = st.pct + "%";
+              rankAnimLater(runStep, st.dur + 40);
+            }, 160);
+          } else {
+            rankBarFillEl.style.transition = "width " + st.dur + "ms ease";
+            rankBarFillEl.style.width = st.pct + "%";
+            rankAnimLater(runStep, st.dur + 40);
+          }
+        };
+        rankAnimLater(runStep, 380); // 数字ポップを少し見せてからゲージを動かし始める
       }
       /* 報酬1件分の表示名とアイコンHTMLを返す */
       function rankRewardName(rw) {
@@ -9758,6 +10110,7 @@
         if (rw.type === "ticketL") { var tL = ticketDefByKey("L"); return tL ? defName(tL) : ""; }
         if (rw.type === "bg") { var b = backgroundById(rw.id); return b ? defName(b) : ""; }
         if (rw.type === "skin") { var s = boxSkinById(rw.id); return s ? defName(s) : ""; }
+        if (rw.type === "frame") { var f = rankFrameById(rw.id); return f ? defName(f) : ""; }
         return "";
       }
       function rankRewardIconHTML(rw) {
@@ -9766,6 +10119,7 @@
         if (rw.type === "ticketL") return ticketIconSVG(ticketDefByKey("L"), "rank", 52);
         if (rw.type === "bg") { var b = backgroundById(rw.id); return b ? backgroundSwatchHTML(b, "") : ""; }
         if (rw.type === "skin") { var s = boxSkinById(rw.id); return s ? '<span class="skin-swatch">' + boxSkinSwatchSVG(s) + "</span>" : ""; }
+        if (rw.type === "frame") { var f = rankFrameById(rw.id); return f ? rankFrameSwatchHTML(f, "") : ""; }
         return "";
       }
       /* 報酬を受け取る：種類ごとに所持へ反映し、保存して表示を更新する */
@@ -9794,6 +10148,10 @@
           toast = T("rankClaimedCosme", name);
         } else if (rw.type === "skin") {
           if (save.ownedSkins.indexOf(rw.id) === -1) save.ownedSkins.push(rw.id);
+          toast = T("rankClaimedCosme", name);
+        } else if (rw.type === "frame") {
+          if (!Array.isArray(save.ownedFrames)) save.ownedFrames = ["default"];
+          if (save.ownedFrames.indexOf(rw.id) === -1) save.ownedFrames.push(rw.id);
           toast = T("rankClaimedCosme", name);
         }
         persist();
@@ -9912,11 +10270,12 @@
         }
 
         /* ---------- 記録の送信 ----------
-           rankings/{playerId} に set（merge）。装備バッジは最大3個分を
-           badgeItem/badgeTier、badgeItem2/badgeTier2、badgeItem3/badgeTier3 で送り、
-           限定バッジを装備した枠は badgeSpecial/badgeSpecial2/badgeSpecial3 に
+           rankings/{playerId} に set（merge）。装備バッジは1個だけを
+           badgeItem/badgeTier で送り、限定バッジを装備した場合は badgeSpecial に
            識別子（"cat" / "dopa"）を送る。
-           未装備の枠や種別が変わった枠は deleteField で消して古いバッジが残らないようにする。
+           未装備や種別が変わった場合は deleteField で消して古いバッジが残らないようにする。
+           旧形式の2・3個目フィールド（badgeItem2/3 等）は deleteField で消し、
+           過去の送信で残った古いバッジが表示され続けないようにする。
            通信失敗時はすべて握りつぶし、ゲーム本体に影響させない。 */
         function syncRanking() {
           try {
@@ -9938,24 +10297,35 @@
             };
             var eqs = [];
             try { eqs = typeof window.equippedBadges === "function" ? window.equippedBadges() : []; } catch (e) { eqs = []; }
-            var badgeFields = [["badgeItem", "badgeTier"], ["badgeItem2", "badgeTier2"], ["badgeItem3", "badgeTier3"]];
-            var specialFields = ["badgeSpecial", "badgeSpecial2", "badgeSpecial3"];
-            for (var bi = 0; bi < 3; bi++) {
-              var bb = eqs[bi];
-              if (bb && bb.special && typeof bb.special.key === "string" && bb.special.key) {
-                /* 限定バッジはアイテムIDを持たないので、識別子を badgeSpecial 系で送り、その枠の通常バッジは消す */
-                data[specialFields[bi]] = bb.special.key;
-                data[badgeFields[bi][0]] = firebase.firestore.FieldValue.delete();
-                data[badgeFields[bi][1]] = firebase.firestore.FieldValue.delete();
-              } else if (bb && bb.tissue) {
-                data[badgeFields[bi][0]] = bb.tissue.id;
-                data[badgeFields[bi][1]] = bb.tier;
-                data[specialFields[bi]] = firebase.firestore.FieldValue.delete();
-              } else {
-                data[badgeFields[bi][0]] = firebase.firestore.FieldValue.delete();
-                data[badgeFields[bi][1]] = firebase.firestore.FieldValue.delete();
-                data[specialFields[bi]] = firebase.firestore.FieldValue.delete();
-              }
+            var bb = eqs[0];
+            if (bb && bb.special && typeof bb.special.key === "string" && bb.special.key) {
+              /* 限定バッジはアイテムIDを持たないので、識別子を badgeSpecial で送り、通常バッジは消す */
+              data.badgeSpecial = bb.special.key;
+              data.badgeItem = firebase.firestore.FieldValue.delete();
+              data.badgeTier = firebase.firestore.FieldValue.delete();
+            } else if (bb && bb.tissue) {
+              data.badgeItem = bb.tissue.id;
+              data.badgeTier = bb.tier;
+              data.badgeSpecial = firebase.firestore.FieldValue.delete();
+            } else {
+              data.badgeItem = firebase.firestore.FieldValue.delete();
+              data.badgeTier = firebase.firestore.FieldValue.delete();
+              data.badgeSpecial = firebase.firestore.FieldValue.delete();
+            }
+            /* 旧形式の2・3個目フィールドは送らず、残っていたら消す */
+            data.badgeItem2 = firebase.firestore.FieldValue.delete();
+            data.badgeTier2 = firebase.firestore.FieldValue.delete();
+            data.badgeItem3 = firebase.firestore.FieldValue.delete();
+            data.badgeTier3 = firebase.firestore.FieldValue.delete();
+            data.badgeSpecial2 = firebase.firestore.FieldValue.delete();
+            data.badgeSpecial3 = firebase.firestore.FieldValue.delete();
+            /* ランキング枠：選択中の枠IDを rankFrame で送る（バッジと同じ仕組みで
+               他のプレイヤーのランキング画面にもその人の行に枠が表示される）。
+               デフォルト枠のときは deleteField で消し、古い枠が残らないようにする */
+            if (typeof s.frameId === "string" && s.frameId && s.frameId !== "default") {
+              data.rankFrame = s.frameId;
+            } else {
+              data.rankFrame = firebase.firestore.FieldValue.delete();
             }
             var p = db.collection("rankings").doc(s.playerId).set(data, { merge: true });
             if (p && typeof p.catch === "function") p.catch(function () { /* オフライン等は無視 */ });
@@ -10032,6 +10402,19 @@
             var rank = rankOf(rows, row.rate || 0);
             var el = document.createElement("div");
             el.className = "rank-row" + (myId && row.__id === myId ? " me" : "");
+            /* ランキング枠：その人が選択中の枠を行に反映する。自分の行は
+               この端末の最新の選択（save.frameId）を優先し、他の人の行は
+               送信データの rankFrame を使う。実在する枠IDのときだけ付ける */
+            var frameId = null;
+            if (myId && row.__id === myId && s && typeof s.frameId === "string") frameId = s.frameId;
+            else if (typeof row.rankFrame === "string") frameId = row.rankFrame;
+            if (frameId && frameId !== "default") {
+              var frameOk = true;
+              try {
+                if (typeof window.rankFrameById === "function") frameOk = !!window.rankFrameById(frameId);
+              } catch (e) { frameOk = true; }
+              if (frameOk) el.className += " frame-" + frameId;
+            }
 
             var num = document.createElement("span");
             num.className = "rank-num" + (rank === 1 ? " top1" : "");
@@ -10040,13 +10423,11 @@
 
             var badgeCell = document.createElement("span");
             badgeCell.className = "rank-badge";
-            /* 装備バッジは最大3個まで並べる。旧形式（badgeItem のみ／badgeSpecial 無し）の
+            /* 装備バッジは1個だけ表示する。旧形式（badgeItem のみ／badgeSpecial 無し）の
                データでも壊れず、通常バッジだけが表示される。
-               枠に badgeSpecial があれば限定バッジのミニアイコンを優先表示する */
+               badgeSpecial があれば限定バッジのミニアイコンを優先表示する */
             var badgeSlots = [
-              { item: row.badgeItem, tier: row.badgeTier, special: row.badgeSpecial },
-              { item: row.badgeItem2, tier: row.badgeTier2, special: row.badgeSpecial2 },
-              { item: row.badgeItem3, tier: row.badgeTier3, special: row.badgeSpecial3 }
+              { item: row.badgeItem, tier: row.badgeTier, special: row.badgeSpecial }
             ];
             var badgesHTML = "";
             badgeSlots.forEach(function (slot) {
@@ -10124,13 +10505,8 @@
                     rate: d.rate,
                     badgeItem: d.badgeItem,
                     badgeTier: d.badgeTier,
-                    badgeItem2: d.badgeItem2,
-                    badgeTier2: d.badgeTier2,
-                    badgeItem3: d.badgeItem3,
-                    badgeTier3: d.badgeTier3,
                     badgeSpecial: d.badgeSpecial,
-                    badgeSpecial2: d.badgeSpecial2,
-                    badgeSpecial3: d.badgeSpecial3,
+                    rankFrame: d.rankFrame,
                     updatedAt: d.updatedAt
                   });
                 });
