@@ -246,6 +246,62 @@
       }
       .gear-btn:active { transform: translateY(-50%) scale(0.92); }
       .gear-btn svg { width: 26px; height: 26px; display: block; }
+      /* プレイヤーランク表示：タイトル画面の右上、上部ボタン3つの右側の空きを
+         すべて埋める横長チップ（ボタン）。左端は設定ボタン（left:112px＋幅46px）の
+         右に少し間を空けた位置から、右端は画面端まで。ゲーム画面には出さない。
+         中身は「RANK ◯」ラベル＋経験値の進捗バー。受け取れる報酬があるときは
+         バーの右端（チップ右上）に赤丸の通知ドットを出す */
+      .rank-chip {
+        position: absolute; left: 166px; right: 0; top: 50%; transform: translateY(-50%);
+        display: flex; align-items: center; gap: 8px;
+        min-height: 42px; padding: 7px 12px 7px 10px;
+        background: var(--card); border: 2px solid var(--card-line); border-radius: 999px;
+        box-shadow: var(--shadow); color: var(--ink);
+        font-weight: 800; text-align: left;
+      }
+      .rank-chip:active { transform: translateY(-50%) scale(0.97); }
+      .rank-chip-label { font-size: 0.8rem; letter-spacing: 0.05em; white-space: nowrap; color: var(--pink-deep); flex: none; }
+      .rank-chip-label .rank-num { font-size: 1.05rem; }
+      .rank-bar {
+        flex: 1; min-width: 24px; height: 10px; border-radius: 999px;
+        background: var(--pink-soft); overflow: hidden;
+      }
+      .rank-bar-fill { display: block; height: 100%; background: var(--pink); border-radius: 999px; transition: width 0.3s ease; }
+      .rank-dot {
+        position: absolute; top: -5px; right: -3px;
+        width: 14px; height: 14px; border-radius: 50%;
+        background: #e5322d; border: 2.5px solid #fff;
+        box-shadow: 0 1px 5px rgba(0, 0, 0, 0.35);
+      }
+      /* ---------- ランク報酬の小窓（モーダル） ---------- */
+      .rank-sheet { text-align: left; }
+      .rank-sheet h3 { text-align: center; }
+      .rank-now { margin-top: 10px; }
+      .rank-now-line { display: flex; align-items: baseline; justify-content: space-between; font-weight: 800; font-size: 0.9rem; color: var(--ink-soft); }
+      .rank-now-num { color: var(--pink-deep); font-size: 1.3rem; }
+      .rank-bar.big { height: 14px; margin-top: 6px; }
+      .rank-xp-line { margin-top: 6px; font-size: 0.8rem; font-weight: 700; color: var(--ink-soft); text-align: right; }
+      .rank-reward-list { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
+      .rank-row {
+        display: flex; align-items: center; gap: 10px; width: 100%;
+        padding: 9px 12px; border-radius: 16px; text-align: left;
+        background: var(--pink-soft); border: 2px solid transparent;
+        font-weight: 800; color: var(--ink);
+      }
+      .rank-row .rank-row-lv { flex: none; font-size: 0.78rem; color: var(--ink-soft); letter-spacing: 0.03em; min-width: 52px; }
+      .rank-row .rank-row-icon { flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 48px; }
+      .rank-row .rank-row-icon .bg-swatch-muscle { width: 54px; height: 38px; border-radius: 8px; flex: none; }
+      .rank-row .rank-row-icon .skin-swatch { border-radius: 8px; }
+      .rank-row .rank-row-icon .skin-swatch svg { width: 62px; height: auto; display: block; }
+      .rank-row .rank-row-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+      .rank-row .rank-row-name { font-size: 0.92rem; line-height: 1.35; }
+      .rank-row .rank-row-state { font-size: 0.76rem; font-weight: 800; color: var(--ink-soft); }
+      .rank-row.claimable { background: var(--card); border-color: var(--pink); box-shadow: var(--shadow); cursor: pointer; }
+      .rank-row.claimable:active { transform: scale(0.98); }
+      .rank-row.claimable .rank-row-state { color: #fff; background: var(--pink); align-self: flex-start; padding: 3px 12px; border-radius: 999px; font-size: 0.8rem; }
+      .rank-row.claimed { opacity: 0.62; }
+      .rank-row.locked { opacity: 0.55; }
+      .rank-soon { margin: 14px 2px 0; font-size: 0.82rem; font-weight: 700; color: var(--ink-soft); text-align: center; line-height: 1.6; }
       /* 設定モーダル：項目を縦に並べるシンプルなリスト形式（今後項目が増える前提） */
       .settings-list { display: flex; flex-direction: column; gap: 10px; margin-top: 6px; }
       .settings-list .bgm-btn, .settings-list .sfx-btn { width: 100%; text-align: left; }
@@ -611,7 +667,7 @@
         padding: 10px 20px; border-radius: 999px;
         box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
         opacity: 0; pointer-events: none; z-index: 120;
-        max-width: 92vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        max-width: 92vw; white-space: normal; text-align: center; line-height: 1.5;
         transition: opacity 0.25s ease, transform 0.25s ease;
       }
       .copy-toast.show { opacity: 1; transform: translate(-50%, 0); }
@@ -1715,6 +1771,44 @@
       }
       .profile-row-current .bg-swatch-cat { width: 54px; height: 34px; border-radius: 9px; flex: none; }
 
+      /* ---------- 背景「筋トレの背景」（プレイヤーランク25の報酬） ----------
+         薄灰色の地に、ダンベルのイラストを等間隔の格子状に並べた背景。
+         ダンベル1つの大きさは猫の壁紙の猫1匹と同程度（約55px幅）で、
+         150pxタイルを敷き詰めて等間隔に見せる。明るい地なので文字は
+         濃いグレー系で読みやすく保ち、カード地は白にする
+         （ダークモードでもこの配色で固定する） */
+      body[data-bg="muscle"] {
+        --bg: #e9e9ec;
+        --bg-dot: transparent;
+        --ink: #33343a;
+        --ink-soft: #71727c;
+        --card: #ffffff;
+        --card-line: #cfcfd8;
+        --pink-deep: #d63a72;
+        --pink-soft: #e2e2ea;
+        --gold-deep: #b97e0e;
+        --crystal-deep: #14748f;
+        --shadow: 0 10px 24px rgba(60, 60, 70, 0.16);
+        --toast-bg: rgba(51, 52, 58, 0.92);
+        --toast-ink: #f5f5f7;
+        background-color: #e9e9ec;
+        background-image:
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 150 150'%3E%3Cg transform='translate(75 75) scale(0.55) translate(-50 -50)'%3E%3Crect x='30' y='45.5' width='40' height='9' rx='4' fill='%238a8b93'/%3E%3Crect x='17' y='31' width='10' height='38' rx='3.5' fill='%234a4b52'/%3E%3Crect x='29' y='37' width='8' height='26' rx='3' fill='%235c5d66'/%3E%3Crect x='73' y='31' width='10' height='38' rx='3.5' fill='%234a4b52'/%3E%3Crect x='63' y='37' width='8' height='26' rx='3' fill='%235c5d66'/%3E%3Crect x='20' y='34' width='3.4' height='12' rx='1.7' fill='%23ffffff' opacity='.28'/%3E%3Crect x='76' y='34' width='3.4' height='12' rx='1.7' fill='%23ffffff' opacity='.28'/%3E%3C/g%3E%3C/svg%3E");
+        background-size: 150px 150px;
+        background-position: 50% 0;
+      }
+      /* 背景スウォッチ「筋トレ」（プロフィール行・変更画面・ランク報酬で共用。
+         小さな枠の中にダンベルが1つ見えるよう、本体より小さいタイルで敷く） */
+      .bg-swatch-muscle {
+        background-color: #e9e9ec;
+        background-image:
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 150 150'%3E%3Cg transform='translate(75 75) scale(0.55) translate(-50 -50)'%3E%3Crect x='30' y='45.5' width='40' height='9' rx='4' fill='%238a8b93'/%3E%3Crect x='17' y='31' width='10' height='38' rx='3.5' fill='%234a4b52'/%3E%3Crect x='29' y='37' width='8' height='26' rx='3' fill='%235c5d66'/%3E%3Crect x='73' y='31' width='10' height='38' rx='3.5' fill='%234a4b52'/%3E%3Crect x='63' y='37' width='8' height='26' rx='3' fill='%235c5d66'/%3E%3Crect x='20' y='34' width='3.4' height='12' rx='1.7' fill='%23ffffff' opacity='.28'/%3E%3Crect x='76' y='34' width='3.4' height='12' rx='1.7' fill='%23ffffff' opacity='.28'/%3E%3C/g%3E%3C/svg%3E");
+        background-size: 54px 54px;
+        background-position: center;
+        border: 1px solid #c6c6ce;
+      }
+      .profile-row-current .bg-swatch-muscle { width: 54px; height: 34px; border-radius: 9px; flex: none; }
+
 
       /* ---------- 箱スキン「もこもこの扉」 ----------
          質感表現はシンプルに割り切る：模様は白地に柔らかいクリーム状の
@@ -1867,6 +1961,27 @@
       body[data-skin="moon"] .box-svg text { fill: #33373d; }
       body[data-skin="moon"] .box-svg text + text { fill: #5a6068; }
       body[data-skin="moon"] .title-box-art text { fill: #33373d; }
+
+      /* ---------- 箱スキン「筋トレティッシュ箱」（プレイヤーランク45の報酬） ----------
+         箱全体は肌色。最下部と最上部に白いマット（運動マット）の細い帯を敷き、
+         その上で男の人が腕立て伏せと腹筋を交互にしている小さな柄（.muscle-deco、
+         箱SVGの中に置いた装飾グループ）を複数並べる。最上部の帯は、ゲーム画面では
+         フタ（スロット）の下・箱ラベル（「ノーマル」等）の上の余白に収め、
+         タイトル画面では「引き抜く！」の文字に重ならない位置に置く。
+         明るい肌色の地で白文字が消えないよう、箱の文字は濃い茶色にする */
+      body[data-skin="muscle"] .skin-body { fill: #f3c48d; }
+      body[data-skin="muscle"] .skin-lid { fill: #eaa964; }
+      body[data-skin="muscle"] .skin-slot { fill: #8a5a24; }
+      body[data-skin="muscle"] .box-svg ellipse:not(.skin-slot) { fill: #d99a55; }
+      body[data-skin="muscle"] .box-svg > circle { fill: #f8dcb2; }
+      body[data-skin="muscle"] .box-svg text { fill: #7c4512; }
+      body[data-skin="muscle"] .box-svg text + text { fill: #a5681f; }
+      body[data-skin="muscle"] .title-box-art text { fill: #7c4512; }
+      /* マットと運動する人の柄：筋トレスキンのときだけ表示する。
+         柄は path / circle だけで描き、色は各要素の属性で完結させる
+         （汎用の楕円・丸の一律塗りルールの対象にしない） */
+      .muscle-deco { display: none; }
+      body[data-skin="muscle"] .muscle-deco { display: block; }
 
       /* ---------- 背景「濃い青の背景」「黄緑の背景」「オレンジの背景」「白い背景」（色違いのデフォルト） ----------
          デフォルト背景（点々模様）の地の色違い。模様は本体の body ルールが
@@ -2387,6 +2502,11 @@
         #screen-title .notice-btn { font-size: 1.9rem; }
         /* タイトル画面のみ：図鑑・ショップ・ランキングのメニューは横長にして画面左下に固定 */
         #screen-title .title-menu { position: fixed; left: 26px; bottom: 26px; width: 360px; gap: 12px; margin-top: 0; }
+        /* PC版のランクチップ：ボタン3つは左端の縦カラムへ移るので、チップは
+           画面右上に固定幅で置く（タイトル見出しとは重ならない最上段） */
+        #screen-title .rank-chip { left: auto; width: min(400px, 42vw); min-height: 50px; }
+        #screen-title .rank-chip-label { font-size: 0.92rem; }
+        #screen-title .rank-chip-label .rank-num { font-size: 1.2rem; }
         /* タイトル画面のみ：タイトル〜箱〜プレイヤー名〜ストック表示を縦に均等配置し、
            画面の高さいっぱいに広げてスクロールなしで収める */
         #screen-title { justify-content: space-evenly; }
@@ -2541,6 +2661,11 @@
           <button class="gear-btn" id="btn-settings" type="button" data-i18n-aria="settingsAria" aria-label="設定を開く">
             <svg viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><rect x="10.7" y="2" width="2.6" height="4.4" rx="1.1"/><rect x="10.7" y="2" width="2.6" height="4.4" rx="1.1" transform="rotate(45 12 12)"/><rect x="10.7" y="2" width="2.6" height="4.4" rx="1.1" transform="rotate(90 12 12)"/><rect x="10.7" y="2" width="2.6" height="4.4" rx="1.1" transform="rotate(135 12 12)"/><rect x="10.7" y="2" width="2.6" height="4.4" rx="1.1" transform="rotate(180 12 12)"/><rect x="10.7" y="2" width="2.6" height="4.4" rx="1.1" transform="rotate(225 12 12)"/><rect x="10.7" y="2" width="2.6" height="4.4" rx="1.1" transform="rotate(270 12 12)"/><rect x="10.7" y="2" width="2.6" height="4.4" rx="1.1" transform="rotate(315 12 12)"/><circle cx="12" cy="12" r="6.6"/></g><circle cx="12" cy="12" r="2.6" style="fill:var(--card)"/></svg>
           </button>
+          <button class="rank-chip" id="btn-rank" type="button" data-i18n-aria="rankAria" aria-label="プレイヤーランクと報酬を開く">
+            <span class="rank-chip-label">RANK <span class="rank-num" id="rank-num">1</span></span>
+            <span class="rank-bar"><span class="rank-bar-fill" id="rank-bar-fill" style="width:0%"></span></span>
+            <span class="rank-dot" id="rank-dot" style="display:none"></span>
+          </button>
           <div class="title-badge title-badge-spacer" aria-hidden="true">&nbsp;</div>
         </div>
         <h1 class="game-title" data-i18n-html="gameTitleHtml">4次元<br /><span class="accent line2">箱ティッシュ</span></h1>
@@ -2599,6 +2724,60 @@
               <g transform="translate(125,42) rotate(10) scale(0.55)">
                 <path class="ne-ear" d="M-14 12 C-13 0 -8 -12 -2 -22 C0 -25 3 -25 5 -21 C10 -11 14 0 14 12 C8 15 -8 15 -14 12 Z"/>
                 <path class="ne-earin" d="M-8 9 C-7 2 -4 -6 0 -13 C3 -6 7 2 8 9 C4 11 -4 11 -8 9 Z"/>
+              </g>
+            </g>
+            <!-- 筋トレスキン専用：最下部と最上部の白いマットの帯と、その上で腕立て伏せ／
+                 腹筋を交互にする男の人の小さな柄（CSSで .muscle-deco は筋トレ時のみ表示）。
+                 最下部の帯は細くし（y=77〜86）、最上部の帯はフタの下（y=48〜57）に置いて、
+                 どちらも「引き抜く！」の文字（y=72）には重ならないようにする -->
+            <g class="muscle-deco" aria-hidden="true">
+              <path d="M18 48 H152 V57 H18 Z" fill="#ffffff" opacity="0.95"/>
+              <g transform="translate(32,48.5) scale(0.4)">
+                <path d="M27 13 L38 16.5" stroke="#3a4a5a" stroke-width="4" stroke-linecap="round" fill="none"/>
+                <path d="M9 8 L27 13" stroke="#2f7fe0" stroke-width="5" stroke-linecap="round" fill="none"/>
+                <path d="M12 10 L11 19" stroke="#c98a54" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+                <path d="M19 11.5 L19.5 19" stroke="#c98a54" stroke-width="3.2" stroke-linecap="round" fill="none" opacity="0.7"/>
+                <circle cx="6" cy="6" r="3.6" fill="#f0bd8a"/>
+                <path d="M2.4 5.4 a3.6 3.6 0 0 1 7.2 0 Z" fill="#4a3220"/>
+              </g>
+              <g transform="translate(75,48.5) scale(0.4)">
+                <path d="M20 16 L27 7 L33 16 H38" stroke="#3a4a5a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                <path d="M10 13 Q16 9.5 21 15" stroke="#2f7fe0" stroke-width="5" stroke-linecap="round" fill="none"/>
+                <path d="M13 11.5 L19 14" stroke="#c98a54" stroke-width="3" stroke-linecap="round" fill="none"/>
+                <circle cx="7" cy="10" r="3.6" fill="#f0bd8a"/>
+                <path d="M3.4 9.4 a3.6 3.6 0 0 1 7.2 0 Z" fill="#4a3220"/>
+              </g>
+              <g transform="translate(138,48.5) scale(-0.4,0.4)">
+                <path d="M27 13 L38 16.5" stroke="#3a4a5a" stroke-width="4" stroke-linecap="round" fill="none"/>
+                <path d="M9 8 L27 13" stroke="#2f7fe0" stroke-width="5" stroke-linecap="round" fill="none"/>
+                <path d="M12 10 L11 19" stroke="#c98a54" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+                <path d="M19 11.5 L19.5 19" stroke="#c98a54" stroke-width="3.2" stroke-linecap="round" fill="none" opacity="0.7"/>
+                <circle cx="6" cy="6" r="3.6" fill="#f0bd8a"/>
+                <path d="M2.4 5.4 a3.6 3.6 0 0 1 7.2 0 Z" fill="#4a3220"/>
+              </g>
+              <path d="M18 77 H152 V78 a8 8 0 0 1 -8 8 H26 a8 8 0 0 1 -8 -8 Z" fill="#ffffff" opacity="0.95"/>
+              <g transform="translate(32,77.5) scale(0.4)">
+                <path d="M27 13 L38 16.5" stroke="#3a4a5a" stroke-width="4" stroke-linecap="round" fill="none"/>
+                <path d="M9 8 L27 13" stroke="#2f7fe0" stroke-width="5" stroke-linecap="round" fill="none"/>
+                <path d="M12 10 L11 19" stroke="#c98a54" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+                <path d="M19 11.5 L19.5 19" stroke="#c98a54" stroke-width="3.2" stroke-linecap="round" fill="none" opacity="0.7"/>
+                <circle cx="6" cy="6" r="3.6" fill="#f0bd8a"/>
+                <path d="M2.4 5.4 a3.6 3.6 0 0 1 7.2 0 Z" fill="#4a3220"/>
+              </g>
+              <g transform="translate(75,77.5) scale(0.4)">
+                <path d="M20 16 L27 7 L33 16 H38" stroke="#3a4a5a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                <path d="M10 13 Q16 9.5 21 15" stroke="#2f7fe0" stroke-width="5" stroke-linecap="round" fill="none"/>
+                <path d="M13 11.5 L19 14" stroke="#c98a54" stroke-width="3" stroke-linecap="round" fill="none"/>
+                <circle cx="7" cy="10" r="3.6" fill="#f0bd8a"/>
+                <path d="M3.4 9.4 a3.6 3.6 0 0 1 7.2 0 Z" fill="#4a3220"/>
+              </g>
+              <g transform="translate(138,77.5) scale(-0.4,0.4)">
+                <path d="M27 13 L38 16.5" stroke="#3a4a5a" stroke-width="4" stroke-linecap="round" fill="none"/>
+                <path d="M9 8 L27 13" stroke="#2f7fe0" stroke-width="5" stroke-linecap="round" fill="none"/>
+                <path d="M12 10 L11 19" stroke="#c98a54" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+                <path d="M19 11.5 L19.5 19" stroke="#c98a54" stroke-width="3.2" stroke-linecap="round" fill="none" opacity="0.7"/>
+                <circle cx="6" cy="6" r="3.6" fill="#f0bd8a"/>
+                <path d="M2.4 5.4 a3.6 3.6 0 0 1 7.2 0 Z" fill="#4a3220"/>
               </g>
             </g>
           </svg>
@@ -2700,6 +2879,76 @@
                 <g transform="translate(252,44) rotate(10)">
                   <path class="ne-ear" d="M-14 12 C-13 0 -8 -12 -2 -22 C0 -25 3 -25 5 -21 C10 -11 14 0 14 12 C8 15 -8 15 -14 12 Z"/>
                   <path class="ne-earin" d="M-8 9 C-7 2 -4 -6 0 -13 C3 -6 7 2 8 9 C4 11 -4 11 -8 9 Z"/>
+                </g>
+              </g>
+              <!-- 筋トレスキン専用：最下部と最上部の白いマットの帯と、その上で腕立て伏せ／
+                   腹筋を交互にする男の人の柄（CSSで .muscle-deco は筋トレ時のみ表示）。
+                   最下部の帯は細くし（y=160〜180）、最上部の帯はフタの下端（y=64）から
+                   箱ラベル（「ノーマル」等、y=90）の上の余白（y=64〜77）に収めて、
+                   スロット・ラベル・「4次元箱」（y=121）・「TISSUE」（y=150）の
+                   どの文字にも重ならないように置く -->
+              <g class="muscle-deco" aria-hidden="true">
+                <path d="M10 64 H310 V77 H10 Z" fill="#ffffff" opacity="0.95"/>
+                <g transform="translate(32,64.8) scale(0.55)">
+                  <path d="M27 13 L38 16.5" stroke="#3a4a5a" stroke-width="4" stroke-linecap="round" fill="none"/>
+                  <path d="M9 8 L27 13" stroke="#2f7fe0" stroke-width="5" stroke-linecap="round" fill="none"/>
+                  <path d="M12 10 L11 19" stroke="#c98a54" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+                  <path d="M19 11.5 L19.5 19" stroke="#c98a54" stroke-width="3.2" stroke-linecap="round" fill="none" opacity="0.7"/>
+                  <circle cx="6" cy="6" r="3.6" fill="#f0bd8a"/>
+                  <path d="M2.4 5.4 a3.6 3.6 0 0 1 7.2 0 Z" fill="#4a3220"/>
+                </g>
+                <g transform="translate(112,64.8) scale(0.55)">
+                  <path d="M20 16 L27 7 L33 16 H38" stroke="#3a4a5a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                  <path d="M10 13 Q16 9.5 21 15" stroke="#2f7fe0" stroke-width="5" stroke-linecap="round" fill="none"/>
+                  <path d="M13 11.5 L19 14" stroke="#c98a54" stroke-width="3" stroke-linecap="round" fill="none"/>
+                  <circle cx="7" cy="10" r="3.6" fill="#f0bd8a"/>
+                  <path d="M3.4 9.4 a3.6 3.6 0 0 1 7.2 0 Z" fill="#4a3220"/>
+                </g>
+                <g transform="translate(192,64.8) scale(0.55)">
+                  <path d="M27 13 L38 16.5" stroke="#3a4a5a" stroke-width="4" stroke-linecap="round" fill="none"/>
+                  <path d="M9 8 L27 13" stroke="#2f7fe0" stroke-width="5" stroke-linecap="round" fill="none"/>
+                  <path d="M12 10 L11 19" stroke="#c98a54" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+                  <path d="M19 11.5 L19.5 19" stroke="#c98a54" stroke-width="3.2" stroke-linecap="round" fill="none" opacity="0.7"/>
+                  <circle cx="6" cy="6" r="3.6" fill="#f0bd8a"/>
+                  <path d="M2.4 5.4 a3.6 3.6 0 0 1 7.2 0 Z" fill="#4a3220"/>
+                </g>
+                <g transform="translate(272,64.8) scale(0.55)">
+                  <path d="M20 16 L27 7 L33 16 H38" stroke="#3a4a5a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                  <path d="M10 13 Q16 9.5 21 15" stroke="#2f7fe0" stroke-width="5" stroke-linecap="round" fill="none"/>
+                  <path d="M13 11.5 L19 14" stroke="#c98a54" stroke-width="3" stroke-linecap="round" fill="none"/>
+                  <circle cx="7" cy="10" r="3.6" fill="#f0bd8a"/>
+                  <path d="M3.4 9.4 a3.6 3.6 0 0 1 7.2 0 Z" fill="#4a3220"/>
+                </g>
+                <path d="M10 160 H310 V164 a16 16 0 0 1 -16 16 H26 a16 16 0 0 1 -16 -16 Z" fill="#ffffff" opacity="0.95"/>
+                <g transform="translate(32,161) scale(0.85)">
+                  <path d="M27 13 L38 16.5" stroke="#3a4a5a" stroke-width="4" stroke-linecap="round" fill="none"/>
+                  <path d="M9 8 L27 13" stroke="#2f7fe0" stroke-width="5" stroke-linecap="round" fill="none"/>
+                  <path d="M12 10 L11 19" stroke="#c98a54" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+                  <path d="M19 11.5 L19.5 19" stroke="#c98a54" stroke-width="3.2" stroke-linecap="round" fill="none" opacity="0.7"/>
+                  <circle cx="6" cy="6" r="3.6" fill="#f0bd8a"/>
+                  <path d="M2.4 5.4 a3.6 3.6 0 0 1 7.2 0 Z" fill="#4a3220"/>
+                </g>
+                <g transform="translate(112,161) scale(0.85)">
+                  <path d="M20 16 L27 7 L33 16 H38" stroke="#3a4a5a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                  <path d="M10 13 Q16 9.5 21 15" stroke="#2f7fe0" stroke-width="5" stroke-linecap="round" fill="none"/>
+                  <path d="M13 11.5 L19 14" stroke="#c98a54" stroke-width="3" stroke-linecap="round" fill="none"/>
+                  <circle cx="7" cy="10" r="3.6" fill="#f0bd8a"/>
+                  <path d="M3.4 9.4 a3.6 3.6 0 0 1 7.2 0 Z" fill="#4a3220"/>
+                </g>
+                <g transform="translate(192,161) scale(0.85)">
+                  <path d="M27 13 L38 16.5" stroke="#3a4a5a" stroke-width="4" stroke-linecap="round" fill="none"/>
+                  <path d="M9 8 L27 13" stroke="#2f7fe0" stroke-width="5" stroke-linecap="round" fill="none"/>
+                  <path d="M12 10 L11 19" stroke="#c98a54" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+                  <path d="M19 11.5 L19.5 19" stroke="#c98a54" stroke-width="3.2" stroke-linecap="round" fill="none" opacity="0.7"/>
+                  <circle cx="6" cy="6" r="3.6" fill="#f0bd8a"/>
+                  <path d="M2.4 5.4 a3.6 3.6 0 0 1 7.2 0 Z" fill="#4a3220"/>
+                </g>
+                <g transform="translate(272,161) scale(0.85)">
+                  <path d="M20 16 L27 7 L33 16 H38" stroke="#3a4a5a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                  <path d="M10 13 Q16 9.5 21 15" stroke="#2f7fe0" stroke-width="5" stroke-linecap="round" fill="none"/>
+                  <path d="M13 11.5 L19 14" stroke="#c98a54" stroke-width="3" stroke-linecap="round" fill="none"/>
+                  <circle cx="7" cy="10" r="3.6" fill="#f0bd8a"/>
+                  <path d="M3.4 9.4 a3.6 3.6 0 0 1 7.2 0 Z" fill="#4a3220"/>
                 </g>
               </g>
             </svg>
@@ -3045,6 +3294,21 @@
         <p class="shop-confirm-lines" id="shop-confirm-lines"></p>
         <button class="close-btn" id="shop-confirm-ok" type="button">交換する</button>
         <button class="shop-cancel-btn" id="shop-confirm-cancel" type="button" data-i18n="shopCancel">やめる</button>
+      </div>
+    </div>
+
+    <!-- ============ プレイヤーランク：報酬受け取りモーダル ============ -->
+    <div class="overlay" id="rank-overlay">
+      <div class="sheet rank-sheet" role="dialog" aria-modal="true" aria-labelledby="rank-overlay-title">
+        <h3 id="rank-overlay-title" data-i18n="rankTitle">プレイヤーランク</h3>
+        <div class="rank-now">
+          <div class="rank-now-line"><span data-i18n="rankNow">現在のランク</span><span class="rank-now-num">Rank <span id="rank-now-num">1</span></span></div>
+          <div class="rank-bar big"><span class="rank-bar-fill" id="rank-now-fill" style="width:0%"></span></div>
+          <div class="rank-xp-line" id="rank-xp-line"></div>
+        </div>
+        <div class="rank-reward-list" id="rank-reward-list"></div>
+        <p class="rank-soon" data-i18n="rankComingSoon">Rank 55以降の報酬は今後実装予定！お楽しみに</p>
+        <button class="close-btn" id="rank-close" type="button" data-i18n="close">とじる</button>
       </div>
     </div>
 
@@ -3487,7 +3751,21 @@
           rankMine: "あなたは {0}位（コンプ率 {1}%）",
           rankLoading: "読み込み中…",
           rankError: "ランキングを取得できませんでした",
-          noticeEmpty: "現在お知らせはありません"
+          noticeEmpty: "現在お知らせはありません",
+          rankAria: "プレイヤーランクと報酬を開く",
+          rankTitle: "プレイヤーランク",
+          rankNow: "現在のランク",
+          rankToNext: "あと {0} XP で Rank {1}",
+          rankMaxed: "カンスト！累計 {0} XP",
+          rankTotalXp: "累計 {0} XP",
+          rankClaim: "受け取る",
+          rankClaimedLabel: "✓ 受け取り済み",
+          rankLockedLabel: "Rank {0} で解放",
+          rankRewardLv: "Rank {0}",
+          rankComingSoon: "Rank 55以降の報酬は今後実装予定！お楽しみに",
+          rankClaimedBadge: "限定バッジ「{0}」を受け取った！バッジ変更画面で装備できるよ",
+          rankClaimedTicket: "「{0}」を受け取った！（所持 {1} 枚）",
+          rankClaimedCosme: "「{0}」を受け取った！プロフィールから変更可能！"
         },
         en: {
           docTitle: "4D Tissue Box",
@@ -3702,7 +3980,21 @@
           rankMine: "You are #{0} ({1}% complete)",
           rankLoading: "Loading…",
           rankError: "Couldn't load the ranking",
-          noticeEmpty: "No announcements right now"
+          noticeEmpty: "No announcements right now",
+          rankAria: "Open player rank and rewards",
+          rankTitle: "Player Rank",
+          rankNow: "Current Rank",
+          rankToNext: "{0} XP to Rank {1}",
+          rankMaxed: "MAX! Total {0} XP",
+          rankTotalXp: "Total {0} XP",
+          rankClaim: "Claim",
+          rankClaimedLabel: "✓ Claimed",
+          rankLockedLabel: "Unlocks at Rank {0}",
+          rankRewardLv: "Rank {0}",
+          rankComingSoon: "Rewards for Rank 55 and beyond are coming soon. Stay tuned!",
+          rankClaimedBadge: "You got the limited badge “{0}”! Equip it from the badge change screen.",
+          rankClaimedTicket: "You got “{0}”! (You have {1})",
+          rankClaimedCosme: "You got “{0}”! You can change it from your profile!"
         }
       };
       function curLang() {
@@ -3955,7 +4247,21 @@
         { key: "tgod", name: "ティッシュ神バッジ", nameEn: "Tissue God Badge", art: "shop", shop: true, line: "m", stage: 5, tier: 5, price: 200, person: "god",
           note: "コインショップで交換した限定バッジ！画面左上の名前をタップしてバッジ設定を開くと、このバッジを名前の横に付けられるよ。", noteEn: "A limited badge traded at the Coin Shop! Tap your name at the top-left of the screen to open badge settings and wear it next to your name." },
         { key: "tgoddess", name: "ティッシュ女神バッジ", nameEn: "Tissue Goddess Badge", art: "shop", shop: true, line: "f", stage: 5, tier: 5, price: 200, person: "goddess",
-          note: "コインショップで交換した限定バッジ！画面左上の名前をタップしてバッジ設定を開くと、このバッジを名前の横に付けられるよ。", noteEn: "A limited badge traded at the Coin Shop! Tap your name at the top-left of the screen to open badge settings and wear it next to your name." }
+          note: "コインショップで交換した限定バッジ！画面左上の名前をタップしてバッジ設定を開くと、このバッジを名前の横に付けられるよ。", noteEn: "A limited badge traded at the Coin Shop! Tap your name at the top-left of the screen to open badge settings and wear it next to your name." },
+        /* プレイヤーランク報酬のレベルバッジ（Rank 10/20/30/40/50）。
+           獲得判定は所持数・購入記録ではなく、ランク報酬の受け取り記録（save.rankBadges）で判定する
+           （specialBadgeEarned 参照）。デザインはブロンズ枠＋ポップなフォントの大きな数字で統一し、
+           数字だけが変わる（art: "rank"、rankLv が数字） */
+        { key: "rank10", name: "レベル10バッジ", nameEn: "Level 10 Badge", art: "rank", rank: true, rankLv: 10,
+          note: "プレイヤーランク10の報酬でもらった限定バッジ！バッジ変更画面で名前の横に付けられるよ。", noteEn: "A limited badge from the Player Rank 10 reward! Wear it next to your name from the badge change screen." },
+        { key: "rank20", name: "レベル20バッジ", nameEn: "Level 20 Badge", art: "rank", rank: true, rankLv: 20,
+          note: "プレイヤーランク20の報酬でもらった限定バッジ！バッジ変更画面で名前の横に付けられるよ。", noteEn: "A limited badge from the Player Rank 20 reward! Wear it next to your name from the badge change screen." },
+        { key: "rank30", name: "レベル30バッジ", nameEn: "Level 30 Badge", art: "rank", rank: true, rankLv: 30,
+          note: "プレイヤーランク30の報酬でもらった限定バッジ！バッジ変更画面で名前の横に付けられるよ。", noteEn: "A limited badge from the Player Rank 30 reward! Wear it next to your name from the badge change screen." },
+        { key: "rank40", name: "レベル40バッジ", nameEn: "Level 40 Badge", art: "rank", rank: true, rankLv: 40,
+          note: "プレイヤーランク40の報酬でもらった限定バッジ！バッジ変更画面で名前の横に付けられるよ。", noteEn: "A limited badge from the Player Rank 40 reward! Wear it next to your name from the badge change screen." },
+        { key: "rank50", name: "レベル50バッジ", nameEn: "Level 50 Badge", art: "rank", rank: true, rankLv: 50,
+          note: "プレイヤーランク50の報酬でもらった限定バッジ！バッジ変更画面で名前の横に付けられるよ。", noteEn: "A limited badge from the Player Rank 50 reward! Wear it next to your name from the badge change screen." }
       ];
       function specialEquipKey(def) { return "special:" + def.key; }
       function specialBadgeByEquipKey(key) {
@@ -3971,6 +4277,8 @@
         if (!def || !save) return false;
         /* プレゼントコードで付与されたバッジは、条件達成・購入と無関係に所持扱いにする */
         if (save.giftBadges && save.giftBadges[def.key]) return true;
+        /* プレイヤーランク報酬のレベルバッジは、報酬の受け取り記録（save.rankBadges）で判定する */
+        if (def.rank) return !!(save.rankBadges && save.rankBadges[def.key]);
         if (def.shop) return !!(save.shopBadges && save.shopBadges[def.key]);
         if (!save.counts) return false;
         for (var i = 0; i < def.items.length; i++) {
@@ -4184,8 +4492,29 @@
           '<text x="50" y="84" text-anchor="middle" font-family="\'Arial Rounded MT Bold\',\'Hiragino Maru Gothic ProN\',\'Hiragino Sans\',sans-serif" font-size="10" font-weight="800" letter-spacing="0.4" fill="#0d5a74" stroke="#ffffff" stroke-width="1.6" paint-order="stroke" stroke-linejoin="round">complete！</text>' +
           '</svg>';
       }
+      /* プレイヤーランク報酬のレベルバッジ：ブロンズ枠の丸バッジに、
+         ポップな丸ゴシックフォントで大きな数字を入れたデザイン。
+         Rank 10/20/30/40/50 で数字だけが変わり、枠・色・書体は全て共通 */
+      function rankBadgeSVG(def, size) {
+        var lv = def && def.rankLv ? def.rankLv : 10;
+        return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 100 100" aria-hidden="true">' +
+          '<defs>' +
+          '<linearGradient id="rankbadge-bronze" x1="0" y1="0" x2="0" y2="1">' +
+          '<stop offset="0" stop-color="#f0b269"/><stop offset="0.5" stop-color="#cd7f32"/><stop offset="1" stop-color="#9c5a1a"/>' +
+          '</linearGradient>' +
+          '</defs>' +
+          '<circle cx="50" cy="50" r="46" fill="url(#rankbadge-bronze)" stroke="#7c4a12" stroke-width="2.4"/>' +
+          '<circle cx="50" cy="50" r="45" fill="none" stroke="#ffe1ae" stroke-width="1.4" opacity="0.75"/>' +
+          '<circle cx="50" cy="50" r="36.5" fill="#fff6e6" stroke="#a5681f" stroke-width="1.8"/>' +
+          '<path d="M14 30 l1.8 4.2 4.2 1.8 -4.2 1.8 -1.8 4.2 -1.8 -4.2 -4.2 -1.8 4.2 -1.8 Z" fill="#ffe98a" stroke="#b97e0e" stroke-width="1"/>' +
+          '<path d="M86 30 l1.8 4.2 4.2 1.8 -4.2 1.8 -1.8 4.2 -1.8 -4.2 -4.2 -1.8 4.2 -1.8 Z" fill="#ffe98a" stroke="#b97e0e" stroke-width="1"/>' +
+          '<text x="50" y="37" text-anchor="middle" font-family="\'Arial Rounded MT Bold\',\'Hiragino Maru Gothic ProN\',\'Hiragino Sans\',sans-serif" font-size="11.5" font-weight="800" letter-spacing="2.5" fill="#a5681f">LEVEL</text>' +
+          '<text x="50" y="76" text-anchor="middle" font-family="\'Arial Rounded MT Bold\',\'Hiragino Maru Gothic ProN\',\'Hiragino Sans\',sans-serif" font-size="39" font-weight="800" fill="#e0568c" stroke="#ffffff" stroke-width="1.2" paint-order="stroke" stroke-linejoin="round">' + lv + '</text>' +
+          '</svg>';
+      }
       function specialBadgeSVG(def, size) {
         if (def && def.art === "shop") return shopPersonSVG(def, size);
+        if (def && def.art === "rank") return rankBadgeSVG(def, size);
         if (def && def.art === "dopa") return dopaBadgeSVG(size);
         if (def && def.art === "sword") return swordBadgeSVG(size);
         if (def && def.art === "konbini") return konbiniBadgeSVG(size);
@@ -4196,11 +4525,15 @@
         if (def && def.shop) return shopBadgeHTML(def, size);
         /* セレクション制覇バッジ全種に虹色の後光（.special-halo / .special-rays）を付ける。
            小さい表示（56px以下：ランキング30px・名前チップ34px・装備枠30px・バッジ選択52px）は
-           .mini にして後光の広がりを抑え、隣の要素と重ならないようにする */
+           .mini にして後光の広がりを抑え、隣の要素と重ならないようにする。
+           プレイヤーランクのレベルバッジ（art: "rank"）は後光なし（2026-12-08 決定）。
+           将来ランクバッジがグレードアップした時に後光を付け直せるよう、
+           後光の有無は下の withHalo の条件だけで切り替える */
+        var withHalo = !(def && def.art === "rank");
         var mini = size <= 56;
         return '<span class="special-badge' + (mini ? " mini" : "") + '" style="width:' + size + "px;height:" + size + 'px" role="img" aria-label="' +
           defName(def) + '">' +
-          '<span class="special-halo"></span><span class="special-rays"></span>' +
+          (withHalo ? '<span class="special-halo"></span><span class="special-rays"></span>' : "") +
           specialBadgeSVG(def, size) + "</span>";
       }
 
@@ -6068,7 +6401,11 @@
         /* プレゼント専用（priceなし・freeなし）：ショップには並ばず、最初から所持もしていない。
            プレゼントコード NEKOKABEHAKO で背景「猫の壁紙」とセットでもらえる */
         { id: "cat", name: "猫の壁紙", nameEn: "Cat Wallpaper",
-          desc: "茶色い猫ちゃんがいっぱいの壁紙！ポーズもいろいろで癒される〜", descEn: "A wallpaper full of brown cats in all kinds of poses. So soothing~" }
+          desc: "茶色い猫ちゃんがいっぱいの壁紙！ポーズもいろいろで癒される〜", descEn: "A wallpaper full of brown cats in all kinds of poses. So soothing~" },
+        /* プレイヤーランク報酬専用（priceなし・freeなし）：ショップには並ばず、最初から所持もしていない。
+           プレイヤーランク25の報酬を受け取ると所持リストへ入る */
+        { id: "muscle", name: "筋トレの背景", nameEn: "Muscle Training Background",
+          desc: "ダンベルがいっぱいの背景。ティッシュを引き抜いて、ついでに筋肉も鍛えちゃおう！", descEn: "A background full of dumbbells. Pull tissues and train your muscles at the same time!" }
       ];
       var BOX_SKINS = [
         { id: "default", name: "デフォルト", nameEn: "Default", free: true },
@@ -6087,7 +6424,11 @@
         /* プレゼント専用（priceなし・freeなし）：ショップには並ばず、最初から所持もしていない。
            プレゼントコード NEKOKABEHAKO で背景「猫の壁紙」とセットでもらえる */
         { id: "cat", name: "猫のティッシュ箱", nameEn: "Cat Tissue Box",
-          desc: "茶色い猫の毛皮みたいなフサフサのティッシュ箱！猫耳付きにゃん", descEn: "A fluffy tissue box like a brown cat's fur, with cute cat ears by the slot. Meow!" }
+          desc: "茶色い猫の毛皮みたいなフサフサのティッシュ箱！猫耳付きにゃん", descEn: "A fluffy tissue box like a brown cat's fur, with cute cat ears by the slot. Meow!" },
+        /* プレイヤーランク報酬専用（priceなし・freeなし）：ショップには並ばず、最初から所持もしていない。
+           プレイヤーランク45の報酬を受け取ると所持リストへ入る */
+        { id: "muscle", name: "筋トレティッシュ箱", nameEn: "Muscle Training Tissue Box",
+          desc: "マットの上で腕立て伏せと腹筋に励む男たちが描かれたティッシュ箱。見てるだけで筋肉痛になりそう！", descEn: "A tissue box decorated with men doing push-ups and sit-ups on a mat. Just looking at it makes your muscles sore!" }
       ];
       function backgroundById(id) {
         for (var i = 0; i < BACKGROUNDS.length; i++) if (BACKGROUNDS[i].id === id) return BACKGROUNDS[i];
@@ -6116,6 +6457,68 @@
         return out;
       }
 
+      /* ================= プレイヤーランク（経験値システム） =================
+         引き抜くたびに経験値が貯まり、累計経験値でランク（1〜100）が決まる。
+         経験値は「引き抜き +50」＋「出たアイテムのレア度分」、さらに初ゲットの
+         ときだけ「初ゲットボーナス」が加わる。累計経験値（save.rankXp）は
+         カンスト（Rank 100）後も増え続け、上限解放のときにそのまま反映される。
+         実装時の移行：過去の引き抜き分（+50やレア度分）は入れず、初ゲット
+         ボーナス分だけを、すでに所持しているアイテム（所持数1以上）のレア度に
+         応じて合計し、累計経験値の初期値として一度だけ反映する
+         （移行フラグ save.rankInitDone で二重加算を防ぐ。parseSave 内で実施）。
+         ランク報酬は自動付与せず、ランク到達で「受け取り可能」になり、
+         タイトル右上のランクチップから開く小窓でタップして受け取る。
+         受け取り状態は save.rankClaimed、レベルバッジの所持は save.rankBadges に
+         保存され、セーブ本体に含まれるため3か所保存・引き継ぎコードでも引き継がれる */
+      var RANK_MAX = 100;
+      var XP_PER_PULL = 50;
+      var XP_BY_RARITY = { 1: 10, 2: 20, 3: 30, 4: 100, 5: 200, 6: 500 };
+      var XP_FIRST_BONUS = { 1: 500, 2: 1000, 3: 1500, 4: 5000, 5: 15000, 6: 30000 };
+      /* そのランクから次のランクへ上がるのに必要な経験値（帯ごとに固定） */
+      function xpForLevelUp(rank) {
+        if (rank < 25) return 20000;
+        if (rank < 50) return 25000;
+        if (rank < 75) return 30000;
+        return 35000;
+      }
+      /* 累計経験値から現在のランクと、ランク内進捗（cur / need）を求める。
+         カンスト時は rank = RANK_MAX、need = 0（バーは満タン表示にする） */
+      function rankFromXp(xp) {
+        var rank = 1;
+        var rest = Math.max(0, Math.floor(xp || 0));
+        while (rank < RANK_MAX) {
+          var need = xpForLevelUp(rank);
+          if (rest < need) return { rank: rank, cur: rest, need: need };
+          rest -= need;
+          rank++;
+        }
+        return { rank: RANK_MAX, cur: rest, need: 0 };
+      }
+      /* ランク報酬の定義（lv = 解放ランク）。type: badge（限定バッジ key）/
+         ticket5・ticketL（確定チケット+1枚）/ bg・skin（着せ替え id）。
+         Rank 55以降の報酬は今後実装予定（小窓に案内文だけ出す） */
+      var RANK_REWARDS = [
+        { lv: 10, type: "badge", key: "rank10" },
+        { lv: 15, type: "ticket5" },
+        { lv: 20, type: "badge", key: "rank20" },
+        { lv: 25, type: "bg", id: "muscle" },
+        { lv: 30, type: "badge", key: "rank30" },
+        { lv: 35, type: "ticketL" },
+        { lv: 40, type: "badge", key: "rank40" },
+        { lv: 45, type: "skin", id: "muscle" },
+        { lv: 50, type: "badge", key: "rank50" }
+      ];
+      /* 受け取れる報酬（ランク到達済み＆未受け取り）の件数。赤丸ドットの表示判定に使う */
+      function rankClaimableCount() {
+        if (!save) return 0;
+        var info = rankFromXp(save.rankXp || 0);
+        var n = 0;
+        for (var i = 0; i < RANK_REWARDS.length; i++) {
+          if (info.rank >= RANK_REWARDS[i].lv && !(save.rankClaimed && save.rankClaimed[RANK_REWARDS[i].lv])) n++;
+        }
+        return n;
+      }
+
       /* ================= セーブデータ（この端末に保存） =================
          保存先を3か所（localStorage / Cookie / IndexedDB）に多重化し、
          読み込み時は「累計が一番大きい＝一番進んでいる」データを採用する。
@@ -6137,7 +6540,7 @@
       }
       function defaultSave() {
         var n = rollNext();
-        return { stock: MAX_STOCK, nextRegenAt: null, counts: {}, total: 0, nextId: n.id, nextRarity: n.rarity, bgmOn: true, sfxOn: true, skipNewFx: false, lang: "ja", playerName: null, legendaryMovieSeen: false, yearbookMovieSeen: false, catMovieSeen: false, alienMovieSeen: false, konbiniMovieSeen: false, boxMovieSeen: false, equippedBadgeId: null, equippedBadgeIds: [null, null, null], stockRefillDate: null, stockRefillUsed: 0, playerId: genPlayerId(), idSwapDone: true, no99RenumberDone: true, specialCelebrated: {}, coins: 0, shopBadges: {}, giftBadges: {}, usedCodes: [], ownedBackgrounds: ["default", "darkblue", "yellowgreen", "orange", "white"], bgId: "default", ownedSkins: ["default", "blue", "red", "yellow", "green"], skinId: "default", tickets5: 0, ticketsL: 0, ticketWeek: null, ticketHalf5: false, ticketHalfL: false };
+        return { stock: MAX_STOCK, nextRegenAt: null, counts: {}, total: 0, nextId: n.id, nextRarity: n.rarity, bgmOn: true, sfxOn: true, skipNewFx: false, lang: "ja", playerName: null, legendaryMovieSeen: false, yearbookMovieSeen: false, catMovieSeen: false, alienMovieSeen: false, konbiniMovieSeen: false, boxMovieSeen: false, equippedBadgeId: null, equippedBadgeIds: [null, null, null], stockRefillDate: null, stockRefillUsed: 0, playerId: genPlayerId(), idSwapDone: true, no99RenumberDone: true, specialCelebrated: {}, coins: 0, shopBadges: {}, giftBadges: {}, usedCodes: [], ownedBackgrounds: ["default", "darkblue", "yellowgreen", "orange", "white"], bgId: "default", ownedSkins: ["default", "blue", "red", "yellow", "green"], skinId: "default", tickets5: 0, ticketsL: 0, ticketWeek: null, ticketHalf5: false, ticketHalfL: false, rankXp: 0, rankClaimed: {}, rankBadges: {}, rankInitDone: true };
       }
       /* 装備バッジ枠（最大3個）を [id|null, id|null, id|null] に正規化する。
          旧セーブの equippedBadgeId（1個だけの形式）は1個目の枠に引き継ぐ。
@@ -6195,6 +6598,26 @@
             if (typeof s.ticketWeek !== "string") s.ticketWeek = null;
             s.ticketHalf5 = s.ticketHalf5 === true;
             s.ticketHalfL = s.ticketHalfL === true;
+            // プレイヤーランク：累計経験値・報酬の受け取り状態・レベルバッジの所持記録
+            // （旧セーブには無いので 0 / 空扱い）。セーブ本体に含まれるため、
+            // 3か所保存と引き継ぎコードのどちらでも引き継がれる
+            if (typeof s.rankXp !== "number" || !(s.rankXp >= 0)) s.rankXp = 0;
+            s.rankXp = Math.floor(s.rankXp);
+            if (!s.rankClaimed || typeof s.rankClaimed !== "object" || Array.isArray(s.rankClaimed)) s.rankClaimed = {};
+            if (!s.rankBadges || typeof s.rankBadges !== "object" || Array.isArray(s.rankBadges)) s.rankBadges = {};
+            // ランク実装時の移行（1回だけ）：過去の引き抜き分（+50・レア度分）は入れず、
+            // 初ゲットボーナス分だけを、すでに所持しているアイテム（所持数1以上）の
+            // レア度に応じて合計し、累計経験値の初期値として反映する。
+            // 移行はこの parseSave を通る全経路（通常読み込み・引き継ぎコード復元・
+            // IndexedDB復旧）で同じ結果になるよう、所持数から決定的に計算する
+            if (s.rankInitDone !== true) {
+              var firstBonusTotal = 0;
+              for (var rti = 0; rti < TISSUES.length; rti++) {
+                if ((s.counts[TISSUES[rti].id] || 0) > 0) firstBonusTotal += XP_FIRST_BONUS[TISSUES[rti].rarity] || 0;
+              }
+              s.rankXp += firstBonusTotal;
+              s.rankInitDone = true;
+            }
             // 表示言語（旧セーブには無いので日本語扱い）。セーブ本体に含まれるため3か所保存・引き継ぎコードでも引き継がれる
             if (s.lang !== "en") s.lang = "ja";
             // コインショップで購入したバッジの記録（限定バッジの key → true）。旧セーブには無いので空扱い
@@ -6962,6 +7385,7 @@
         renderRefill();
         renderSkipToggle();
         renderCoinCounts();
+        renderRank();
         applyAppearance();
       }
 
@@ -7460,6 +7884,10 @@
         var got = tissueById(gotId);
         var isNew = !save.counts[got.id];
         save.counts[got.id] = (save.counts[got.id] || 0) + 1;
+        /* プレイヤーランク経験値：引き抜き +50 ＋ 出たアイテムのレア度分。
+           初ゲットのときはレア度ごとの初ゲットボーナスも加わる。
+           累計経験値（save.rankXp）はカンスト後も増え続ける（上限解放時に反映） */
+        save.rankXp = (save.rankXp || 0) + XP_PER_PULL + (XP_BY_RARITY[got.rarity] || 0) + (isNew ? (XP_FIRST_BONUS[got.rarity] || 0) : 0);
         /* コイン抽選：レア度・アイテムの抽選とは別枠で、引き抜き1回ごとに2%の確率で金貨が1枚出る
            （宝剣を引き抜くときも同様に出る） */
         var coinHit = Math.random() < 0.02;
@@ -8619,6 +9047,41 @@
             '<g transform="translate(252,76) rotate(10)"><path d="M-14 12 C-13 0 -8 -12 -2 -22 C0 -25 3 -25 5 -21 C10 -11 14 0 14 12 C8 15 -8 15 -14 12 Z" fill="#bd8550" stroke="#7d4e2c" stroke-width="3" stroke-linejoin="round"/><path d="M-8 9 C-7 2 -4 -6 0 -13 C3 -6 7 2 8 9 C4 11 -4 11 -8 9 Z" fill="#f6c1cf"/></g>' +
             "</svg>";
         }
+        if (def && def.id === "muscle") {
+          /* 筋トレ箱：肌色の箱＋最下部（細くした）と最上部の白マットの帯＋腕立て伏せ／
+             腹筋を交互にする男の人の柄（本体の .muscle-deco と同じ配置・同じ絵柄で描く。
+             最上部の帯はフタの下（y=92〜106）に置き、「4次元箱」の文字には重ねない） */
+          var muscleFigPush = function (x, y, s) {
+            return '<g transform="translate(' + x + ',' + y + ') scale(' + s + ')">' +
+              '<path d="M27 13 L38 16.5" stroke="#3a4a5a" stroke-width="4" stroke-linecap="round" fill="none"/>' +
+              '<path d="M9 8 L27 13" stroke="#2f7fe0" stroke-width="5" stroke-linecap="round" fill="none"/>' +
+              '<path d="M12 10 L11 19" stroke="#c98a54" stroke-width="3.2" stroke-linecap="round" fill="none"/>' +
+              '<path d="M19 11.5 L19.5 19" stroke="#c98a54" stroke-width="3.2" stroke-linecap="round" fill="none" opacity="0.7"/>' +
+              '<circle cx="6" cy="6" r="3.6" fill="#f0bd8a"/>' +
+              '<path d="M2.4 5.4 a3.6 3.6 0 0 1 7.2 0 Z" fill="#4a3220"/></g>';
+          };
+          var muscleFigSit = function (x, y, s) {
+            return '<g transform="translate(' + x + ',' + y + ') scale(' + s + ')">' +
+              '<path d="M20 16 L27 7 L33 16 H38" stroke="#3a4a5a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>' +
+              '<path d="M10 13 Q16 9.5 21 15" stroke="#2f7fe0" stroke-width="5" stroke-linecap="round" fill="none"/>' +
+              '<path d="M13 11.5 L19 14" stroke="#c98a54" stroke-width="3" stroke-linecap="round" fill="none"/>' +
+              '<circle cx="7" cy="10" r="3.6" fill="#f0bd8a"/>' +
+              '<path d="M3.4 9.4 a3.6 3.6 0 0 1 7.2 0 Z" fill="#4a3220"/></g>';
+          };
+          return '<svg viewBox="0 0 320 190" aria-hidden="true">' +
+            '<path d="M118 62 C112 30 132 12 148 26 C154 8 182 8 186 28 C202 14 218 32 210 62 Z" fill="#ffffff" stroke="#e8b7c8" stroke-width="3"/>' +
+            '<rect x="10" y="62" width="300" height="118" rx="18" fill="#f3c48d"/>' +
+            '<rect x="10" y="62" width="300" height="30" rx="15" fill="#eaa964"/>' +
+            '<ellipse cx="160" cy="74" rx="72" ry="9" fill="#8a5a24"/>' +
+            '<ellipse cx="160" cy="72" rx="72" ry="8" fill="#d99a55"/>' +
+            '<text x="160" y="128" text-anchor="middle" font-size="25" font-weight="800" fill="#7c4512" letter-spacing="6">' + T("box4d") + '</text>' +
+            '<text x="160" y="154" text-anchor="middle" font-size="13" font-weight="700" fill="#a5681f" letter-spacing="4">TISSUE</text>' +
+            '<path d="M10 92 H310 V106 H10 Z" fill="#ffffff" opacity="0.95"/>' +
+            muscleFigPush(32, 93, 0.6) + muscleFigSit(112, 93, 0.6) + muscleFigPush(192, 93, 0.6) + muscleFigSit(272, 93, 0.6) +
+            '<path d="M10 162 H310 V166 a14 14 0 0 1 -14 14 H24 a14 14 0 0 1 -14 -14 Z" fill="#ffffff" opacity="0.95"/>' +
+            muscleFigPush(32, 163, 0.75) + muscleFigSit(112, 163, 0.75) + muscleFigPush(192, 163, 0.75) + muscleFigSit(272, 163, 0.75) +
+            "</svg>";
+        }
         /* 色違いのデフォルト箱（青・赤・黄・緑）：デフォルトの箱と同じ形で色だけ差し替える */
         var recolorSkins = {
           blue: { body: "#2f7fe0", lid: "#1e63bd", slot: "#123f78", inner: "#1a529c", main: "#ffffff", sub: "#cfe4ff" },
@@ -9266,6 +9729,115 @@
       legendaryVideo.addEventListener("ended", closeLegendaryMovie);
       legendaryVideo.addEventListener("error", function () { if (movieOpen) closeLegendaryMovie(); });
       document.getElementById("movie-close").addEventListener("click", closeLegendaryMovie);
+
+      /* ================= プレイヤーランク表示と報酬受け取り =================
+         タイトル画面右上のランクチップ（ランク＋経験値バー＋受け取り通知ドット）の
+         更新と、チップを押して開く報酬小窓（モーダル）の描画・受け取り処理。
+         ランク表示はタイトル画面だけ（ゲーム画面には出さない） */
+      var rankNumEl = document.getElementById("rank-num");
+      var rankBarFillEl = document.getElementById("rank-bar-fill");
+      var rankDotEl = document.getElementById("rank-dot");
+      var rankOverlay = document.getElementById("rank-overlay");
+      var rankNowNumEl = document.getElementById("rank-now-num");
+      var rankNowFillEl = document.getElementById("rank-now-fill");
+      var rankXpLineEl = document.getElementById("rank-xp-line");
+      var rankRewardListEl = document.getElementById("rank-reward-list");
+      function fmtXp(n) { return String(Math.floor(n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+      /* タイトル右上のチップ表示を最新の累計経験値に合わせる（renderAll から呼ばれる） */
+      function renderRank() {
+        if (!save || !rankNumEl) return;
+        var info = rankFromXp(save.rankXp || 0);
+        rankNumEl.textContent = info.rank;
+        rankBarFillEl.style.width = (info.rank >= RANK_MAX ? 100 : Math.max(0, Math.min(100, Math.floor(info.cur / info.need * 100)))) + "%";
+        rankDotEl.style.display = rankClaimableCount() > 0 ? "block" : "none";
+      }
+      /* 報酬1件分の表示名とアイコンHTMLを返す */
+      function rankRewardName(rw) {
+        if (rw.type === "badge") { var d = specialBadgeByEquipKey("special:" + rw.key); return d ? defName(d) : ""; }
+        if (rw.type === "ticket5") { var t5 = ticketDefByKey("5"); return t5 ? defName(t5) : ""; }
+        if (rw.type === "ticketL") { var tL = ticketDefByKey("L"); return tL ? defName(tL) : ""; }
+        if (rw.type === "bg") { var b = backgroundById(rw.id); return b ? defName(b) : ""; }
+        if (rw.type === "skin") { var s = boxSkinById(rw.id); return s ? defName(s) : ""; }
+        return "";
+      }
+      function rankRewardIconHTML(rw) {
+        if (rw.type === "badge") { var d = specialBadgeByEquipKey("special:" + rw.key); return d ? specialBadgeHTML(d, 46) : ""; }
+        if (rw.type === "ticket5") return ticketIconSVG(ticketDefByKey("5"), "rank", 52);
+        if (rw.type === "ticketL") return ticketIconSVG(ticketDefByKey("L"), "rank", 52);
+        if (rw.type === "bg") { var b = backgroundById(rw.id); return b ? backgroundSwatchHTML(b, "") : ""; }
+        if (rw.type === "skin") { var s = boxSkinById(rw.id); return s ? '<span class="skin-swatch">' + boxSkinSwatchSVG(s) + "</span>" : ""; }
+        return "";
+      }
+      /* 報酬を受け取る：種類ごとに所持へ反映し、保存して表示を更新する */
+      function claimRankReward(rw) {
+        if (!save || (save.rankClaimed && save.rankClaimed[rw.lv])) return;
+        if (rankFromXp(save.rankXp || 0).rank < rw.lv) return;
+        if (!save.rankClaimed) save.rankClaimed = {};
+        save.rankClaimed[rw.lv] = true;
+        var name = rankRewardName(rw);
+        var toast = "";
+        if (rw.type === "badge") {
+          if (!save.rankBadges) save.rankBadges = {};
+          save.rankBadges[rw.key] = true;
+          /* 図鑑を開いたときの獲得お祝いモーダルと二重に出ないよう、表示済みにしておく */
+          if (!save.specialCelebrated) save.specialCelebrated = {};
+          save.specialCelebrated[rw.key] = true;
+          toast = T("rankClaimedBadge", name);
+        } else if (rw.type === "ticket5") {
+          save.tickets5 = (save.tickets5 || 0) + 1;
+          toast = T("rankClaimedTicket", name, save.tickets5);
+        } else if (rw.type === "ticketL") {
+          save.ticketsL = (save.ticketsL || 0) + 1;
+          toast = T("rankClaimedTicket", name, save.ticketsL);
+        } else if (rw.type === "bg") {
+          if (save.ownedBackgrounds.indexOf(rw.id) === -1) save.ownedBackgrounds.push(rw.id);
+          toast = T("rankClaimedCosme", name);
+        } else if (rw.type === "skin") {
+          if (save.ownedSkins.indexOf(rw.id) === -1) save.ownedSkins.push(rw.id);
+          toast = T("rankClaimedCosme", name);
+        }
+        persist();
+        renderRank();
+        renderRankRewards();
+        if (toast) showCopyToast(toast);
+      }
+      /* 小窓の中身（現在のランク・バー・報酬一覧）を描き直す */
+      function renderRankRewards() {
+        var info = rankFromXp(save.rankXp || 0);
+        rankNowNumEl.textContent = info.rank;
+        rankNowFillEl.style.width = (info.rank >= RANK_MAX ? 100 : Math.max(0, Math.min(100, Math.floor(info.cur / info.need * 100)))) + "%";
+        rankXpLineEl.textContent = info.rank >= RANK_MAX
+          ? T("rankMaxed", fmtXp(save.rankXp || 0))
+          : T("rankToNext", fmtXp(info.need - info.cur), info.rank + 1) + "（" + T("rankTotalXp", fmtXp(save.rankXp || 0)) + "）";
+        rankRewardListEl.innerHTML = "";
+        RANK_REWARDS.forEach(function (rw) {
+          var claimed = !!(save.rankClaimed && save.rankClaimed[rw.lv]);
+          var reached = info.rank >= rw.lv;
+          var row = document.createElement(claimed || !reached ? "div" : "button");
+          row.className = "rank-row " + (claimed ? "claimed" : (reached ? "claimable" : "locked"));
+          if (row.tagName === "BUTTON") row.type = "button";
+          var state = claimed ? T("rankClaimedLabel") : (reached ? T("rankClaim") : T("rankLockedLabel", rw.lv));
+          row.innerHTML =
+            '<span class="rank-row-lv">' + T("rankRewardLv", rw.lv) + "</span>" +
+            '<span class="rank-row-icon">' + rankRewardIconHTML(rw) + "</span>" +
+            '<span class="rank-row-main"><span class="rank-row-name">' + rankRewardName(rw) + '</span>' +
+            '<span class="rank-row-state">' + state + "</span></span>";
+          if (!claimed && reached) {
+            row.addEventListener("click", function () { claimRankReward(rw); });
+          }
+          rankRewardListEl.appendChild(row);
+        });
+      }
+      document.getElementById("btn-rank").addEventListener("click", function () {
+        renderRankRewards();
+        rankOverlay.classList.add("open");
+      });
+      document.getElementById("rank-close").addEventListener("click", function () {
+        rankOverlay.classList.remove("open");
+      });
+      rankOverlay.addEventListener("click", function (e) {
+        if (e.target === rankOverlay) rankOverlay.classList.remove("open");
+      });
 
       bgmUpdateBtn();
       sfxUpdateBtn();
