@@ -4664,6 +4664,8 @@
         var lv = def && def.rankLv ? def.rankLv : 10;
         var silver = !!(def && def.frame === "silver");
         var numSize = lv >= 100 ? 30 : 39;
+        /* レベル100だけ、数字の表示位置を少し上へ（他レベルは共通のまま） */
+        var numY = lv >= 100 ? 71 : 76;
         var grad = silver
           ? '<linearGradient id="rankbadge-silver" x1="0" y1="0" x2="0" y2="1">' +
             '<stop offset="0" stop-color="#f7f9fb"/><stop offset="0.5" stop-color="#ccd2da"/><stop offset="1" stop-color="#98a1ad"/>' +
@@ -4692,7 +4694,7 @@
           '<path d="M14 30 l1.8 4.2 4.2 1.8 -4.2 1.8 -1.8 4.2 -1.8 -4.2 -4.2 -1.8 4.2 -1.8 Z" fill="' + sparkFill + '" stroke="' + sparkStroke + '" stroke-width="1"/>' +
           '<path d="M86 30 l1.8 4.2 4.2 1.8 -4.2 1.8 -1.8 4.2 -1.8 -4.2 -4.2 -1.8 4.2 -1.8 Z" fill="' + sparkFill + '" stroke="' + sparkStroke + '" stroke-width="1"/>' +
           '<text x="50" y="37" text-anchor="middle" font-family="\'Arial Rounded MT Bold\',\'Hiragino Maru Gothic ProN\',\'Hiragino Sans\',sans-serif" font-size="11.5" font-weight="800" letter-spacing="2.5" fill="' + levelFill + '">LEVEL</text>' +
-          '<text x="50" y="76" text-anchor="middle" font-family="\'Arial Rounded MT Bold\',\'Hiragino Maru Gothic ProN\',\'Hiragino Sans\',sans-serif" font-size="' + numSize + '" font-weight="800" fill="' + numFill + '" stroke="' + numStroke + '" stroke-width="1.2" paint-order="stroke" stroke-linejoin="round">' + lv + '</text>' +
+          '<text x="50" y="' + numY + '" text-anchor="middle" font-family="\'Arial Rounded MT Bold\',\'Hiragino Maru Gothic ProN\',\'Hiragino Sans\',sans-serif" font-size="' + numSize + '" font-weight="800" fill="' + numFill + '" stroke="' + numStroke + '" stroke-width="1.2" paint-order="stroke" stroke-linejoin="round">' + lv + '</text>' +
           '</svg>';
       }
       function specialBadgeSVG(def, size) {
