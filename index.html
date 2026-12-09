@@ -4657,9 +4657,9 @@
       }
       /* プレイヤーランク報酬のレベルバッジ：金属枠の丸バッジに、
          ポップな丸ゴシックフォントで大きな数字を入れたデザイン。
-         Rank 10〜50 はブロンズ枠（数字はピンク）、Rank 60〜100 は
-         シルバー枠＋シルバーの数字。レイアウト・書体は全て共通で、
-         数字と枠の色だけが変わる。3桁（100）は文字を少し小さくする */
+         Rank 10〜50 はブロンズ枠＋ブロンズの文字・数字、Rank 60〜100 は
+         シルバー枠＋シルバーの文字・数字。レイアウト・書体は全て共通で、
+         文字・数字と枠の色だけが変わる。3桁（100）は文字を少し小さくする */
       function rankBadgeSVG(def, size) {
         var lv = def && def.rankLv ? def.rankLv : 10;
         var silver = !!(def && def.frame === "silver");
@@ -4675,6 +4675,9 @@
             '</linearGradient>'
           : '<linearGradient id="rankbadge-bronze" x1="0" y1="0" x2="0" y2="1">' +
             '<stop offset="0" stop-color="#f0b269"/><stop offset="0.5" stop-color="#cd7f32"/><stop offset="1" stop-color="#9c5a1a"/>' +
+            '</linearGradient>' +
+            '<linearGradient id="rankbadge-bronze-num" x1="0" y1="0" x2="0" y2="1">' +
+            '<stop offset="0" stop-color="#f7c987"/><stop offset="0.55" stop-color="#d98e3f"/><stop offset="1" stop-color="#a5681f"/>' +
             '</linearGradient>';
         var frameFill = silver ? "url(#rankbadge-silver)" : "url(#rankbadge-bronze)";
         var frameStroke = silver ? "#75808c" : "#7c4a12";
@@ -4684,8 +4687,8 @@
         var sparkFill = silver ? "#e8edf2" : "#ffe98a";
         var sparkStroke = silver ? "#98a1ad" : "#b97e0e";
         var levelFill = silver ? "#6d7681" : "#a5681f";
-        var numFill = silver ? "url(#rankbadge-silver-num)" : "#e0568c";
-        var numStroke = silver ? "#5f6873" : "#ffffff";
+        var numFill = silver ? "url(#rankbadge-silver-num)" : "url(#rankbadge-bronze-num)";
+        var numStroke = silver ? "#5f6873" : "#7c4a12";
         return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 100 100" aria-hidden="true">' +
           '<defs>' + grad + '</defs>' +
           '<circle cx="50" cy="50" r="46" fill="' + frameFill + '" stroke="' + frameStroke + '" stroke-width="2.4"/>' +
