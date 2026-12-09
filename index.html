@@ -1192,23 +1192,28 @@
          後光は中心の温かい光＋外側に広がる虹色の輪（ぼかして柔らかくにじませる）で、
          光条（rays）と合わせてゆらめく。アニメーションのタイミングはゴッドバッジと同一
          （呼吸 3.4s／回転 26s／明滅 4.2s、prefers-reduced-motion では止める）。
+         広がりはバッジ本体から一回り小さく抑え（halo inset -24%／rays inset -16%）、
+         外側の先端にいくにつれて透明になるよう放射マスクでふんわり消す
+         （内側は今まで通り見え、外縁だけが透明に抜ける）。
          小さい表示（ランキング・名前チップ・装備枠・バッジ選択＝ .mini）では後光の広がりを
-         小さく抑え、隣の要素や文字に重ならないようにする。 */
+         さらに小さく抑え、隣の要素や文字に重ならないようにする。 */
       .special-halo {
-        position: absolute; inset: -38%; border-radius: 50%; pointer-events: none; z-index: 0;
+        position: absolute; inset: -24%; border-radius: 50%; pointer-events: none; z-index: 0;
         background:
           radial-gradient(circle, rgba(255, 255, 255, 0.8) 0%, rgba(255, 240, 190, 0.5) 32%, transparent 56%),
           conic-gradient(from 20deg, rgba(255, 107, 129, 0.62), rgba(255, 169, 77, 0.62), rgba(255, 224, 102, 0.62), rgba(140, 233, 154, 0.62), rgba(102, 217, 232, 0.62), rgba(177, 151, 252, 0.62), rgba(255, 107, 129, 0.62));
         filter: blur(4px);
+        -webkit-mask-image: radial-gradient(circle, #000 0%, #000 48%, rgba(0, 0, 0, 0.55) 70%, rgba(0, 0, 0, 0.18) 86%, transparent 98%);
+        mask-image: radial-gradient(circle, #000 0%, #000 48%, rgba(0, 0, 0, 0.55) 70%, rgba(0, 0, 0, 0.18) 86%, transparent 98%);
       }
       .special-rays {
-        position: absolute; inset: -24%; border-radius: 50%; pointer-events: none; z-index: 0;
+        position: absolute; inset: -16%; border-radius: 50%; pointer-events: none; z-index: 0;
         background: repeating-conic-gradient(from 0deg, rgba(255, 224, 130, 0.5) 0deg 7deg, transparent 7deg 18deg);
-        -webkit-mask-image: radial-gradient(circle, #000 26%, transparent 68%);
-        mask-image: radial-gradient(circle, #000 26%, transparent 68%);
+        -webkit-mask-image: radial-gradient(circle, #000 26%, rgba(0, 0, 0, 0.6) 44%, transparent 62%);
+        mask-image: radial-gradient(circle, #000 26%, rgba(0, 0, 0, 0.6) 44%, transparent 62%);
       }
-      .special-badge.mini .special-halo { inset: -20%; filter: blur(2px); opacity: 0.85; }
-      .special-badge.mini .special-rays { inset: -13%; opacity: 0.55; }
+      .special-badge.mini .special-halo { inset: -13%; filter: blur(2px); opacity: 0.85; }
+      .special-badge.mini .special-rays { inset: -9%; opacity: 0.55; }
       @media (prefers-reduced-motion: no-preference) {
         .special-halo { animation: special-halo-breathe 3.4s ease-in-out infinite; }
         .special-rays { animation: special-rays-spin 26s linear infinite, special-rays-flicker 4.2s ease-in-out infinite; }
@@ -4402,7 +4407,9 @@
           note: "コインショップで交換した限定バッジ！画面左上の名前をタップしてバッジ設定を開くと、このバッジを名前の横に付けられるよ。", noteEn: "A limited badge traded at the Coin Shop! Tap your name at the top-left of the screen to open badge settings and wear it next to your name." },
         /* プレイヤーランク報酬のレベルバッジ（Rank 10/20/30/40/50/60/70/80/90/100）。
            獲得判定は所持数・購入記録ではなく、ランク報酬の受け取り記録（save.rankBadges）で判定する
-           （specialBadgeEarned 参照）。デザインはポップなフォントの大きな数字で統一し、
+           （specialBadgeEarned 参照）。所持は進化制で、常に一番高いもの1つだけになる
+           （高いバッジを受け取ると下位は消える。pruneRankBadgesTo 参照）。
+           デザインはポップなフォントの大きな数字で統一し、
            数字だけが変わる（art: "rank"、rankLv が数字）。
            Rank 10〜50 はブロンズ枠、Rank 60〜100 はシルバー枠＋シルバーの数字（frame: "silver"） */
         { key: "rank10", name: "レベル10バッジ", nameEn: "Level 10 Badge", art: "rank", rank: true, rankLv: 10,
@@ -6742,6 +6749,67 @@
         }
         return n;
       }
+      /* ================= レベルバッジの自動更新（進化制） =================
+         レベルバッジ（Rank 10〜100）はコインショップの進化バッジと同じ仕組みで、
+         プレイヤーが所持するのは常に「一番高いもの1つだけ」。
+         より高いレベルバッジを受け取ると、それより低いレベルバッジは消え、
+         下位バッジを装備していた場合は装備が新しいバッジへ自動で切り替わる。
+         下位バッジの報酬は受け取り済み扱いになり、二度と受け取れない。 */
+      /* レベルバッジの定義一覧（rankLv の小さい順） */
+      function rankBadgeDefs() {
+        return SPECIAL_BADGES.filter(function (d) { return d.rank; }).sort(function (a, b) { return a.rankLv - b.rankLv; });
+      }
+      function rankBadgeDefByKey(key) {
+        var defs = rankBadgeDefs();
+        for (var i = 0; i < defs.length; i++) if (defs[i].key === key) return defs[i];
+        return null;
+      }
+      /* セーブ風オブジェクト s が所持している一番高いレベルバッジの定義（無ければ null）。
+         所持判定は specialBadgeEarned と同じく rankBadges と giftBadges の両方を見る */
+      function highestRankBadgeDefOf(s) {
+        if (!s) return null;
+        var best = null;
+        rankBadgeDefs().forEach(function (d) {
+          if ((s.rankBadges && s.rankBadges[d.key]) || (s.giftBadges && s.giftBadges[d.key])) {
+            if (!best || d.rankLv > best.rankLv) best = d;
+          }
+        });
+        return best;
+      }
+      /* セーブ風オブジェクト s のレベルバッジを keepKey の1つだけに整理する。
+         - keepKey 以外のレベルバッジを rankBadges / giftBadges から削除する
+         - keepKey 以下のレベルのバッジ報酬を受け取り済み（rankClaimed）にする
+           （高いバッジを受けた後に、低いバッジを後から受け取ることはできない）
+         - 下位のレベルバッジを装備中（1枠目）なら、装備を keepKey に切り替える
+         何か変更したら true を返す */
+      function pruneRankBadgesTo(s, keepKey) {
+        if (!s) return false;
+        var keepDef = rankBadgeDefByKey(keepKey);
+        if (!keepDef) return false;
+        var changed = false;
+        rankBadgeDefs().forEach(function (d) {
+          if (d.key === keepKey) return;
+          if (s.rankBadges && s.rankBadges[d.key]) { delete s.rankBadges[d.key]; changed = true; }
+          if (s.giftBadges && s.giftBadges[d.key]) { delete s.giftBadges[d.key]; changed = true; }
+        });
+        for (var i = 0; i < RANK_REWARDS.length; i++) {
+          var rw = RANK_REWARDS[i];
+          if (rw.type === "badge" && rw.lv <= keepDef.rankLv && !(s.rankClaimed && s.rankClaimed[rw.lv])) {
+            if (!s.rankClaimed || typeof s.rankClaimed !== "object" || Array.isArray(s.rankClaimed)) s.rankClaimed = {};
+            s.rankClaimed[rw.lv] = true;
+            changed = true;
+          }
+        }
+        if (Array.isArray(s.equippedBadgeIds)) {
+          var eqDef = specialBadgeByEquipKey(s.equippedBadgeIds[0]);
+          if (eqDef && eqDef.rank && eqDef.key !== keepKey) {
+            s.equippedBadgeIds[0] = specialEquipKey(keepDef);
+            s.equippedBadgeId = s.equippedBadgeIds[0];
+            changed = true;
+          }
+        }
+        return changed;
+      }
 
       /* ================= セーブデータ（この端末に保存） =================
          保存先を3か所（localStorage / Cookie / IndexedDB）に多重化し、
@@ -6873,6 +6941,12 @@
             // 装備バッジ（1枠固定）：旧セーブで2・3枠目にだけ装備がある場合は最初の1つを1枠目へ移し、equippedBadgeId は1枠目の控えとして同期しておく
             s.equippedBadgeIds = normalizeEquippedBadgeIds(s);
             s.equippedBadgeId = s.equippedBadgeIds[0];
+            // レベルバッジの自動更新への移行：複数のレベルバッジを持っている旧セーブは
+            // 一番高いものだけを残して他を削除する（下位バッジを装備中だった場合は
+            // 一番高いバッジへ装備を移し、下位のバッジ報酬は受け取り済み扱いにする）。
+            // この parseSave を通る全経路（通常読み込み・引き継ぎコード復元・IndexedDB復旧）で適用される
+            var highestRankDefOnLoad = highestRankBadgeDefOf(s);
+            if (highestRankDefOnLoad) pruneRankBadgesTo(s, highestRankDefOnLoad.key);
             // ストック全回復の使用状況（旧セーブには無いので「未使用」扱い）。時間帯（12時・0時）が切り替わるとリセットされる
             if (typeof s.stockRefillUsed !== "number" || s.stockRefillUsed < 0) s.stockRefillUsed = 0;
             if (typeof s.stockRefillDate !== "string") s.stockRefillDate = null;
@@ -10137,7 +10211,17 @@
         var toast = "";
         if (rw.type === "badge") {
           if (!save.rankBadges) save.rankBadges = {};
-          save.rankBadges[rw.key] = true;
+          /* レベルバッジは進化制：より高いバッジを受け取ると下位のバッジは消え、
+             装備が下位バッジだった場合は新しいバッジへ自動で切り替わる。
+             すでに同等以上のバッジを持っている場合は格下げせず、一番高いものを残す */
+          var newRankDef = rankBadgeDefByKey(rw.key);
+          var prevHighestRankDef = highestRankBadgeDefOf(save);
+          if (prevHighestRankDef && newRankDef && prevHighestRankDef.rankLv >= newRankDef.rankLv) {
+            pruneRankBadgesTo(save, prevHighestRankDef.key);
+          } else {
+            save.rankBadges[rw.key] = true;
+            pruneRankBadgesTo(save, rw.key);
+          }
           /* 図鑑を開いたときの獲得お祝いモーダルと二重に出ないよう、表示済みにしておく */
           if (!save.specialCelebrated) save.specialCelebrated = {};
           save.specialCelebrated[rw.key] = true;
@@ -10162,6 +10246,14 @@
         persist();
         renderRank();
         renderRankRewards();
+        if (rw.type === "badge") {
+          /* 装備が新しいレベルバッジへ自動で切り替わった可能性があるので、
+             名前横の装備表示とランキング送信も最新に合わせる */
+          renderPlayerName();
+          if (typeof window.__tissueRankingSync === "function") {
+            try { window.__tissueRankingSync(); } catch (e) { /* ランキング送信の失敗は握りつぶす */ }
+          }
+        }
         if (toast) showCopyToast(toast);
       }
       /* 小窓の中身（現在のランク・バー・報酬一覧）を描き直す */
