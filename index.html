@@ -6,10 +6,10 @@
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="data:," />
     <title>4次元箱ティッシュ</title>
-    <meta name="description" content="ティッシュを引き抜くだけの無料ブラウザゲーム『4次元箱ティッシュ』。全115種の奇想天外なアイテムを集めるコレクションゲーム。曜日限定の宝剣やレジェンダリー、コインショップや着せ替えも楽しめる、だらだら遊べるゆるゲーです。" />
+    <meta name="description" content="ティッシュを引き抜くだけの無料ブラウザゲーム『4次元箱ティッシュ』。全120種の奇想天外なアイテムを集めるコレクションゲーム。曜日限定の宝剣やレジェンダリー、コインショップや着せ替えも楽しめる、だらだら遊べるゆるゲーです。" />
     <link rel="canonical" href="https://game-makeai6.github.io/4d-tissue-game/" />
     <meta property="og:title" content="4次元箱ティッシュ 〜伝説のティッシュを求めて、、〜" />
-    <meta property="og:description" content="ティッシュを引き抜くだけの無料ブラウザゲーム『4次元箱ティッシュ』。全115種の奇想天外なアイテムを集めるコレクションゲーム。曜日限定の宝剣やレジェンダリー、コインショップや着せ替えも楽しめる、だらだら遊べるゆるゲーです。" />
+    <meta property="og:description" content="ティッシュを引き抜くだけの無料ブラウザゲーム『4次元箱ティッシュ』。全120種の奇想天外なアイテムを集めるコレクションゲーム。曜日限定の宝剣やレジェンダリー、コインショップや着せ替えも楽しめる、だらだら遊べるゆるゲーです。" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://game-makeai6.github.io/4d-tissue-game/" />
     <meta property="og:image" content="https://game-makeai6.github.io/4d-tissue-game/icon-512.png" />
@@ -3817,7 +3817,17 @@
         { id: 114, name: "蛙化の極意書", nameEn: "The Book of Ick Secrets", rarity: 4,
           desc: "一緒にいて相手を萎えさせる行動を網羅した本。巻頭の言葉は「お前如きが俺に蛙化してんじゃねぇよ」どっちもどっちである。", descEn: "A complete guide to every behaviour that gives a partner the ick. Its opening line: 'The nerve of YOU getting the ick over ME.' Both sides are as bad as each other." },
         { id: 115, name: "呼吸の会得巻物", nameEn: "Breathing Technique Scroll", rarity: 5,
-          desc: "鬼と渡り合うための特殊な呼吸法、剣術の会得方法が記された巻物。無限◯車編で泣きました、逃げるな卑怯者。", descEn: "A scroll recording a special breathing method and sword techniques for fighting demons. I cried at the Mugen Train arc. Don't run away, you coward." }
+          desc: "鬼と渡り合うための特殊な呼吸法、剣術の会得方法が記された巻物。無限◯車編で泣きました、逃げるな卑怯者。", descEn: "A scroll recording a special breathing method and sword techniques for fighting demons. I cried at the Mugen Train arc. Don't run away, you coward." },
+        { id: 116, name: "写し紙", nameEn: "Tracing Paper", rarity: 2,
+          desc: "本などに当てると、イラストをそのまま写して描ける便利な紙。すぐシワがつくので慎重に使おう。", descEn: "A handy sheet: lay it over a book and you can trace the illustration exactly as it is. It wrinkles at the slightest touch, so handle it with care." },
+        { id: 117, name: "色付きふせん", nameEn: "Colored Sticky Notes", rarity: 2,
+          desc: "メモして挟んだり、デスクに貼ったりできる。書類の電子化やスケジューラーの普及でその立場を追われつつある。", descEn: "Jot a note and slip it in, or stick it on your desk. But with documents going digital and scheduler apps everywhere, their place in the world is under threat." },
+        { id: 118, name: "投票用紙", nameEn: "Ballot Paper", rarity: 3,
+          desc: "老人が若者よりも多い世の中で、老人と若者の投票権が等しく1なら、そりゃ老人に好かれる人間が選ばれるに決まっている。なんちゃって民主主義万歳の象徴。", descEn: "In a world where old people outnumber the young, if everyone's vote counts exactly the same, of course the candidate the old folks like gets picked. A symbol of so-called democracy — hooray." },
+        { id: 119, name: "紙タバコ", nameEn: "Cigarette", rarity: 4,
+          desc: "タバコを吸っていて、大麻、覚せい剤は絶対ダメとドヤ顔で言っている人間は、物事の本質を理解していないと感じる。", descEn: "Someone puffing on a cigarette while smugly declaring that marijuana and stimulants are absolutely off-limits clearly doesn't grasp the essence of things, if you ask me." },
+        { id: 120, name: "愛するフォーチュンクッキー", nameEn: "Beloved Fortune Cookie", rarity: 5,
+          desc: "恋しない方のフォーチュンクッキー。特徴的なクッキーの中にくじが入っている。食べ物で遊んでんじゃねぇぞ？？", descEn: "The fortune cookie that isn't falling in love. Inside that distinctive folded cookie hides a fortune slip. Don't play with your food, okay??" }
       ];
 
       /* ================= セレクション（コレクション枠組み） =================
@@ -6882,6 +6892,60 @@
             '<circle cx="27" cy="107" r="5" fill="#6e4517" stroke="#5f3c17" stroke-width="2"/>' +
             '<circle cx="133" cy="17" r="5" fill="#6e4517" stroke="#5f3c17" stroke-width="2"/>' +
             '<circle cx="133" cy="107" r="5" fill="#6e4517" stroke="#5f3c17" stroke-width="2"/>' +
+            '</svg>';
+        }
+        if (t.id === 116) { // 写し紙：透けるほど薄い白い紙。下のイラスト（星）がうっすら透けて見え、罫線も淡く、角が少しめくれている
+          var h116 = Math.round(w * 0.78);
+          return '<svg width="' + w + '" height="' + h116 + '" viewBox="0 0 160 125" aria-hidden="true">' +
+            '<path d="M42 14 L114 8 L120 106 L48 112 Z" fill="#fdfefe" stroke="#aebfca" stroke-width="3.4" stroke-linejoin="round" opacity="0.85"/>' +
+            '<path d="M81 28 l5.4 11 12.1 1.8 -8.8 8.5 2.1 12 -10.8 -5.7 -10.8 5.7 2.1 -12 -8.8 -8.5 12.1 -1.8 Z" fill="#dcebf4" stroke="#8fb6cc" stroke-width="2.4" stroke-linejoin="round" opacity="0.8"/>' +
+            '<path d="M56 86 H104 M58 96 H98" stroke="#c3d3dd" stroke-width="3" stroke-linecap="round" opacity="0.85"/>' +
+            '<path d="M48 112 l-8 9 14 -3 Z" fill="#eef5f8" stroke="#aebfca" stroke-width="2.6" stroke-linejoin="round"/>' +
+            '</svg>';
+        }
+        if (t.id === 117) { // 色付きふせん：青・黄・ピンクの付箋が少しずつずれて重なった束。一番上にメモの線、下端が少しめくれる
+          var h117 = Math.round(w * 0.78);
+          return '<svg width="' + w + '" height="' + h117 + '" viewBox="0 0 160 125" aria-hidden="true">' +
+            '<rect x="42" y="20" width="76" height="76" rx="4" transform="rotate(-8 80 58)" fill="#8fd0f5" stroke="#5aa7dd" stroke-width="3.4"/>' +
+            '<rect x="42" y="20" width="76" height="76" rx="4" transform="rotate(7 80 58)" fill="#ffe066" stroke="#d9a514" stroke-width="3.4"/>' +
+            '<rect x="42" y="22" width="76" height="76" rx="4" fill="#ffc2d6" stroke="#e88bab" stroke-width="3.6"/>' +
+            '<path d="M54 48 H106 M54 62 H106 M54 76 H92" stroke="#c96b92" stroke-width="3.2" stroke-linecap="round"/>' +
+            '<path d="M103 98 L118 83 L118 98 Z" fill="#fff0f5" stroke="#e88bab" stroke-width="2.6" stroke-linejoin="round"/>' +
+            '</svg>';
+        }
+        if (t.id === 118) { // 投票用紙：候補者名を書く欄が並ぶ白い投票用紙。1段目に赤い丸印
+          var h118 = Math.round(w * 0.78);
+          return '<svg width="' + w + '" height="' + h118 + '" viewBox="0 0 160 125" aria-hidden="true">' +
+            '<rect x="38" y="10" width="84" height="104" rx="4" fill="#fdfdf8" stroke="#7a7568" stroke-width="3.6"/>' +
+            '<rect x="38" y="10" width="84" height="17" fill="#5a5348"/>' +
+            '<path d="M38 51 H122 M38 75 H122 M38 99 H122" stroke="#b5ada0" stroke-width="2.6"/>' +
+            '<path d="M60 27 V114" stroke="#b5ada0" stroke-width="2.6"/>' +
+            '<circle cx="49" cy="39" r="6.4" fill="none" stroke="#c0392b" stroke-width="3"/>' +
+            '<path d="M70 39 H110 M70 63 H100 M70 87 H108" stroke="#8d8578" stroke-width="3.2" stroke-linecap="round"/>' +
+            '</svg>';
+        }
+        if (t.id === 119) { // 紙タバコ：斜めに傾いたタバコ。先端は灰と火種、フィルターはオレンジ、煙がゆらゆら立ちのぼる
+          var h119 = Math.round(w * 0.78);
+          return '<svg width="' + w + '" height="' + h119 + '" viewBox="0 0 160 125" aria-hidden="true">' +
+            '<path d="M38 40 q-7 -8 -1 -15 q6 -7 0 -14" fill="none" stroke="#b9c4cc" stroke-width="3.4" stroke-linecap="round"/>' +
+            '<path d="M52 44 q-6 -7 -1 -13 q5 -6 1 -12" fill="none" stroke="#ccd6dd" stroke-width="3" stroke-linecap="round"/>' +
+            '<g transform="rotate(20 80 64)">' +
+            '<rect x="30" y="56" width="92" height="16" rx="8" fill="#fdfdf8" stroke="#9a958c" stroke-width="3.2"/>' +
+            '<path d="M98 56 h16 a8 8 0 0 1 8 8 a8 8 0 0 1 -8 8 h-16 Z" fill="#eab676" stroke="#b97e2e" stroke-width="3.2" stroke-linejoin="round"/>' +
+            '<path d="M104 58 V70 M111 58 V70" stroke="#b97e2e" stroke-width="2.2"/>' +
+            '<path d="M30 64 a8 8 0 0 1 8 -8 h6 v16 h-6 a8 8 0 0 1 -8 -8 Z" fill="#b9b3aa" stroke="#8d877d" stroke-width="2.6" stroke-linejoin="round"/>' +
+            '</g>' +
+            '<circle cx="35" cy="47" r="3.2" fill="#f2703a"/>' +
+            '</svg>';
+        }
+        if (t.id === 120) { // 愛するフォーチュンクッキー：少しピンク色のフォーチュンクッキー。折り目から中身の紙（おみくじ）が少しだけのぞき、ハートの焼き目付き
+          var h120 = Math.round(w * 0.78);
+          return '<svg width="' + w + '" height="' + h120 + '" viewBox="0 0 160 125" aria-hidden="true">' +
+            '<rect x="71" y="14" width="17" height="30" rx="2" transform="rotate(6 80 29)" fill="#ffffff" stroke="#c9a0b4" stroke-width="2.6"/>' +
+            '<path d="M28 76 C28 50 50 34 80 34 C110 34 132 50 132 76 C132 90 120 98 106 94 C95 91 88 82 80 82 C72 82 65 91 54 94 C40 98 28 90 28 76 Z" fill="#f7c8d8" stroke="#d17b9c" stroke-width="3.6" stroke-linejoin="round"/>' +
+            '<path d="M44 62 q10 -8 22 -6 M94 56 q12 -2 22 6" fill="none" stroke="#e39ab5" stroke-width="3" stroke-linecap="round" opacity="0.8"/>' +
+            '<path d="M80 56 c-2.2 -4.4 -10 -3.4 -10 1.8 C70 62 80 68 80 68 C80 68 90 62 90 57.8 C90 52.6 82.2 51.6 80 56 Z" fill="#f0568c"/>' +
+            '<circle cx="52" cy="82" r="2.4" fill="#e39ab5"/><circle cx="108" cy="82" r="2.4" fill="#e39ab5"/>' +
             '</svg>';
         }
         // No.3 デスノートの切れ端（白い紙切れ）
