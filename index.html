@@ -6,10 +6,10 @@
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="data:," />
     <title>4次元箱ティッシュ</title>
-    <meta name="description" content="ティッシュを引き抜くだけの無料ブラウザゲーム『4次元箱ティッシュ』。全120種の奇想天外なアイテムを集めるコレクションゲーム。曜日限定の宝剣やレジェンダリー、コインショップや着せ替えも楽しめる、だらだら遊べるゆるゲーです。" />
+    <meta name="description" content="ティッシュを引き抜くだけの無料ブラウザゲーム『4次元箱ティッシュ』。全130種の奇想天外なアイテムを集めるコレクションゲーム。曜日限定の宝剣やレジェンダリー、コインショップや着せ替えも楽しめる、だらだら遊べるゆるゲーです。" />
     <link rel="canonical" href="https://game-makeai6.github.io/4d-tissue-game/" />
     <meta property="og:title" content="4次元箱ティッシュ 〜伝説のティッシュを求めて、、〜" />
-    <meta property="og:description" content="ティッシュを引き抜くだけの無料ブラウザゲーム『4次元箱ティッシュ』。全120種の奇想天外なアイテムを集めるコレクションゲーム。曜日限定の宝剣やレジェンダリー、コインショップや着せ替えも楽しめる、だらだら遊べるゆるゲーです。" />
+    <meta property="og:description" content="ティッシュを引き抜くだけの無料ブラウザゲーム『4次元箱ティッシュ』。全130種の奇想天外なアイテムを集めるコレクションゲーム。曜日限定の宝剣やレジェンダリー、コインショップや着せ替えも楽しめる、だらだら遊べるゆるゲーです。" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://game-makeai6.github.io/4d-tissue-game/" />
     <meta property="og:image" content="https://game-makeai6.github.io/4d-tissue-game/icon-512.png" />
@@ -489,6 +489,15 @@
       .game-top .stock-pill { justify-self: center; margin-top: 2px; }
       #screen-game .stock-pill { font-size: 0.82rem; padding: 4px 11px; gap: 6px; }
       #screen-game .stock-pill .num { font-size: 1rem; }
+      /* ストック／全回復ボタンの1行説明：上部バー（ストック表示＋全回復ボタン）の真下に
+         小さく出す。初見のプレイヤーに仕組みが伝わるようにするための案内文で、
+         ゲームの操作や配置の邪魔にならないサイズ・色にする。
+         PC版では下の min-width:900px ブロックで左下のストック表示の真上へ固定表示する */
+      .stock-note {
+        margin: 7px 4px 0; text-align: center;
+        font-size: 0.72rem; font-weight: 700; line-height: 1.55;
+        color: var(--ink-soft);
+      }
       /* チケット枚数ピル（★5／レジェンダリー）は必ず1行に収める：ピル本体だけでなく
          内部の全要素（.num など）にも折り返し禁止を徹底し、フレックスの縮小でも
          潰れないようにする。列の幅に収まらない分はピルが左方向へ広がって表示する
@@ -746,6 +755,24 @@
       }
       .sheet .close-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--pink-deep); }
       .sheet .unknown-desc { color: var(--ink-soft); text-align: center; }
+
+      /* ---------- アイテム詳細シート（#overlay）だけ：高さ固定＋閉じるボタン位置固定 ----------
+         中身（説明文の長さ・セレクション名の有無・ムービーボタンやバッジ表示の有無）で
+         シートの高さが変わり、「やったー！／とじる」ボタンの縦位置がポップアップごとに
+         上下する問題への対策。このシートだけ高さを固定し、上部コンテンツ
+         （.sheet-scroll）だけを内部スクロールさせることで、閉じるボタンを常に
+         シート最下部の同じ位置に固定表示する。他のモーダル（設定・お知らせ・
+         ランキング等）の .sheet には一切影響しないよう #overlay で限定する */
+      #overlay .sheet {
+        display: flex; flex-direction: column;
+        height: min(620px, 86dvh);
+        overflow: hidden;
+      }
+      #overlay .sheet-scroll {
+        flex: 1 1 auto; min-height: 0;
+        overflow-y: auto; -webkit-overflow-scrolling: touch;
+      }
+      #overlay .sheet .close-btn { flex: none; }
 
       /* ---------- サウンド オン/オフボタン（設定モーダルの中だけに置く） ---------- */
       .bgm-btn, .sfx-btn {
@@ -1102,6 +1129,46 @@
         content: ""; position: absolute; top: 0; left: 8px; right: 8px; height: 15px;
         background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 15' preserveAspectRatio='none'%3E%3Cg fill='%23ffffff' stroke='%23e8dcc0' stroke-width='0.7'%3E%3Crect x='0' y='8' width='100' height='5' rx='2.5' stroke='none'/%3E%3Ccircle cx='7' cy='8.6' r='4.6'/%3E%3Ccircle cx='17' cy='7.2' r='5.6'/%3E%3Ccircle cx='29' cy='8.8' r='4.2'/%3E%3Ccircle cx='39' cy='6.8' r='6'/%3E%3Ccircle cx='51' cy='8.6' r='4.8'/%3E%3Ccircle cx='62' cy='7' r='5.8'/%3E%3Ccircle cx='73' cy='8.8' r='4.3'/%3E%3Ccircle cx='83' cy='7.4' r='5.4'/%3E%3Ccircle cx='94' cy='8.8' r='4.4'/%3E%3C/g%3E%3C/svg%3E") center top / 100% 100% no-repeat;
         filter: drop-shadow(0 1px 1px rgba(150, 105, 20, 0.3));
+      }
+      /* 一覧：セレクション枠の北国モチーフ（北国セレクション用。枠の色はレア度ごとのまま、
+         枠全体に雪が降っているように白〜水色の雪の粒を散らし、ごく薄い氷色で染める） */
+      .zukan-cell .sel-snowfall {
+        position: absolute; inset: 0; z-index: 3; pointer-events: none; border-radius: 18px;
+        background:
+          radial-gradient(circle at 12% 16%, #ffffff 0 2.1px, rgba(165, 220, 247, 0.9) 2.7px 3.6px, transparent 4.6px),
+          radial-gradient(circle at 30% 7%, #ffffff 0 1.5px, rgba(165, 220, 247, 0.85) 2px 2.7px, transparent 3.6px),
+          radial-gradient(circle at 52% 20%, #ffffff 0 1.8px, rgba(165, 220, 247, 0.85) 2.4px 3.1px, transparent 4.1px),
+          radial-gradient(circle at 74% 10%, #ffffff 0 2.2px, rgba(165, 220, 247, 0.9) 2.8px 3.7px, transparent 4.7px),
+          radial-gradient(circle at 90% 26%, #ffffff 0 1.5px, rgba(165, 220, 247, 0.85) 2px 2.7px, transparent 3.6px),
+          radial-gradient(circle at 8% 52%, #ffffff 0 1.6px, rgba(165, 220, 247, 0.8) 2.1px 2.9px, transparent 3.9px),
+          radial-gradient(circle at 93% 58%, #ffffff 0 1.7px, rgba(165, 220, 247, 0.8) 2.2px 3px, transparent 4px),
+          radial-gradient(circle at 18% 84%, #ffffff 0 1.8px, rgba(165, 220, 247, 0.85) 2.4px 3.1px, transparent 4.1px),
+          radial-gradient(circle at 46% 93%, #ffffff 0 1.4px, rgba(165, 220, 247, 0.8) 1.9px 2.6px, transparent 3.5px),
+          radial-gradient(circle at 84% 88%, #ffffff 0 1.9px, rgba(165, 220, 247, 0.85) 2.5px 3.3px, transparent 4.3px),
+          linear-gradient(165deg, rgba(165, 220, 247, 0.16), rgba(165, 220, 247, 0.04));
+        box-shadow: inset 0 0 0 2px rgba(140, 205, 228, 0.35);
+      }
+      /* 一覧：セレクション枠の南国モチーフ（南国セレクション用。枠の色はレア度ごとのまま、
+         枠の左上に太陽（陽光の光線＋斜めに差す光の筋つき）、右端の上部に浮き輪が
+         ひっかかった見た目にする） */
+      .zukan-cell .sel-tropical {
+        position: absolute; inset: 0; z-index: 3; pointer-events: none; border-radius: 18px;
+        background:
+          radial-gradient(circle at 4px 4px, #ffd94d 0 9px, rgba(255, 217, 77, 0.45) 10px 15px, transparent 17px),
+          radial-gradient(circle at 4px 4px, rgba(255, 232, 140, 0.55) 0 20px, transparent 34px),
+          linear-gradient(135deg, rgba(255, 214, 64, 0.30) 0%, rgba(255, 214, 64, 0.10) 34%, transparent 58%);
+      }
+      /* 太陽の光線：左上の太陽から扇状に広がる放射状の光の筋 */
+      .zukan-cell .sel-tropical::before {
+        content: ""; position: absolute; left: 0; top: 0; width: 34px; height: 34px;
+        background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Cg stroke='%23f5a623' stroke-linecap='round'%3E%3Cg stroke-width='3.2' opacity='0.95'%3E%3Cline x1='17.9' y1='5.9' x2='30.7' y2='7.8'/%3E%3Cline x1='15.9' y1='11.4' x2='26.9' y2='18.3'/%3E%3Cline x1='11.8' y1='15.6' x2='19.1' y2='26.4'/%3E%3Cline x1='6.4' y1='17.8' x2='8.7' y2='30.6'/%3E%3C/g%3E%3Cg stroke-width='2.2' opacity='0.7'%3E%3Cline x1='16.7' y1='8.6' x2='23.7' y2='11.2'/%3E%3Cline x1='13.7' y1='13.4' x2='19.1' y2='18.6'/%3E%3Cline x1='9.1' y1='16.5' x2='11.9' y2='23.5'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") left top / contain no-repeat;
+        filter: drop-shadow(0 0 3px rgba(255, 180, 0, 0.55));
+      }
+      .zukan-cell .sel-tropical::after {
+        content: ""; position: absolute; right: -8px; top: 10%; width: 27px; height: 27px;
+        transform: rotate(18deg);
+        background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='12.5' fill='none' stroke='%23ffffff' stroke-width='10'/%3E%3Ccircle cx='20' cy='20' r='12.5' fill='none' stroke='%23f0568c' stroke-width='10' stroke-dasharray='19.6 19.6'/%3E%3Ccircle cx='20' cy='20' r='17.5' fill='none' stroke='%23d8c9a3' stroke-width='1.4' opacity='0.7'/%3E%3C/svg%3E") center / contain no-repeat;
+        filter: drop-shadow(0 1px 1px rgba(90, 60, 20, 0.35));
       }
       /* 詳細シート：アイテム名の上のセレクション名と、名前横のスタンプ */
       .sheet .sel-line {
@@ -2665,6 +2732,12 @@
         }
         #screen-game .stock-pill .num { font-size: 1.35rem; }
         .refill-controls { position: fixed; left: 252px; bottom: 22px; z-index: 40; }
+        /* PC版のストック説明文は、左下に固定表示されるストックピル＋全回復ボタンの
+           並びの真上に置く（上部バー直下の通常位置だと左下の表示から離れてしまうため） */
+        #screen-game .stock-note {
+          position: fixed; left: 54px; bottom: 78px; z-index: 40;
+          margin: 0; text-align: left; font-size: 0.8rem; max-width: 480px;
+        }
         /* PC版のみ：スキップボタンは右端の直近カード列と重ならないよう、ヒント文の真下に出す。
            最下段右のボタンは隠す（どちらのボタンも同じ設定を切り替え、表示は同期する） */
         #btn-skip-new { display: none; }
@@ -3064,6 +3137,7 @@
             </button>
           </div>
         </div>
+        <p class="stock-note" id="stock-note" data-i18n="stockNote">ストックは時間で回復するよ。全回復ボタンでミッションに挑戦して満タンにできるよ</p>
         <div class="regen-bar"><div data-regen-bar style="width:100%"></div></div>
 
         <div class="stage">
@@ -3468,6 +3542,7 @@
     <!-- ============ 詳細モーダル（NEW! / 図鑑詳細 共用） ============ -->
     <div class="overlay" id="overlay">
       <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-name">
+        <div class="sheet-scroll" id="sheet-scroll">
         <div class="new-flag" id="sheet-new-flag" style="display:none;">NEW!</div>
         <div class="big-icon" id="sheet-icon"></div>
         <div class="sel-line" id="sheet-selection" style="display:none;"></div>
@@ -3486,6 +3561,7 @@
           <div class="badge-next" id="sheet-badge-next"></div>
         </div>
         <button class="movie-btn" id="sheet-movie" type="button" style="display:none;" data-i18n="movieBtn">🎬 ムービーを見る</button>
+        </div>
         <button class="close-btn" id="sheet-close" type="button" data-i18n="close">とじる</button>
       </div>
     </div>
@@ -3827,7 +3903,27 @@
         { id: 119, name: "紙タバコ", nameEn: "Cigarette", rarity: 4,
           desc: "タバコを吸っていて、大麻、覚せい剤は絶対ダメとドヤ顔で言っている人間は、物事の本質を理解していないと感じる。", descEn: "Someone puffing on a cigarette while smugly declaring that marijuana and stimulants are absolutely off-limits clearly doesn't grasp the essence of things, if you ask me." },
         { id: 120, name: "愛するフォーチュンクッキー", nameEn: "Beloved Fortune Cookie", rarity: 5,
-          desc: "恋しない方のフォーチュンクッキー。特徴的なクッキーの中にくじが入っている。食べ物で遊んでんじゃねぇぞ？？", descEn: "The fortune cookie that isn't falling in love. Inside that distinctive folded cookie hides a fortune slip. Don't play with your food, okay??" }
+          desc: "恋しない方のフォーチュンクッキー。特徴的なクッキーの中にくじが入っている。食べ物で遊んでんじゃねぇぞ？？", descEn: "The fortune cookie that isn't falling in love. Inside that distinctive folded cookie hides a fortune slip. Don't play with your food, okay??" },
+        { id: 121, name: "カチコチティッシュ", nameEn: "Frozen-Solid Tissue", rarity: 2, selection: "north",
+          desc: "氷点下の下外にポイ捨てされたティッシュ。凍りついて芸術作品のように固まっている。", descEn: "A tissue tossed outside in sub-zero cold. It froze solid and hardened into a work of art." },
+        { id: 122, name: "屋根下のつらら", nameEn: "Icicle Under the Eaves", rarity: 3, selection: "north",
+          desc: "溶けた水がこぼれ落ちる途中に凍ってできた天然の剣。うん、エクスカリバーと名付けよう。", descEn: "A natural sword formed when dripping meltwater froze mid-fall. Yes, let us name it Excalibur." },
+        { id: 123, name: "スタッドレスタイヤ", nameEn: "Studless Tires", rarity: 4, selection: "north",
+          desc: "雪を知らない南国の男が、タイヤ交換をせず雪道に侵入し、トリプルアクセルで帰らぬ人となったという。", descEn: "Legend has it a man from the tropics, who knew no snow, drove onto a snowy road without changing his tires, did a triple axel, and never returned." },
+        { id: 124, name: "赤いマフラー", nameEn: "Red Scarf", rarity: 5, selection: "north",
+          desc: "赤い毛糸でできたマフラー。運命の〜と揶揄される赤い糸を束で使った出会い厨の必需品。", descEn: "A scarf knitted from red yarn. A must-have for romance hunters: it uses the so-called red thread of fate by the bundle." },
+        { id: 125, name: "イエティの体毛", nameEn: "Yeti Body Hair", rarity: 6, selection: "north",
+          desc: "雪山に生息しているとされる伝説の生物の体毛。なぜか発見者はDNA鑑定を頑なに拒んでいる。", descEn: "Body hair of a legendary creature said to live in the snowy mountains. For some reason, the discoverer stubbornly refuses DNA testing." },
+        { id: 126, name: "トロピカルティッシュ", nameEn: "Tropical Tissue", rarity: 2, selection: "south",
+          desc: "トロピカルな香りがするお店で買ったティッシュ。どの材料からする匂いなのかがわからなくて絶妙に怖い。", descEn: "A tissue bought at a shop with a tropical scent. Nobody can tell which ingredient the smell comes from, which is exquisitely terrifying." },
+        { id: 127, name: "ココナッツミルク", nameEn: "Coconut Milk", rarity: 3, selection: "south",
+          desc: "ココナッツから搾り取られる栄養満点の液体。多少のクセはあるが、コクがあり、あぁ私今南国で贅沢してるんだなぁと思わせる味わい。", descEn: "A nutrient-packed liquid squeezed from coconuts. It has a bit of a quirk, but its richness makes you think: ah, I'm living the tropical luxury life right now." },
+        { id: 128, name: "アロハシャツ", nameEn: "Aloha Shirt", rarity: 4, selection: "south",
+          desc: "南国、と称される地域に生息する男性の4割が着ていそうな気がする。とても良い人か、とても良くない人の両極端しか着ていない気もする。", descEn: "Feels like 40% of the men living in so-called tropical regions wear one. Also feels like only extremely nice people or extremely shady people wear them, nothing in between." },
+        { id: 129, name: "七色のサンゴ礁", nameEn: "Rainbow Coral Reef", rarity: 5, selection: "south",
+          desc: "暖かく澄んだ海でのみ育つ美しい生物。美しい海、美しい空、そして美しいあ・な・た。", descEn: "A beautiful creature that grows only in warm, clear seas. Beautiful sea, beautiful sky, and beautiful you." },
+        { id: 130, name: "直径50センチ真珠", nameEn: "50cm Pearl", rarity: 6, selection: "south",
+          desc: "ウソみたいに巨大な真珠。加工すれば一体どれほどの価値になるのか想像もつかない。", descEn: "An unbelievably giant pearl. Nobody can imagine how much it would be worth if it were ever processed." }
       ];
 
       /* ================= セレクション（コレクション枠組み） =================
@@ -3839,7 +3935,9 @@
         dopa: { name: "ドパガキセレクション", nameEn: "Chronically Online Selection" },
         sword: { name: "宝剣セレクション", nameEn: "Treasure Sword Selection" },
         konbini: { name: "コンビニセレクション", nameEn: "Convenience Store Selection" },
-        izakaya: { name: "居酒屋セレクション", nameEn: "Izakaya Selection" }
+        izakaya: { name: "居酒屋セレクション", nameEn: "Izakaya Selection" },
+        north: { name: "北国セレクション", nameEn: "Northern Selection" },
+        south: { name: "南国セレクション", nameEn: "Southern Selection" }
       };
 
       /* ================= 多言語対応（日本語／英語） =================
@@ -3897,6 +3995,7 @@
           cutinAria: "レアなティッシュの予感",
           cutinSub: "レアな予感…！",
           refillLabel: "全回復",
+          stockNote: "ストックは時間で回復するよ。全回復ボタンでミッションに挑戦して満タンにできるよ",
           mashTitle: "連打しろ！",
           mashSubHtml: "ティッシュ箱を50回連打すると<br />ストックが全回復するよ！",
           mashCancel: "やめる（カウントはリセット）",
@@ -4117,6 +4216,7 @@
           cutinAria: "A rare tissue is coming",
           cutinSub: "Something rare…!",
           refillLabel: "Full Refill",
+          stockNote: "Stock refills over time. Tap Full Refill to play a mission and refill it all!",
           mashTitle: "Mash It!",
           mashSubHtml: "Tap the tissue box 50 times<br />to fully refill your stock!",
           mashCancel: "Quit (count resets)",
@@ -4355,6 +4455,8 @@
         if (t && t.selection === "sword") return swordInRockSVG(size);
         if (t && t.selection === "konbini") return konbiniStoreSVG(size);
         if (t && t.selection === "izakaya") return beerMugSVG(size);
+        if (t && t.selection === "north") return snowmanSVG(size);
+        if (t && t.selection === "south") return palmTreeSVG(size);
         return "";
       }
       /* 泡ののったビールのジョッキ。居酒屋セレクションのスタンプ */
@@ -4375,12 +4477,45 @@
           '<path d="M14 13.6 q-0.8 3.4 0.6 5" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>' +
           '</svg>';
       }
+      /* 雪だるま。北国セレクションのスタンプ */
+      function snowmanSVG(size) {
+        return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 48 48" aria-hidden="true">' +
+          '<path d="M14.5 33 L5 27 M33.5 33 L43 27" stroke="#8a5a34" stroke-width="2.2" stroke-linecap="round"/>' +
+          '<circle cx="24" cy="36.5" r="10.5" fill="#ffffff" stroke="#8fb8cc" stroke-width="2"/>' +
+          '<circle cx="24" cy="19" r="8.2" fill="#ffffff" stroke="#8fb8cc" stroke-width="2"/>' +
+          '<path d="M16.3 24.3 Q24 28.6 31.7 24.3 L31.7 28.3 Q24 32 16.3 28.3 Z" fill="#e0483e"/>' +
+          '<path d="M28.8 27 L32.8 27.6 L32.2 35 L28.4 34.2 Z" fill="#e0483e"/>' +
+          '<path d="M24 19.8 L31.5 21.4 L24 22.8 Z" fill="#f08c2e" stroke="#d1701a" stroke-width="1" stroke-linejoin="round"/>' +
+          '<circle cx="21" cy="17.2" r="1.3" fill="#33323a"/><circle cx="27" cy="17.2" r="1.3" fill="#33323a"/>' +
+          '<circle cx="24" cy="35.5" r="1.3" fill="#33323a"/><circle cx="24" cy="40.5" r="1.3" fill="#33323a"/>' +
+          '<circle cx="6.5" cy="9" r="1.5" fill="#a5dcf7"/><circle cx="41.5" cy="7" r="1.5" fill="#a5dcf7"/><circle cx="42" cy="41" r="1.4" fill="#a5dcf7"/>' +
+          '</svg>';
+      }
+      /* 離島に生えるヤシの木。南国セレクションのスタンプ */
+      function palmTreeSVG(size) {
+        return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 48 48" aria-hidden="true">' +
+          '<path d="M21.5 40 C22.3 33 24.3 26.5 29 20.5" fill="none" stroke="#a5713d" stroke-width="3.6" stroke-linecap="round"/>' +
+          '<path d="M22.6 35.5 q2.4 1.1 4.6 0.2 M24.2 29.5 q2.4 1 4.4 0" stroke="#7d4f24" stroke-width="1.3" fill="none" stroke-linecap="round"/>' +
+          '<g fill="none" stroke="#3fae6a" stroke-width="3" stroke-linecap="round">' +
+          '<path d="M29 20.5 C24 13.5 16 11.5 9.5 14.5"/>' +
+          '<path d="M29 20.5 C26.5 12 20 6.5 12.5 5.5"/>' +
+          '<path d="M29 20.5 C31 11.5 37.5 6 45 6.5"/>' +
+          '<path d="M29 20.5 C35 14.5 42.5 13.5 46.5 17.5"/>' +
+          '<path d="M29 20.5 C29 13.5 31.5 8 36 4.5"/>' +
+          '</g>' +
+          '<circle cx="26.2" cy="23.2" r="2.7" fill="#6b4423"/><circle cx="31.6" cy="23.8" r="2.5" fill="#7d4f24"/>' +
+          '<ellipse cx="24" cy="41.5" rx="15" ry="4.2" fill="#f2dfa8" stroke="#d9b96a" stroke-width="1.6"/>' +
+          '<path d="M3 46.2 q3.7 -2.4 7.5 0 q3.7 2.4 7.5 0 q3.7 -2.4 7.5 0 q3.7 2.4 7.5 0 q3.7 -2.4 7.5 0 q3.7 2.4 7.5 0" stroke="#66b8e8" stroke-width="1.7" fill="none" stroke-linecap="round"/>' +
+          '</svg>';
+      }
       /* 一覧セルに出すモチーフ装飾のクラス（猫＝猫耳、ドパガキ＝枠から滴る緑の液体、宝剣＝宝石ちりばめ枠＋上下に逆向きの剣、コンビニ＝枠の上辺にコンビニ商品のイラスト4つ横並び＋下辺中央に「24th」、居酒屋＝上辺にビールの泡＋薄黄色の背景＋右にジョッキの持ち手） */
       function selectionMotifClass(t) {
         if (t && t.selection === "dopa") return "sel-drips";
         if (t && t.selection === "sword") return "sel-swordframe";
         if (t && t.selection === "konbini") return "sel-storefront";
         if (t && t.selection === "izakaya") return "sel-beerfoam";
+        if (t && t.selection === "north") return "sel-snowfall";
+        if (t && t.selection === "south") return "sel-tropical";
         return "sel-ears";
       }
       /* コンビニ店舗のアイコン（3色ストライプの看板＋ガラスの入口、下に小さく「24th」）。コンビニセレクションのスタンプ */
@@ -4543,6 +4678,10 @@
           note: "コンビニセレクションのアイテムを全部集めた証！画面左上の名前をタップしてバッジ設定を開くと、このバッジを名前の横に付けられるよ。", noteEn: "Proof you collected every Convenience Store Selection item! Tap your name at the top-left of the screen to open badge settings and wear it next to your name." },
         { key: "izakaya", name: "居酒屋セレクション制覇バッジ", nameEn: "Izakaya Selection Champion Badge", items: [101, 102, 103, 104, 105], art: "izakaya",
           note: "居酒屋セレクションのアイテムを全部集めた証！画面左上の名前をタップしてバッジ設定を開くと、このバッジを名前の横に付けられるよ。", noteEn: "Proof you collected every Izakaya Selection item! Tap your name at the top-left of the screen to open badge settings and wear it next to your name." },
+        { key: "north", name: "北国セレクション制覇バッジ", nameEn: "Northern Selection Champion Badge", items: [121, 122, 123, 124, 125], art: "north",
+          note: "北国セレクションのアイテムを全部集めた証！画面左上の名前をタップしてバッジ設定を開くと、このバッジを名前の横に付けられるよ。", noteEn: "Proof you collected every Northern Selection item! Tap your name at the top-left of the screen to open badge settings and wear it next to your name." },
+        { key: "south", name: "南国セレクション制覇バッジ", nameEn: "Southern Selection Champion Badge", items: [126, 127, 128, 129, 130], art: "south",
+          note: "南国セレクションのアイテムを全部集めた証！画面左上の名前をタップしてバッジ設定を開くと、このバッジを名前の横に付けられるよ。", noteEn: "Proof you collected every Southern Selection item! Tap your name at the top-left of the screen to open badge settings and wear it next to your name." },
         /* コインショップの進化バッジ（男女2ライン×5段階）。
            獲得判定はアイテム所持数ではなく、購入記録（save.shopBadges）で判定する（specialBadgeEarned 参照）。
            line: "m"=男性ライン／"f"=女性ライン、stage: 1〜5（前段を持っていないと次段は買えない。
@@ -4906,6 +5045,77 @@
           '<text x="50" y="' + numY + '" text-anchor="middle" font-family="\'Arial Rounded MT Bold\',\'Hiragino Maru Gothic ProN\',\'Hiragino Sans\',sans-serif" font-size="' + numSize + '" font-weight="800" fill="' + numFill + '" stroke="' + numStroke + '" stroke-width="1.2" paint-order="stroke" stroke-linejoin="round">' + lv + '</text>' +
           '</svg>';
       }
+      /* 雪だるまのシルエット型バッジ：白い雪だるま＋赤いマフラー＋人参の鼻。
+         既存の制覇バッジと揃えて、縁取りは金の内枠＋その外側にクリスタルの外枠の二重構造にし、
+         下部のクリスタルの帯に重ねて「complete！」の文字を入れる（フォント・サイズも同一）。 */
+      function northBadgeSVG(size) {
+        var silhouette = 'M50 10 C58.5 10 64 16 64 24 C64 29.5 61.5 34 57 36.8 C67.5 40.5 75 50.5 75 63 C75 77.5 64 88 50 88 C36 88 25 77.5 25 63 C25 50.5 32.5 40.5 43 36.8 C38.5 34 36 29.5 36 24 C36 16 41.5 10 50 10 Z';
+        return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 100 100" aria-hidden="true">' +
+          '<defs>' +
+          '<linearGradient id="northbadge-gold" x1="0" y1="0" x2="0" y2="1">' +
+          '<stop offset="0" stop-color="#ffe98a"/><stop offset="0.55" stop-color="#f7c948"/><stop offset="1" stop-color="#e09c0e"/>' +
+          '</linearGradient>' +
+          '<linearGradient id="northbadge-crystal" x1="0" y1="0" x2="0" y2="1">' +
+          '<stop offset="0" stop-color="#ffffff"/><stop offset="0.55" stop-color="#d9f4fd"/><stop offset="1" stop-color="#a5dcf7"/>' +
+          '</linearGradient>' +
+          '<linearGradient id="northbadge-body" x1="0" y1="0" x2="0" y2="1">' +
+          '<stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dceefb"/>' +
+          '</linearGradient>' +
+          '</defs>' +
+          '<g transform="translate(50 50) scale(1.13) translate(-50 -50)">' +
+          '<path d="' + silhouette + '" fill="url(#northbadge-crystal)" stroke="#8ecfeb" stroke-width="1.6" stroke-linejoin="round"/>' +
+          '</g>' +
+          '<path d="M29 57 L15 48 M71 57 L85 48" stroke="#8a5a34" stroke-width="3" stroke-linecap="round"/>' +
+          '<path d="' + silhouette + '" fill="url(#northbadge-body)" stroke="url(#northbadge-gold)" stroke-width="2.6" stroke-linejoin="round"/>' +
+          '<path d="M38.5 34.6 Q50 40.6 61.5 34.6 L61.5 40.6 Q50 46.2 38.5 40.6 Z" fill="#e0483e"/>' +
+          '<path d="M55.5 39.8 L61.5 40.6 L60.2 51.5 L54.6 50.4 Z" fill="#e0483e"/>' +
+          '<path d="M41 37 Q50 42 59 37" fill="none" stroke="#f28b82" stroke-width="1.8" stroke-linecap="round"/>' +
+          '<path d="M50 22.8 L59.5 24.9 L50 27.3 Z" fill="#f08c2e" stroke="#d1701a" stroke-width="1.1" stroke-linejoin="round"/>' +
+          '<circle cx="45.3" cy="20.2" r="1.9" fill="#33323a"/><circle cx="54.7" cy="20.2" r="1.9" fill="#33323a"/>' +
+          '<path d="M45 29.6 Q50 32.2 55 29.6" fill="none" stroke="#7a8a99" stroke-width="1.6" stroke-linecap="round"/>' +
+          '<circle cx="50" cy="56" r="2.1" fill="#33323a"/><circle cx="50" cy="66" r="2.1" fill="#33323a"/>' +
+          '<circle cx="35" cy="50" r="1.6" fill="#a5dcf7"/><circle cx="65" cy="73" r="1.6" fill="#a5dcf7"/>' +
+          '<path d="M26.5 76 A35.03 35.03 0 0 0 73.5 76 C65 80.5 35 80.5 26.5 76 Z" fill="url(#northbadge-crystal)" opacity="0.95"/>' +
+          '<text x="50" y="84" text-anchor="middle" font-family="\'Arial Rounded MT Bold\',\'Hiragino Maru Gothic ProN\',\'Hiragino Sans\',sans-serif" font-size="10" font-weight="800" letter-spacing="0.4" fill="#0d5a74" stroke="#ffffff" stroke-width="1.6" paint-order="stroke" stroke-linejoin="round">complete！</text>' +
+          '</svg>';
+      }
+      /* ヤシの木と離島のシルエット型バッジ：青い空と太陽、砂の島に生えるヤシの木。
+         既存の制覇バッジと揃えて、縁取りは金の内枠＋その外側にクリスタルの外枠の二重構造にし、
+         下部のクリスタルの帯に重ねて「complete！」の文字を入れる（フォント・サイズも同一）。 */
+      function southBadgeSVG(size) {
+        var silhouette = 'M16 82 L16 54 C16 30 31 14 50 14 C69 14 84 30 84 54 L84 82 C66 88 34 88 16 82 Z';
+        return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 100 100" aria-hidden="true">' +
+          '<defs>' +
+          '<linearGradient id="southbadge-gold" x1="0" y1="0" x2="0" y2="1">' +
+          '<stop offset="0" stop-color="#ffe98a"/><stop offset="0.55" stop-color="#f7c948"/><stop offset="1" stop-color="#e09c0e"/>' +
+          '</linearGradient>' +
+          '<linearGradient id="southbadge-crystal" x1="0" y1="0" x2="0" y2="1">' +
+          '<stop offset="0" stop-color="#ffffff"/><stop offset="0.55" stop-color="#d9f4fd"/><stop offset="1" stop-color="#a5dcf7"/>' +
+          '</linearGradient>' +
+          '<linearGradient id="southbadge-sky" x1="0" y1="0" x2="0" y2="1">' +
+          '<stop offset="0" stop-color="#aee7ff"/><stop offset="0.62" stop-color="#fdf3c8"/><stop offset="1" stop-color="#f7d774"/>' +
+          '</linearGradient>' +
+          '</defs>' +
+          '<g transform="translate(50 50) scale(1.13) translate(-50 -50)">' +
+          '<path d="' + silhouette + '" fill="url(#southbadge-crystal)" stroke="#8ecfeb" stroke-width="1.6" stroke-linejoin="round"/>' +
+          '</g>' +
+          '<path d="' + silhouette + '" fill="url(#southbadge-sky)" stroke="url(#southbadge-gold)" stroke-width="2.6" stroke-linejoin="round"/>' +
+          '<circle cx="69" cy="29" r="7" fill="#ffd94d" stroke="#e0a81e" stroke-width="1.6"/>' +
+          '<path d="M69 18.5 v-3 M69 42.5 v-3 M58.5 29 h-3 M82.5 29 h-3 M61.5 21.5 l-2.2 -2.2 M78.7 36.7 l-2.2 -2.2 M76.5 21.5 l2.2 -2.2 M59.3 36.7 l2.2 -2.2" stroke="#e0a81e" stroke-width="1.6" stroke-linecap="round"/>' +
+          '<path d="M16 64 C30 58 44 68 58 63 C68 60 76 62 84 65 L84 82 C66 88 34 88 16 82 Z" fill="#f7d774" opacity="0.92"/>' +
+          '<path d="M37 75 C38 62 41.5 51 50 42.5" fill="none" stroke="#a5713d" stroke-width="4.4" stroke-linecap="round"/>' +
+          '<g fill="none" stroke="#2f9e5f" stroke-width="3.6" stroke-linecap="round">' +
+          '<path d="M50 42.5 C44 33.5 34 29.5 24.5 32.5"/>' +
+          '<path d="M50 42.5 C47 32.5 39.5 26.5 30.5 24.5"/>' +
+          '<path d="M50 42.5 C52 32.5 59 25.5 68 23.5"/>' +
+          '<path d="M50 42.5 C57 35.5 66.5 32.5 75 35.5"/>' +
+          '<path d="M50 42.5 C50 33.5 53 27.5 58.5 22.5"/>' +
+          '</g>' +
+          '<circle cx="46.3" cy="45.3" r="3" fill="#6b4423"/><circle cx="53.2" cy="46" r="2.8" fill="#7d4f24"/>' +
+          '<path d="M26.5 76 A35.03 35.03 0 0 0 73.5 76 C65 80.5 35 80.5 26.5 76 Z" fill="url(#southbadge-crystal)" opacity="0.95"/>' +
+          '<text x="50" y="84" text-anchor="middle" font-family="\'Arial Rounded MT Bold\',\'Hiragino Maru Gothic ProN\',\'Hiragino Sans\',sans-serif" font-size="10" font-weight="800" letter-spacing="0.4" fill="#0d5a74" stroke="#ffffff" stroke-width="1.6" paint-order="stroke" stroke-linejoin="round">complete！</text>' +
+          '</svg>';
+      }
       function specialBadgeSVG(def, size) {
         if (def && def.art === "shop") return shopPersonSVG(def, size);
         if (def && def.art === "rank") return rankBadgeSVG(def, size);
@@ -4913,6 +5123,8 @@
         if (def && def.art === "sword") return swordBadgeSVG(size);
         if (def && def.art === "konbini") return konbiniBadgeSVG(size);
         if (def && def.art === "izakaya") return izakayaBadgeSVG(size);
+        if (def && def.art === "north") return northBadgeSVG(size);
+        if (def && def.art === "south") return southBadgeSVG(size);
         if (def && def.art === "cat") return catBadgeSVG(size);
         return catBadgeSVG(size);
       }
@@ -5118,9 +5330,10 @@
         if (pool.length === 0) { rar = 1; pool = TISSUES.filter(function (t) { return t.rarity === 1; }); }
         return { rarity: rar, id: pool[Math.floor(Math.random() * pool.length)].id };
       }
-      /* ピックアップ箱の対象セレクション。新しいセレクションに差し替えるときは
-         この1定義だけを変更すればよい */
-      var PICKUP_SELECTION_ID = "izakaya";
+      /* ピックアップ箱の対象セレクション（北国・南国の両方）。
+         対象を差し替えるときはこの1定義だけを変更すればよい */
+      var PICKUP_SELECTION_IDS = ["north", "south"];
+      function isPickupSelection(sel) { return !!sel && PICKUP_SELECTION_IDS.indexOf(sel) !== -1; }
       /* ピックアップ箱の抽選：レア度は通常箱と同一の確率（rollRarity）で決め、
          そのレア度の中ではピックアップ対象セレクションのアイテムの重みを5、
          それ以外を1として抽選する。曜日限定アイテムの扱いは通常箱と同じ */
@@ -5129,10 +5342,10 @@
         var pool = TISSUES.filter(function (t) { return t.rarity === rar && isAvailableToday(t); });
         if (pool.length === 0) { rar = 1; pool = TISSUES.filter(function (t) { return t.rarity === 1; }); }
         var totalW = 0, i, wgt;
-        for (i = 0; i < pool.length; i++) totalW += pool[i].selection === PICKUP_SELECTION_ID ? 5 : 1;
+        for (i = 0; i < pool.length; i++) totalW += isPickupSelection(pool[i].selection) ? 5 : 1;
         var pick = Math.random() * totalW;
         for (i = 0; i < pool.length; i++) {
-          wgt = pool[i].selection === PICKUP_SELECTION_ID ? 5 : 1;
+          wgt = isPickupSelection(pool[i].selection) ? 5 : 1;
           pick -= wgt;
           if (pick < 0) return { rarity: rar, id: pool[i].id };
         }
@@ -6948,6 +7161,151 @@
             '<circle cx="52" cy="82" r="2.4" fill="#e39ab5"/><circle cx="108" cy="82" r="2.4" fill="#e39ab5"/>' +
             '</svg>';
         }
+        if (t.id === 121) { // カチコチティッシュ：氷のブロックに閉じ込められてカチコチに凍ったティッシュ（氷のひびと霜のきらめき付き）
+          var h121 = Math.round(w * 0.78);
+          return '<svg width="' + w + '" height="' + h121 + '" viewBox="0 0 160 125" aria-hidden="true">' +
+            '<rect x="27" y="16" width="106" height="96" rx="12" fill="#dff3fb" stroke="#7fb3cc" stroke-width="4"/>' +
+            '<path d="M38 100 L82 24" stroke="#ffffff" stroke-width="8" stroke-linecap="round" opacity="0.35"/>' +
+            '<g transform="translate(35 28) scale(0.6)">' +
+            '<path d="M28 108 C20 62 34 30 52 40 C54 16 78 4 90 20 C100 2 128 10 126 34 C146 28 150 66 138 108 C110 96 96 118 78 102 C62 118 44 100 28 108 Z" fill="#ffffff" stroke="#7fb3cc" stroke-width="4" stroke-linejoin="round"/>' +
+            '<path d="M52 44 C60 66 58 84 50 100 M104 36 C110 58 110 80 118 98" fill="none" stroke="#a8d4ee" stroke-width="3" opacity="0.6"/>' +
+            '</g>' +
+            '<path d="M42 28 l10 8 l-6 9 M120 26 l-8 10 l7 7 M44 102 l9 -7 l10 4" fill="none" stroke="#a8d4ee" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>' +
+            '<path d="M126 84 l1.5 3.6 3.6 1.5 -3.6 1.5 -1.5 3.6 -1.5 -3.6 -3.6 -1.5 3.6 -1.5 Z" fill="#ffffff" stroke="#7fb3cc" stroke-width="1.4" stroke-linejoin="round"/>' +
+            '<path d="M36 52 l1.1 2.7 2.7 1.1 -2.7 1.1 -1.1 2.7 -1.1 -2.7 -2.7 -1.1 2.7 -1.1 Z" fill="#ffffff" stroke="#7fb3cc" stroke-width="1.2" stroke-linejoin="round"/>' +
+            '</svg>';
+        }
+        if (t.id === 122) { // 屋根下のつらら：雪の積もった屋根の軒下に垂れた大きなつらら（剣のような形）＋両脇に小さいつらら
+          var h122 = Math.round(w * 0.78);
+          return '<svg width="' + w + '" height="' + h122 + '" viewBox="0 0 160 125" aria-hidden="true">' +
+            '<rect x="12" y="11" width="136" height="13" rx="3" fill="#8a5a34" stroke="#6b4423" stroke-width="3.4"/>' +
+            '<rect x="12" y="3" width="136" height="9" rx="4.5" fill="#ffffff" stroke="#cfe3ee" stroke-width="2.2"/>' +
+            '<path d="M44 24 C48 37 49 49 47 59 C46 64 45 68 44 71 C43 68 42 64 41 59 C39 49 40 37 44 24 Z" fill="#dff6fd" stroke="#7fb3cc" stroke-width="2.8" stroke-linejoin="round"/>' +
+            '<path d="M116 24 C120 37 121 49 119 59 C118 64 117 68 116 71 C115 68 114 64 113 59 C111 49 112 37 116 24 Z" fill="#dff6fd" stroke="#7fb3cc" stroke-width="2.8" stroke-linejoin="round"/>' +
+            '<path d="M80 24 C87 45 89 65 85 85 C83 97 81 107 80 115 C79 107 77 97 75 85 C71 65 73 45 80 24 Z" fill="#cfeffb" stroke="#7fb3cc" stroke-width="3.4" stroke-linejoin="round"/>' +
+            '<path d="M76 35 C74 55 74 75 77 93" fill="none" stroke="#ffffff" stroke-width="3.4" stroke-linecap="round" opacity="0.85"/>' +
+            '<path d="M98 96 l1.4 3.3 3.3 1.4 -3.3 1.4 -1.4 3.3 -1.4 -3.3 -3.3 -1.4 3.3 -1.4 Z" fill="#a5dcf7"/>' +
+            '<circle cx="60" cy="104" r="2.2" fill="#a5dcf7"/>' +
+            '</svg>';
+        }
+        if (t.id === 123) { // スタッドレスタイヤ：雪が付いたスタッドレスタイヤ（黒いタイヤ＋銀のリム＋上に積もった雪）
+          var h123 = Math.round(w * 0.78);
+          return '<svg width="' + w + '" height="' + h123 + '" viewBox="0 0 160 125" aria-hidden="true">' +
+            '<circle cx="80" cy="63" r="47" fill="#33333a" stroke="#17171c" stroke-width="4"/>' +
+            '<circle cx="80" cy="63" r="46" fill="none" stroke="#4a4a54" stroke-width="9" stroke-dasharray="10 7"/>' +
+            '<circle cx="80" cy="63" r="37" fill="#2b2b31"/>' +
+            '<circle cx="80" cy="63" r="24" fill="#d7dde3" stroke="#8a939c" stroke-width="3.4"/>' +
+            '<circle cx="80" cy="48" r="3" fill="#8a939c"/><circle cx="94" cy="58" r="3" fill="#8a939c"/><circle cx="90" cy="75" r="3" fill="#8a939c"/><circle cx="70" cy="75" r="3" fill="#8a939c"/><circle cx="66" cy="58" r="3" fill="#8a939c"/>' +
+            '<circle cx="80" cy="63" r="7.5" fill="#aeb8c0" stroke="#7d8790" stroke-width="2.6"/>' +
+            '<path d="M40 35 C48 22 62 16 80 16 C98 16 112 22 120 35 C108 31 100 34 92 29 C84 35 74 35 66 29 C58 34 48 31 40 35 Z" fill="#ffffff" stroke="#cfe3ee" stroke-width="2.6" stroke-linejoin="round"/>' +
+            '<ellipse cx="50" cy="107" rx="13" ry="5" fill="#ffffff" opacity="0.92"/>' +
+            '<ellipse cx="110" cy="107" rx="13" ry="5" fill="#ffffff" opacity="0.92"/>' +
+            '<circle cx="46" cy="52" r="2.4" fill="#ffffff" opacity="0.85"/><circle cx="114" cy="52" r="2.4" fill="#ffffff" opacity="0.85"/>' +
+            '</svg>';
+        }
+        if (t.id === 124) { // 赤いマフラー：赤い毛糸のマフラー（首に巻く輪＋垂れた2本の端と房、編み目模様付き）
+          var h124 = Math.round(w * 0.78);
+          return '<svg width="' + w + '" height="' + h124 + '" viewBox="0 0 160 125" aria-hidden="true">' +
+            '<path d="M98 44 L126 38 L132 92 L104 98 Z" fill="#e0483e" stroke="#a8232a" stroke-width="3.4" stroke-linejoin="round"/>' +
+            '<path d="M52 44 L76 48 L72 84 L48 80 Z" fill="#c93333" stroke="#a8232a" stroke-width="3.4" stroke-linejoin="round"/>' +
+            '<path d="M38 16 C62 32 98 32 122 16 L130 34 C100 52 60 52 30 34 Z" fill="#d63a3a" stroke="#a8232a" stroke-width="3.4" stroke-linejoin="round"/>' +
+            '<path d="M44 26 C64 38 96 38 116 26" fill="none" stroke="#f28b82" stroke-width="2.8" stroke-linecap="round" opacity="0.85"/>' +
+            '<path d="M100 57 L128 51 M102 73 L130 67" stroke="#f28b82" stroke-width="3" stroke-linecap="round" opacity="0.8"/>' +
+            '<path d="M51 59 L75 63 M50 71 L74 75" stroke="#e88a80" stroke-width="3" stroke-linecap="round" opacity="0.8"/>' +
+            '<path d="M105 98 l-1 10 M114 96.5 l0 11 M123 94.5 l1 10 M131 93 l2 9" stroke="#a8232a" stroke-width="3" stroke-linecap="round"/>' +
+            '<path d="M49 80 l-1 9 M58 82 l0 10 M67 83.5 l1 9" stroke="#a8232a" stroke-width="3" stroke-linecap="round"/>' +
+            '</svg>';
+        }
+        if (t.id === 125) { // イエティの体毛：偽っぽく着色した白い毛皮（白いフサフサの毛束に、不自然なピンクと水色の染め跡）
+          var h125 = Math.round(w * 0.78);
+          return '<svg width="' + w + '" height="' + h125 + '" viewBox="0 0 160 125" aria-hidden="true">' +
+            '<path d="M80 14 C88 6 102 10 104 22 C116 18 126 30 120 42 C132 48 130 64 120 70 C128 84 116 98 104 94 C100 108 84 112 76 102 C64 110 48 102 50 90 C36 88 30 72 40 64 C30 54 38 38 50 40 C50 26 66 18 80 14 Z" fill="#ffffff" stroke="#c3ccd4" stroke-width="3.6" stroke-linejoin="round"/>' +
+            '<ellipse cx="63" cy="52" rx="13" ry="9" fill="#f7a8d8" opacity="0.75" transform="rotate(-18 63 52)"/>' +
+            '<ellipse cx="63" cy="52" rx="15" ry="11" fill="none" stroke="#e270b8" stroke-width="2" stroke-dasharray="4 3.4" transform="rotate(-18 63 52)"/>' +
+            '<ellipse cx="99" cy="77" rx="11" ry="8" fill="#a5c8f7" opacity="0.75" transform="rotate(14 99 77)"/>' +
+            '<path d="M56 34 q-3 8 0 14 M86 26 q-2 8 1 14 M110 52 q4 7 2 14 M48 74 q-3 7 0 13 M76 88 q0 8 4 13" fill="none" stroke="#d5dce3" stroke-width="2.6" stroke-linecap="round"/>' +
+            '<path d="M70 44 q6 -3 11 0 M88 60 q6 -2 10 2" fill="none" stroke="#e3e9ef" stroke-width="2.4" stroke-linecap="round"/>' +
+            '</svg>';
+        }
+        if (t.id === 126) { // トロピカルティッシュ：トロピカル柄（ヤシやハイビスカス）のティッシュ箱から出たティッシュ
+          var h126 = Math.round(w * 0.78);
+          return '<svg width="' + w + '" height="' + h126 + '" viewBox="0 0 160 125" aria-hidden="true">' +
+            '<g transform="translate(33 0) scale(0.6)">' +
+            '<path d="M28 108 C20 62 34 30 52 40 C54 16 78 4 90 20 C100 2 128 10 126 34 C146 28 150 66 138 108 C110 96 96 118 78 102 C62 118 44 100 28 108 Z" fill="#ffffff" stroke="#d9a7ba" stroke-width="4" stroke-linejoin="round"/>' +
+            '<path d="M52 44 C60 66 58 84 50 100 M104 36 C110 58 110 80 118 98" fill="none" stroke="#d9a7ba" stroke-width="3" opacity="0.45"/>' +
+            '</g>' +
+            '<rect x="28" y="56" width="104" height="52" rx="7" fill="#ffb84d" stroke="#e08a1e" stroke-width="3.6"/>' +
+            '<g fill="#f0568c"><circle cx="47" cy="77" r="4.6"/><circle cx="53.5" cy="83" r="4.6"/><circle cx="43" cy="87.5" r="4.6"/><circle cx="51" cy="89.5" r="4.2"/><circle cx="48.5" cy="83.5" r="2.7" fill="#ffd94d"/></g>' +
+            '<g fill="#ffffff"><circle cx="114" cy="90" r="3.8"/><circle cx="119" cy="94.5" r="3.8"/><circle cx="110.5" cy="97.5" r="3.8"/><circle cx="117" cy="98.5" r="2.2" fill="#f0568c"/></g>' +
+            '<path d="M84 100 q5 -11 16 -13 q-2 10 -9 15 Z" fill="#3fae6a"/>' +
+            '<path d="M76 102 q-8 -7 -17 -6 q4 8 11 11 Z" fill="#35c26e"/>' +
+            '<path d="M104 66 q7 -6 14 -5 q-3 7 -9 10 Z" fill="#3fae6a"/>' +
+            '<ellipse cx="80" cy="58" rx="27" ry="5" fill="#8a4b12"/>' +
+            '</svg>';
+        }
+        if (t.id === 127) { // ココナッツミルク：ストローを挿したココナッツ（茶色い殻＋白い果肉とミルク）
+          var h127 = Math.round(w * 0.78);
+          return '<svg width="' + w + '" height="' + h127 + '" viewBox="0 0 160 125" aria-hidden="true">' +
+            '<path d="M93 2 L103 5 L90 37 L81 33 Z" fill="#f0568c" stroke="#c23368" stroke-width="2.6" stroke-linejoin="round"/>' +
+            '<path d="M95.5 10 L88 30" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" opacity="0.7"/>' +
+            '<circle cx="80" cy="69" r="42" fill="#6b4423" stroke="#4a2c12" stroke-width="4"/>' +
+            '<path d="M52 46 q-6 22 2 42 M108 46 q6 22 -2 42" fill="none" stroke="#54341a" stroke-width="3" opacity="0.7" stroke-linecap="round"/>' +
+            '<path d="M53 88 q-4 -13 2 -25" fill="none" stroke="#8a5f36" stroke-width="3" stroke-linecap="round" opacity="0.8"/>' +
+            '<ellipse cx="80" cy="35" rx="27" ry="11" fill="#fffdf5" stroke="#4a2c12" stroke-width="3.4"/>' +
+            '<ellipse cx="80" cy="36" rx="19" ry="7.4" fill="#f3e5c8"/>' +
+            '<circle cx="66" cy="60" r="3" fill="#3a2110"/><circle cx="94" cy="60" r="3" fill="#3a2110"/><circle cx="80" cy="70" r="3" fill="#3a2110" opacity="0.65"/>' +
+            '</svg>';
+        }
+        if (t.id === 128) { // アロハシャツ：派手なアロハシャツ（オレンジの生地にハイビスカスと葉っぱ模様）
+          var h128 = Math.round(w * 0.78);
+          return '<svg width="' + w + '" height="' + h128 + '" viewBox="0 0 160 125" aria-hidden="true">' +
+            '<path d="M58 16 L28 28 L38 56 L52 49 L52 110 L108 110 L108 49 L122 56 L132 28 L102 16 C96 27 64 27 58 16 Z" fill="#ff7b54" stroke="#d64f26" stroke-width="3.6" stroke-linejoin="round"/>' +
+            '<path d="M64 19 L80 36 L96 19 C92 28 68 28 64 19 Z" fill="#ffd94d" stroke="#d64f26" stroke-width="2.4" stroke-linejoin="round"/>' +
+            '<path d="M80 38 V108" stroke="#d64f26" stroke-width="2.6" stroke-dasharray="0.5 7" stroke-linecap="round"/>' +
+            '<g fill="#f0568c"><circle cx="65" cy="63" r="5"/><circle cx="72" cy="69.5" r="5"/><circle cx="61" cy="74" r="5"/><circle cx="69" cy="75.5" r="3" fill="#ffd94d"/></g>' +
+            '<g fill="#ffffff"><circle cx="95" cy="88" r="4.4"/><circle cx="101" cy="93.5" r="4.4"/><circle cx="92" cy="97" r="4.4"/><circle cx="98" cy="93" r="2.4" fill="#f0568c"/></g>' +
+            '<path d="M88 52 q8 -7 16 -6 q-3 8 -10 11 Z" fill="#2f9e5f"/>' +
+            '<path d="M62 94 q-8 -5 -15 -3 q3 7 10 9 Z" fill="#35c26e"/>' +
+            '<circle cx="97" cy="64" r="3.4" fill="#ffd94d"/>' +
+            '</svg>';
+        }
+        if (t.id === 129) { // 七色のサンゴ礁：七色に輝くサンゴ礁（色とりどりの枝サンゴ＋泡と小魚）
+          var h129 = Math.round(w * 0.78);
+          return '<svg width="' + w + '" height="' + h129 + '" viewBox="0 0 160 125" aria-hidden="true">' +
+            '<path d="M116 32 q7 -6 14 0 q-7 6 -14 0 Z" fill="#ffd94d" stroke="#e0a81e" stroke-width="2" stroke-linejoin="round"/>' +
+            '<path d="M130 32 l7 -4.4 v8.8 Z" fill="#ffd94d" stroke="#e0a81e" stroke-width="2" stroke-linejoin="round"/>' +
+            '<circle cx="121" cy="30.6" r="1.3" fill="#4a2436"/>' +
+            '<ellipse cx="80" cy="113" rx="66" ry="9" fill="#f2dfa8"/>' +
+            '<g fill="none" stroke-linecap="round">' +
+            '<path d="M46 112 L46 78 M46 92 L34 80 M46 84 L58 72" stroke="#ff6b81" stroke-width="6"/>' +
+            '<path d="M80 112 L80 64 M80 88 L66 74 M80 79 L94 67" stroke="#ffa94d" stroke-width="6"/>' +
+            '<path d="M112 112 L112 82 M112 96 L100 86 M112 90 L124 80" stroke="#51cf66" stroke-width="6"/>' +
+            '<path d="M63 112 L63 92 M63 101 L55 94" stroke="#b197fc" stroke-width="5"/>' +
+            '<path d="M97 112 L97 94 M97 103 L105 96" stroke="#4dabf7" stroke-width="5"/>' +
+            '</g>' +
+            '<g fill="#ffe066"><circle cx="34" cy="79" r="3.4"/><circle cx="58" cy="71" r="3.4"/><circle cx="66" cy="73" r="3.2"/><circle cx="94" cy="66" r="3.2"/></g>' +
+            '<g fill="#8ce99a"><circle cx="124" cy="79" r="3.2"/><circle cx="100" cy="85" r="3"/></g>' +
+            '<circle cx="28" cy="42" r="4" fill="#bfe9fb" stroke="#7fb3cc" stroke-width="1.8"/>' +
+            '<circle cx="38" cy="26" r="2.8" fill="#bfe9fb" stroke="#7fb3cc" stroke-width="1.6"/>' +
+            '<circle cx="136" cy="56" r="3.2" fill="#bfe9fb" stroke="#7fb3cc" stroke-width="1.6"/>' +
+            '<path d="M22 12 l1.3 3.1 3.1 1.3 -3.1 1.3 -1.3 3.1 -1.3 -3.1 -3.1 -1.3 3.1 -1.3 Z" fill="#ffd94d"/>' +
+            '</svg>';
+        }
+        if (t.id === 130) { // 直径50センチ真珠：大きな牡蠣の殻に収まった巨大な真珠（レジェンダリー）
+          var h130 = Math.round(w * 0.78);
+          return '<svg width="' + w + '" height="' + h130 + '" viewBox="0 0 160 125" aria-hidden="true">' +
+            '<path d="M28 75 C30 48 56 31 87 35 C70 43 60 54 56 68 C46 64 36 67 28 75 Z" fill="#cdbfdd" stroke="#7a6390" stroke-width="3.4" stroke-linejoin="round"/>' +
+            '<path d="M43 63 C49 50 60 41 73 38" fill="none" stroke="#a68fc0" stroke-width="2.6" stroke-linecap="round"/>' +
+            '<path d="M22 80 C38 63 122 63 138 80 C132 103 106 115 80 115 C54 115 28 103 22 80 Z" fill="#b8a6c9" stroke="#7a6390" stroke-width="3.6" stroke-linejoin="round"/>' +
+            '<path d="M32 82 C46 71 114 71 128 82 C122 97 102 105 80 105 C58 105 38 97 32 82 Z" fill="#f3e9f7"/>' +
+            '<path d="M48 107 C56 99 60 91 61 83 M112 107 C104 99 100 91 99 83" fill="none" stroke="#967fb3" stroke-width="2.4" opacity="0.8" stroke-linecap="round"/>' +
+            '<circle cx="80" cy="69" r="25" fill="#fdfdff" stroke="#b9c9d9" stroke-width="3"/>' +
+            '<ellipse cx="80" cy="79" rx="16" ry="8.6" fill="#e3edf7" opacity="0.9"/>' +
+            '<circle cx="70.5" cy="59" r="6.2" fill="#ffffff" stroke="#d5e4f2" stroke-width="1.6"/>' +
+            '<path d="M118 30 l1.7 4.1 4.1 1.7 -4.1 1.7 -1.7 4.1 -1.7 -4.1 -4.1 -1.7 4.1 -1.7 Z" fill="#f5c33b"/>' +
+            '<path d="M30 100 l1.3 3.1 3.1 1.3 -3.1 1.3 -1.3 3.1 -1.3 -3.1 -3.1 -1.3 3.1 -1.3 Z" fill="#ffe98a"/>' +
+            '</svg>';
+        }
         // No.3 デスノートの切れ端（白い紙切れ）
         return '<svg width="' + w + '" height="' + Math.round(w * 0.78) + '" viewBox="0 0 160 125" aria-hidden="true">' +
           '<path d="M38 14 L112 8 L126 30 L118 52 L130 74 L120 112 L44 116 L30 92 L40 66 L28 44 Z" fill="#fdfdf8" stroke="#5a5a52" stroke-width="4" stroke-linejoin="round"/>' +
@@ -7333,7 +7691,7 @@
       }
       function defaultSave() {
         var n = rollNext();
-        return { stock: MAX_STOCK, nextRegenAt: null, counts: {}, total: 0, nextId: n.id, nextRarity: n.rarity, bgmOn: true, sfxOn: true, skipNewFx: false, lang: "ja", playerName: null, legendaryMovieSeen: false, yearbookMovieSeen: false, catMovieSeen: false, alienMovieSeen: false, konbiniMovieSeen: false, boxMovieSeen: false, izakayaMovieSeen: false, equippedBadgeId: null, equippedBadgeIds: [null, null, null], stockRefillDate: null, stockRefillUsed: 0, playerId: genPlayerId(), idSwapDone: true, no99RenumberDone: true, specialCelebrated: {}, coins: 0, shopBadges: {}, giftBadges: {}, usedCodes: [], ownedBackgrounds: ["default", "darkblue", "yellowgreen", "orange", "white"], bgId: "default", ownedSkins: ["default", "blue", "red", "yellow", "green"], skinId: "default", ownedFrames: ["default"], frameId: "default", tickets5: 0, ticketsL: 0, ticketWeek: null, ticketHalf5: false, ticketHalfL: false, rankXp: 0, rankClaimed: {}, rankBadges: {}, rankInitDone: true };
+        return { stock: MAX_STOCK, nextRegenAt: null, counts: {}, total: 0, nextId: n.id, nextRarity: n.rarity, bgmOn: true, sfxOn: true, skipNewFx: false, lang: "ja", playerName: null, legendaryMovieSeen: false, yearbookMovieSeen: false, catMovieSeen: false, alienMovieSeen: false, konbiniMovieSeen: false, boxMovieSeen: false, izakayaMovieSeen: false, yetiMovieSeen: false, pearlMovieSeen: false, equippedBadgeId: null, equippedBadgeIds: [null, null, null], stockRefillDate: null, stockRefillUsed: 0, playerId: genPlayerId(), idSwapDone: true, no99RenumberDone: true, specialCelebrated: {}, coins: 0, shopBadges: {}, giftBadges: {}, usedCodes: [], ownedBackgrounds: ["default", "darkblue", "yellowgreen", "orange", "white"], bgId: "default", ownedSkins: ["default", "blue", "red", "yellow", "green"], skinId: "default", ownedFrames: ["default"], frameId: "default", tickets5: 0, ticketsL: 0, ticketWeek: null, ticketHalf5: false, ticketHalfL: false, rankXp: 0, rankClaimed: {}, rankBadges: {}, rankInitDone: true };
       }
       /* 装備バッジは1枠固定。保存形式は互換のため [id|null, null, null] の
          配列のままだが、使うのは1個目の枠だけ。
@@ -7379,6 +7737,10 @@
             s.boxMovieSeen = s.boxMovieSeen === true;
             // No.105ムービー視聴済みフラグ（旧セーブには無いので false 扱い）
             s.izakayaMovieSeen = s.izakayaMovieSeen === true;
+            // No.125ムービー視聴済みフラグ（旧セーブには無いので false 扱い）
+            s.yetiMovieSeen = s.yetiMovieSeen === true;
+            // No.130ムービー視聴済みフラグ（旧セーブには無いので false 扱い）
+            s.pearlMovieSeen = s.pearlMovieSeen === true;
             // 初ゲット演出スキップのオン/オフ（旧セーブには無いので false＝オフ扱い）。
             // セーブ本体に含まれるため、3か所保存と引き継ぎコードのどちらでも引き継がれる
             s.skipNewFx = s.skipNewFx === true;
@@ -7587,6 +7949,7 @@
          初回チェックで現在の時間帯キーに初期化され、使用回数は0に戻る。 */
       var REFILL_MAX_PER_DAY = 3;
       var refillControls = document.getElementById("refill-controls");
+      var stockNote = document.getElementById("stock-note");
       var refillBtn = document.getElementById("btn-stock-refill");
       var refillCount = document.getElementById("refill-count");
       /* 現在の時間帯キー：日付 + 前半(am=0〜12時) / 後半(pm=12〜24時) */
@@ -8305,6 +8668,8 @@
         // 確定箱ではストック全回復ボタンを隠す（ノーマル箱・ピックアップ箱のときだけ表示する）。
         // #refill-controls はスマホ（右上）とPC（左下固定）で共用なので、ここで両方に効く
         if (refillControls) refillControls.style.display = isGuaranteedBox() ? "none" : "";
+        // ストック／全回復の説明文も、対象（ストック表示と全回復ボタン）が無い確定箱では一緒に隠す
+        if (stockNote) stockNote.style.display = isGuaranteedBox() ? "none" : "";
         updateRainbowOverlay();
       }
       /* 箱の切り替え：dir=+1 で次の箱、-1 で前の箱（両端はループ）。
@@ -8756,6 +9121,8 @@
           else if (got.id === 89 && !save.konbiniMovieSeen) { save.konbiniMovieSeen = true; movieId = 89; }
           else if (got.id === 100 && !save.boxMovieSeen) { save.boxMovieSeen = true; movieId = 100; }
           else if (got.id === 105 && !save.izakayaMovieSeen) { save.izakayaMovieSeen = true; movieId = 105; }
+          else if (got.id === 125 && !save.yetiMovieSeen) { save.yetiMovieSeen = true; movieId = 125; }
+          else if (got.id === 130 && !save.pearlMovieSeen) { save.pearlMovieSeen = true; movieId = 130; }
           if (movieId !== null) {
             persist();
             setTimeout(function () {
@@ -8811,6 +9178,7 @@
       var sheetDesc = document.getElementById("sheet-desc");
       var sheetCount = document.getElementById("sheet-count");
       var sheetClose = document.getElementById("sheet-close");
+      var sheetScroll = document.getElementById("sheet-scroll");
       var sheetMovie = document.getElementById("sheet-movie");
       var sheetMovieItemId = null; // 詳細シートで表示中のムービー付きアイテムID
       var sheetBadge = document.getElementById("sheet-badge");
@@ -8870,6 +9238,8 @@
         sheetMovie.style.display = canWatchMovie ? "block" : "none";
         sheetClose.classList.toggle("after-movie", canWatchMovie);
         sheetClose.textContent = isNew ? T("yay") : T("close");
+        // 高さ固定シートでは上部だけがスクロールするので、開くたびに先頭へ戻す
+        if (sheetScroll) sheetScroll.scrollTop = 0;
         overlay.classList.add("open");
       }
       function openLockedSheet(t) {
@@ -8890,6 +9260,7 @@
         sheetMovieItemId = null;
         sheetClose.classList.remove("after-movie");
         sheetClose.textContent = T("close");
+        if (sheetScroll) sheetScroll.scrollTop = 0;
         overlay.classList.add("open");
       }
       sheetMovie.addEventListener("click", function () {
@@ -10420,7 +10791,11 @@
         100: { src: "movies/4d-box-legendary.mp4", title: "四次元ティッシュ箱", titleEn: "4D Tissue Box",
               caption: "物置の片隅に眠る真っ黒なティッシュ箱。その取り出し口の奥に広がる宇宙から、黒い触手がゆっくりと姿を現す…！", captionEn: "A pitch-black tissue box sleeping in a corner of the storage room. From the cosmos spread out inside its slot, a black tentacle slowly emerges...!" },
         105: { src: "movies/izakaya-legendary.mp4", title: "美酒「華流右亜味流苦」", titleEn: "Fine Sake 'Kahlua Milk'",
-              caption: "どんちゃん騒ぎの居酒屋。カウンターの棚で一本だけ神々しく光り輝く酒瓶。注がれたのは、まるでコーヒー牛乳のような伝説の美酒だった…！", captionEn: "A rowdy, bustling izakaya. On the counter shelf, one bottle glows with a divine light. Poured into the glass: a legendary fine sake that looks just like coffee milk...!" }
+              caption: "どんちゃん騒ぎの居酒屋。カウンターの棚で一本だけ神々しく光り輝く酒瓶。注がれたのは、まるでコーヒー牛乳のような伝説の美酒だった…！", captionEn: "A rowdy, bustling izakaya. On the counter shelf, one bottle glows with a divine light. Poured into the glass: a legendary fine sake that looks just like coffee milk...!" },
+        125: { src: "movies/yeti-legendary.mp4", title: "イエティの体毛", titleEn: "Yeti Body Hair",
+              caption: "雪が深々と降る雪山の研究所に尋ねる研究者。体毛を発見したとされる男は詳しい調査を頑なに拒んでいる。何か隠し事があるようだ、、？", captionEn: "A researcher visits a laboratory deep in the snowy mountains. The man who supposedly discovered the hair stubbornly refuses any closer investigation. He seems to be hiding something...?" },
+        130: { src: "movies/pearl-legendary.mp4", title: "直径50センチ真珠", titleEn: "50cm Pearl",
+              caption: "ポツンと浮かぶ離島の真ん中に大きな牡蠣が一つ。パカっと開くとそこには見たこともないほど巨大な真珠が入っていた。", captionEn: "On a tiny island floating alone in the middle of the sea sits a single giant oyster. It pops open to reveal a pearl bigger than anyone has ever seen." }
       };
       var movieOverlay = document.getElementById("movie-overlay");
       var legendaryVideo = document.getElementById("legendary-video");
@@ -11415,6 +11790,28 @@
         '</div>';
 
       var NOTICES = [
+        {
+          title: "北国セレクション追加",
+          titleEn: "New Northern Selection",
+          summary: "北国セレクションのアイテムが新登場！ピックアップ箱では北国・南国セレクションのアイテムが出やすくなっているよ！",
+          summaryEn: "Northern Selection items are here! In the Pickup Box, Northern and Southern Selection items are much more likely to appear!",
+          body: "",
+          /* このお知らせは詳細説明なし：バナーは表示のみでタップ・展開できない */
+          noExpand: true,
+          bannerHTML: selectionBannerHTML("north", false),
+          bannerHTMLEn: selectionBannerHTML("north", true)
+        },
+        {
+          title: "南国セレクション追加",
+          titleEn: "New Southern Selection",
+          summary: "南国セレクションのアイテムが新登場！ピックアップ箱では北国・南国セレクションのアイテムが出やすくなっているよ！",
+          summaryEn: "Southern Selection items are here! In the Pickup Box, Northern and Southern Selection items are much more likely to appear!",
+          body: "",
+          /* このお知らせは詳細説明なし：バナーは表示のみでタップ・展開できない */
+          noExpand: true,
+          bannerHTML: selectionBannerHTML("south", false),
+          bannerHTMLEn: selectionBannerHTML("south", true)
+        },
         {
           title: "居酒屋セレクション追加",
           titleEn: "New Izakaya Selection",
