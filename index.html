@@ -927,16 +927,14 @@
       #cutin-overlay.show { display: flex; }
       .cutin-strip {
         position: relative; width: 110%; max-width: none; flex: none;
-        background: #111;
+        /* 上下の縁はギザギザにせず平らな直線にし、アウトラインは虹色にする。
+           黒い地は padding-box、虹色グラデーションは border-box に敷いて、
+           透明な border の部分だけ虹色が見えるようにする */
+        background: linear-gradient(#111, #111) padding-box,
+          linear-gradient(90deg, #ff004c, #ff8a00, #ffee00, #37d67a, #00b7ff, #7a5cff, #ff004c) border-box;
+        border: 4px solid transparent;
         padding: 30px 10px 34px; text-align: center;
-        clip-path: polygon(0 18%, 3% 2%, 6% 18%, 9% 2%, 12% 18%, 15% 2%, 18% 18%, 21% 2%, 24% 18%, 27% 2%, 30% 18%, 33% 2%, 36% 18%, 39% 2%, 42% 18%, 45% 2%, 48% 18%, 51% 2%, 54% 18%, 57% 2%, 60% 18%, 63% 2%, 66% 18%, 69% 2%, 72% 18%, 75% 2%, 78% 18%, 81% 2%, 84% 18%, 87% 2%, 90% 18%, 93% 2%, 96% 18%, 100% 4%, 100% 82%, 97% 98%, 94% 82%, 91% 98%, 88% 82%, 85% 98%, 82% 82%, 79% 98%, 76% 82%, 73% 98%, 70% 82%, 67% 98%, 64% 82%, 61% 98%, 58% 82%, 55% 98%, 52% 82%, 49% 98%, 46% 82%, 43% 98%, 40% 82%, 37% 98%, 34% 82%, 31% 98%, 28% 82%, 25% 98%, 22% 82%, 19% 98%, 16% 82%, 13% 98%, 10% 82%, 7% 98%, 4% 82%, 0 96%);
       }
-      .cutin-strip::before, .cutin-strip::after {
-        content: ""; position: absolute; left: 0; right: 0; height: 12px;
-        background: repeating-linear-gradient(90deg, #e60012 0 26px, #111 26px 52px);
-      }
-      .cutin-strip::before { top: 14px; }
-      .cutin-strip::after { bottom: 14px; }
       .cutin-text {
         position: relative; z-index: 1;
         font-size: clamp(3.4rem, 17vw, 5.6rem); font-weight: 800; letter-spacing: 0.04em; line-height: 1;
@@ -2143,6 +2141,84 @@
       body[data-skin="flower"] .box-svg text + text { fill: #c25e83; }
       body[data-skin="flower"] .title-box-art text { fill: #a02c55; }
 
+      /* ---------- 背景「雪とクリスマスツリーの背景」（プレゼントコード専用） ----------
+         雪の積もった冬の夜景：深い紺色の夜空に、雪化粧したクリスマスツリー
+         （金の星とオーナメント付き）が立つタイルを敷く。ツリーのタイルは
+         460pxに大小2本だけ置いて密度を抑え、その上に雪のドット層を2層重ね、
+         画面下部には雪の積もった地面の白いふくらみを固定配置（fixed）で置く。
+         暗い地なので文字は白系、カード地は明るめの紺にする
+         （宇宙の背景と同じ考え方。ダークモードでもこの配色で固定する） */
+      body[data-bg="xmas"] {
+        --bg: #0d2438;
+        --bg-dot: transparent;
+        --ink: #f4f9ff;
+        --ink-soft: #b9cbdd;
+        --card: #1b3a56;
+        --card-line: #46688a;
+        --pink-deep: #ff9ec0;
+        --pink-soft: #43324e;
+        --gold-deep: #f5c863;
+        --crystal-deep: #a8e2f2;
+        --shadow: 0 10px 24px rgba(0, 0, 0, 0.5);
+        --toast-bg: rgba(244, 249, 255, 0.96);
+        --toast-ink: #16324a;
+        background-color: #0d2438;
+        background-image:
+          url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20460%20460%27%3E%3Cg%20transform%3D%27translate%28118%20132%29%20scale%280.58%29%20translate%28-110%20-110%29%27%3E%0A%3Cellipse%20cx%3D%27110%27%20cy%3D%27188%27%20rx%3D%2772%27%20ry%3D%2713%27%20fill%3D%27%23ffffff%27%20opacity%3D%270.95%27%2F%3E%0A%3Cellipse%20cx%3D%2766%27%20cy%3D%27181%27%20rx%3D%2726%27%20ry%3D%278%27%20fill%3D%27%23ffffff%27%20opacity%3D%270.75%27%2F%3E%0A%3Crect%20x%3D%27101%27%20y%3D%27150%27%20width%3D%2718%27%20height%3D%2728%27%20rx%3D%274%27%20fill%3D%27%237a4a26%27%2F%3E%0A%3Cpath%20d%3D%27M110%2094%20C124%20117%20139%20133%20151%20146%20C130%20157%2090%20157%2069%20146%20C81%20133%2096%20117%20110%2094%20Z%27%20fill%3D%27%231f7042%27%2F%3E%0A%3Cpath%20d%3D%27M110%2060%20C122%2081%20135%2096%20145%20107%20C126%20115%2094%20115%2075%20107%20C85%2096%2098%2081%20110%2060%20Z%27%20fill%3D%27%2327824e%27%2F%3E%0A%3Cpath%20d%3D%27M110%2028%20C120%2045%20129%2057%20137%2066%20C122%2073%2098%2073%2083%2066%20C91%2057%20100%2045%20110%2028%20Z%27%20fill%3D%27%232f9e5f%27%2F%3E%0A%3Cellipse%20cx%3D%2775%27%20cy%3D%27107%27%20rx%3D%279%27%20ry%3D%274.4%27%20fill%3D%27%23ffffff%27%2F%3E%0A%3Cellipse%20cx%3D%27145%27%20cy%3D%27107%27%20rx%3D%279%27%20ry%3D%274.4%27%20fill%3D%27%23ffffff%27%2F%3E%0A%3Cellipse%20cx%3D%2784%27%20cy%3D%2766%27%20rx%3D%277%27%20ry%3D%273.5%27%20fill%3D%27%23ffffff%27%2F%3E%0A%3Cellipse%20cx%3D%27136%27%20cy%3D%2766%27%20rx%3D%277%27%20ry%3D%273.5%27%20fill%3D%27%23ffffff%27%2F%3E%0A%3Cpath%20d%3D%27M85%2079%20Q110%2091%20135%2079%27%20fill%3D%27none%27%20stroke%3D%27%23f5c33b%27%20stroke-width%3D%273.4%27%20stroke-linecap%3D%27round%27%20stroke-dasharray%3D%270.1%208%27%2F%3E%0A%3Cpath%20d%3D%27M77%20119%20Q110%20134%20143%20119%27%20fill%3D%27none%27%20stroke%3D%27%23f5c33b%27%20stroke-width%3D%273.4%27%20stroke-linecap%3D%27round%27%20stroke-dasharray%3D%270.1%208%27%2F%3E%0A%3Ccircle%20cx%3D%2797%27%20cy%3D%2788%27%20r%3D%274.6%27%20fill%3D%27%23e0483e%27%2F%3E%0A%3Ccircle%20cx%3D%27123%27%20cy%3D%2791%27%20r%3D%274.6%27%20fill%3D%27%23f5c33b%27%2F%3E%0A%3Ccircle%20cx%3D%27110%27%20cy%3D%27127%27%20r%3D%275%27%20fill%3D%27%23e0483e%27%2F%3E%0A%3Ccircle%20cx%3D%2788%27%20cy%3D%27129%27%20r%3D%274.4%27%20fill%3D%27%23a8e2f2%27%2F%3E%0A%3Ccircle%20cx%3D%27132%27%20cy%3D%27131%27%20r%3D%274.4%27%20fill%3D%27%23f78fb8%27%2F%3E%0A%3Ccircle%20cx%3D%27110%27%20cy%3D%2750%27%20r%3D%274%27%20fill%3D%27%23f78fb8%27%2F%3E%0A%3Ccircle%20cx%3D%27103%27%20cy%3D%27108%27%20r%3D%274.2%27%20fill%3D%27%23a8e2f2%27%2F%3E%0A%3Ccircle%20cx%3D%27124%27%20cy%3D%27146%27%20r%3D%274.4%27%20fill%3D%27%23f5c33b%27%2F%3E%0A%3Ccircle%20cx%3D%2794%27%20cy%3D%27147%27%20r%3D%274.4%27%20fill%3D%27%23e0483e%27%2F%3E%0A%3Cpath%20d%3D%27M110%202%20l3.8%209.2%209.9%201%20-7.4%206.4%202.2%209.7%20-8.5%20-5.1%20-8.5%205.1%202.2%20-9.7%20-7.4%20-6.4%209.9%20-1%20Z%27%20fill%3D%27%23f5c33b%27%20stroke%3D%27%23d99a06%27%20stroke-width%3D%271.6%27%20stroke-linejoin%3D%27round%27%2F%3E%0A%3C%2Fg%3E%3Cg%20transform%3D%27translate%28350%20356%29%20scale%280.44%29%20translate%28-110%20-110%29%27%3E%0A%3Cellipse%20cx%3D%27110%27%20cy%3D%27188%27%20rx%3D%2772%27%20ry%3D%2713%27%20fill%3D%27%23ffffff%27%20opacity%3D%270.95%27%2F%3E%0A%3Cellipse%20cx%3D%2766%27%20cy%3D%27181%27%20rx%3D%2726%27%20ry%3D%278%27%20fill%3D%27%23ffffff%27%20opacity%3D%270.75%27%2F%3E%0A%3Crect%20x%3D%27101%27%20y%3D%27150%27%20width%3D%2718%27%20height%3D%2728%27%20rx%3D%274%27%20fill%3D%27%237a4a26%27%2F%3E%0A%3Cpath%20d%3D%27M110%2094%20C124%20117%20139%20133%20151%20146%20C130%20157%2090%20157%2069%20146%20C81%20133%2096%20117%20110%2094%20Z%27%20fill%3D%27%231f7042%27%2F%3E%0A%3Cpath%20d%3D%27M110%2060%20C122%2081%20135%2096%20145%20107%20C126%20115%2094%20115%2075%20107%20C85%2096%2098%2081%20110%2060%20Z%27%20fill%3D%27%2327824e%27%2F%3E%0A%3Cpath%20d%3D%27M110%2028%20C120%2045%20129%2057%20137%2066%20C122%2073%2098%2073%2083%2066%20C91%2057%20100%2045%20110%2028%20Z%27%20fill%3D%27%232f9e5f%27%2F%3E%0A%3Cellipse%20cx%3D%2775%27%20cy%3D%27107%27%20rx%3D%279%27%20ry%3D%274.4%27%20fill%3D%27%23ffffff%27%2F%3E%0A%3Cellipse%20cx%3D%27145%27%20cy%3D%27107%27%20rx%3D%279%27%20ry%3D%274.4%27%20fill%3D%27%23ffffff%27%2F%3E%0A%3Cellipse%20cx%3D%2784%27%20cy%3D%2766%27%20rx%3D%277%27%20ry%3D%273.5%27%20fill%3D%27%23ffffff%27%2F%3E%0A%3Cellipse%20cx%3D%27136%27%20cy%3D%2766%27%20rx%3D%277%27%20ry%3D%273.5%27%20fill%3D%27%23ffffff%27%2F%3E%0A%3Cpath%20d%3D%27M85%2079%20Q110%2091%20135%2079%27%20fill%3D%27none%27%20stroke%3D%27%23f5c33b%27%20stroke-width%3D%273.4%27%20stroke-linecap%3D%27round%27%20stroke-dasharray%3D%270.1%208%27%2F%3E%0A%3Cpath%20d%3D%27M77%20119%20Q110%20134%20143%20119%27%20fill%3D%27none%27%20stroke%3D%27%23f5c33b%27%20stroke-width%3D%273.4%27%20stroke-linecap%3D%27round%27%20stroke-dasharray%3D%270.1%208%27%2F%3E%0A%3Ccircle%20cx%3D%2797%27%20cy%3D%2788%27%20r%3D%274.6%27%20fill%3D%27%23e0483e%27%2F%3E%0A%3Ccircle%20cx%3D%27123%27%20cy%3D%2791%27%20r%3D%274.6%27%20fill%3D%27%23f5c33b%27%2F%3E%0A%3Ccircle%20cx%3D%27110%27%20cy%3D%27127%27%20r%3D%275%27%20fill%3D%27%23e0483e%27%2F%3E%0A%3Ccircle%20cx%3D%2788%27%20cy%3D%27129%27%20r%3D%274.4%27%20fill%3D%27%23a8e2f2%27%2F%3E%0A%3Ccircle%20cx%3D%27132%27%20cy%3D%27131%27%20r%3D%274.4%27%20fill%3D%27%23f78fb8%27%2F%3E%0A%3Ccircle%20cx%3D%27110%27%20cy%3D%2750%27%20r%3D%274%27%20fill%3D%27%23f78fb8%27%2F%3E%0A%3Ccircle%20cx%3D%27103%27%20cy%3D%27108%27%20r%3D%274.2%27%20fill%3D%27%23a8e2f2%27%2F%3E%0A%3Ccircle%20cx%3D%27124%27%20cy%3D%27146%27%20r%3D%274.4%27%20fill%3D%27%23f5c33b%27%2F%3E%0A%3Ccircle%20cx%3D%2794%27%20cy%3D%27147%27%20r%3D%274.4%27%20fill%3D%27%23e0483e%27%2F%3E%0A%3Cpath%20d%3D%27M110%202%20l3.8%209.2%209.9%201%20-7.4%206.4%202.2%209.7%20-8.5%20-5.1%20-8.5%205.1%202.2%20-9.7%20-7.4%20-6.4%209.9%20-1%20Z%27%20fill%3D%27%23f5c33b%27%20stroke%3D%27%23d99a06%27%20stroke-width%3D%271.6%27%20stroke-linejoin%3D%27round%27%2F%3E%0A%3C%2Fg%3E%3Cg%20transform%3D%27translate%2856%20316%29%20scale%281%29%27%20stroke%3D%27%23ffffff%27%20stroke-width%3D%272.6%27%20stroke-linecap%3D%27round%27%20opacity%3D%270.85%27%3E%3Cpath%20d%3D%27M0%20-9%20V9%20M-8%20-4.5%20L8%204.5%20M-8%204.5%20L8%20-4.5%27%20fill%3D%27none%27%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%27translate%28258%2084%29%20scale%280.8%29%27%20stroke%3D%27%23ffffff%27%20stroke-width%3D%272.6%27%20stroke-linecap%3D%27round%27%20opacity%3D%270.8%27%3E%3Cpath%20d%3D%27M0%20-9%20V9%20M-8%20-4.5%20L8%204.5%20M-8%204.5%20L8%20-4.5%27%20fill%3D%27none%27%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%27translate%28404%20196%29%20scale%280.9%29%27%20stroke%3D%27%23ffffff%27%20stroke-width%3D%272.6%27%20stroke-linecap%3D%27round%27%20opacity%3D%270.85%27%3E%3Cpath%20d%3D%27M0%20-9%20V9%20M-8%20-4.5%20L8%204.5%20M-8%204.5%20L8%20-4.5%27%20fill%3D%27none%27%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%27translate%28196%20404%29%20scale%280.75%29%27%20stroke%3D%27%23ffffff%27%20stroke-width%3D%272.6%27%20stroke-linecap%3D%27round%27%20opacity%3D%270.75%27%3E%3Cpath%20d%3D%27M0%20-9%20V9%20M-8%20-4.5%20L8%204.5%20M-8%204.5%20L8%20-4.5%27%20fill%3D%27none%27%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%27translate%28420%20420%29%20scale%280.7%29%27%20stroke%3D%27%23ffffff%27%20stroke-width%3D%272.6%27%20stroke-linecap%3D%27round%27%20opacity%3D%270.7%27%3E%3Cpath%20d%3D%27M0%20-9%20V9%20M-8%20-4.5%20L8%204.5%20M-8%204.5%20L8%20-4.5%27%20fill%3D%27none%27%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%27translate%2836%2060%29%20scale%280.7%29%27%20stroke%3D%27%23ffffff%27%20stroke-width%3D%272.6%27%20stroke-linecap%3D%27round%27%20opacity%3D%270.7%27%3E%3Cpath%20d%3D%27M0%20-9%20V9%20M-8%20-4.5%20L8%204.5%20M-8%204.5%20L8%20-4.5%27%20fill%3D%27none%27%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%27%23ffffff%27%3E%3Ccircle%20cx%3D%27300%27%20cy%3D%27180%27%20r%3D%272.4%27%20opacity%3D%270.8%27%2F%3E%3Ccircle%20cx%3D%2790%27%20cy%3D%27250%27%20r%3D%272%27%20opacity%3D%270.7%27%2F%3E%3Ccircle%20cx%3D%27210%27%20cy%3D%27300%27%20r%3D%272.4%27%20opacity%3D%270.75%27%2F%3E%3Ccircle%20cx%3D%27380%27%20cy%3D%2760%27%20r%3D%272%27%20opacity%3D%270.7%27%2F%3E%3Ccircle%20cx%3D%27150%27%20cy%3D%2740%27%20r%3D%271.8%27%20opacity%3D%270.65%27%2F%3E%3Ccircle%20cx%3D%27440%27%20cy%3D%27300%27%20r%3D%272.2%27%20opacity%3D%270.7%27%2F%3E%3Ccircle%20cx%3D%27250%27%20cy%3D%27440%27%20r%3D%272%27%20opacity%3D%270.7%27%2F%3E%3Ccircle%20cx%3D%2760%27%20cy%3D%27420%27%20r%3D%272.2%27%20opacity%3D%270.75%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"),
+          radial-gradient(rgba(255, 255, 255, 0.95) 1.4px, transparent 1.8px),
+          radial-gradient(rgba(210, 235, 255, 0.75) 1px, transparent 1.4px),
+          radial-gradient(ellipse 130% 30% at 50% 115%, rgba(255, 255, 255, 0.92) 0 52%, rgba(255, 255, 255, 0) 75%),
+          linear-gradient(168deg, #173d5e 0%, #0d2438 55%, #0a1a2c 100%);
+        background-size: 460px 460px, 120px 120px, 190px 190px, 100% 100%, 100% 100%;
+        background-position: 50% 10px, 10px 20px, 70px 90px, 0 0, 0 0;
+        background-repeat: repeat, repeat, repeat, no-repeat, no-repeat;
+        background-attachment: fixed;
+      }
+      /* 背景スウォッチ「クリスマス」（プロフィール行・変更画面で共用。
+         小さな枠の中にツリーが1本見えるよう、ツリーだけのデータURIを敷く） */
+      .bg-swatch-xmas {
+        background-color: #0d2438;
+        background-image:
+          url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20220%20220%27%3E%0A%3Cellipse%20cx%3D%27110%27%20cy%3D%27188%27%20rx%3D%2772%27%20ry%3D%2713%27%20fill%3D%27%23ffffff%27%20opacity%3D%270.95%27%2F%3E%0A%3Cellipse%20cx%3D%2766%27%20cy%3D%27181%27%20rx%3D%2726%27%20ry%3D%278%27%20fill%3D%27%23ffffff%27%20opacity%3D%270.75%27%2F%3E%0A%3Crect%20x%3D%27101%27%20y%3D%27150%27%20width%3D%2718%27%20height%3D%2728%27%20rx%3D%274%27%20fill%3D%27%237a4a26%27%2F%3E%0A%3Cpath%20d%3D%27M110%2094%20C124%20117%20139%20133%20151%20146%20C130%20157%2090%20157%2069%20146%20C81%20133%2096%20117%20110%2094%20Z%27%20fill%3D%27%231f7042%27%2F%3E%0A%3Cpath%20d%3D%27M110%2060%20C122%2081%20135%2096%20145%20107%20C126%20115%2094%20115%2075%20107%20C85%2096%2098%2081%20110%2060%20Z%27%20fill%3D%27%2327824e%27%2F%3E%0A%3Cpath%20d%3D%27M110%2028%20C120%2045%20129%2057%20137%2066%20C122%2073%2098%2073%2083%2066%20C91%2057%20100%2045%20110%2028%20Z%27%20fill%3D%27%232f9e5f%27%2F%3E%0A%3Cellipse%20cx%3D%2775%27%20cy%3D%27107%27%20rx%3D%279%27%20ry%3D%274.4%27%20fill%3D%27%23ffffff%27%2F%3E%0A%3Cellipse%20cx%3D%27145%27%20cy%3D%27107%27%20rx%3D%279%27%20ry%3D%274.4%27%20fill%3D%27%23ffffff%27%2F%3E%0A%3Cellipse%20cx%3D%2784%27%20cy%3D%2766%27%20rx%3D%277%27%20ry%3D%273.5%27%20fill%3D%27%23ffffff%27%2F%3E%0A%3Cellipse%20cx%3D%27136%27%20cy%3D%2766%27%20rx%3D%277%27%20ry%3D%273.5%27%20fill%3D%27%23ffffff%27%2F%3E%0A%3Cpath%20d%3D%27M85%2079%20Q110%2091%20135%2079%27%20fill%3D%27none%27%20stroke%3D%27%23f5c33b%27%20stroke-width%3D%273.4%27%20stroke-linecap%3D%27round%27%20stroke-dasharray%3D%270.1%208%27%2F%3E%0A%3Cpath%20d%3D%27M77%20119%20Q110%20134%20143%20119%27%20fill%3D%27none%27%20stroke%3D%27%23f5c33b%27%20stroke-width%3D%273.4%27%20stroke-linecap%3D%27round%27%20stroke-dasharray%3D%270.1%208%27%2F%3E%0A%3Ccircle%20cx%3D%2797%27%20cy%3D%2788%27%20r%3D%274.6%27%20fill%3D%27%23e0483e%27%2F%3E%0A%3Ccircle%20cx%3D%27123%27%20cy%3D%2791%27%20r%3D%274.6%27%20fill%3D%27%23f5c33b%27%2F%3E%0A%3Ccircle%20cx%3D%27110%27%20cy%3D%27127%27%20r%3D%275%27%20fill%3D%27%23e0483e%27%2F%3E%0A%3Ccircle%20cx%3D%2788%27%20cy%3D%27129%27%20r%3D%274.4%27%20fill%3D%27%23a8e2f2%27%2F%3E%0A%3Ccircle%20cx%3D%27132%27%20cy%3D%27131%27%20r%3D%274.4%27%20fill%3D%27%23f78fb8%27%2F%3E%0A%3Ccircle%20cx%3D%27110%27%20cy%3D%2750%27%20r%3D%274%27%20fill%3D%27%23f78fb8%27%2F%3E%0A%3Ccircle%20cx%3D%27103%27%20cy%3D%27108%27%20r%3D%274.2%27%20fill%3D%27%23a8e2f2%27%2F%3E%0A%3Ccircle%20cx%3D%27124%27%20cy%3D%27146%27%20r%3D%274.4%27%20fill%3D%27%23f5c33b%27%2F%3E%0A%3Ccircle%20cx%3D%2794%27%20cy%3D%27147%27%20r%3D%274.4%27%20fill%3D%27%23e0483e%27%2F%3E%0A%3Cpath%20d%3D%27M110%202%20l3.8%209.2%209.9%201%20-7.4%206.4%202.2%209.7%20-8.5%20-5.1%20-8.5%205.1%202.2%20-9.7%20-7.4%20-6.4%209.9%20-1%20Z%27%20fill%3D%27%23f5c33b%27%20stroke%3D%27%23d99a06%27%20stroke-width%3D%271.6%27%20stroke-linejoin%3D%27round%27%2F%3E%0A%3Cg%20transform%3D%27translate%2828%2040%29%20scale%280.8%29%27%20stroke%3D%27%23ffffff%27%20stroke-width%3D%272.6%27%20stroke-linecap%3D%27round%27%20opacity%3D%270.85%27%3E%3Cpath%20d%3D%27M0%20-9%20V9%20M-8%20-4.5%20L8%204.5%20M-8%204.5%20L8%20-4.5%27%20fill%3D%27none%27%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%27translate%28192%2066%29%20scale%280.7%29%27%20stroke%3D%27%23ffffff%27%20stroke-width%3D%272.6%27%20stroke-linecap%3D%27round%27%20opacity%3D%270.8%27%3E%3Cpath%20d%3D%27M0%20-9%20V9%20M-8%20-4.5%20L8%204.5%20M-8%204.5%20L8%20-4.5%27%20fill%3D%27none%27%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%27translate%28178%20150%29%20scale%280.6%29%27%20stroke%3D%27%23ffffff%27%20stroke-width%3D%272.6%27%20stroke-linecap%3D%27round%27%20opacity%3D%270.7%27%3E%3Cpath%20d%3D%27M0%20-9%20V9%20M-8%20-4.5%20L8%204.5%20M-8%204.5%20L8%20-4.5%27%20fill%3D%27none%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"),
+          radial-gradient(rgba(255, 255, 255, 0.95) 1.2px, transparent 1.6px),
+          linear-gradient(168deg, #173d5e 0%, #0a1a2c 100%);
+        background-size: 56px 56px, 30px 30px, cover;
+        background-position: center, 3px 5px, center;
+        border: 1px solid #2c4f70;
+      }
+      .profile-row-current .bg-swatch-xmas { width: 54px; height: 34px; border-radius: 9px; flex: none; }
+
+      /* ---------- 箱スキン「サンタのティッシュ箱」（プレゼントコード専用） ----------
+         赤いサンタ服のような生地（body 直下の隠しSVG定義 #santa-cloth）を
+         本体とふたに敷く。装飾は、取り出し口（スロット）の左右に小さな
+         サンタ帽（.santa-deco の帽子。猫耳・羊のツノより箱の端寄りの位置で、
+         先端の白いポンポンは付けない）と、箱の下端に沿った白いファーの
+         縁取り（下端が波形になった帯。丸を並べた表現はしない。ふたの下の
+         帯は帽子を隠すので付けず、下の帯は箱の下端のアウトラインが隠れる
+         位置まで下げてある）だけにする。箱の形・大きさ・ティッシュの出る
+         位置は他スキンと完全に同じ */
+      body[data-skin="santa"] .skin-body { fill: url("#santa-cloth"); stroke: #9e2318; stroke-width: 2.4; }
+      body[data-skin="santa"] .skin-lid { fill: url("#santa-cloth"); stroke: #9e2318; stroke-width: 2.4; }
+      /* タイトル画面の箱は viewBox の座標系が小さい分、線の太さを座標に合わせて調整する */
+      body[data-skin="santa"] .title-box-art .skin-body,
+      body[data-skin="santa"] .title-box-art .skin-lid { stroke-width: 1.4; }
+      body[data-skin="santa"] .skin-slot { fill: #6e130d; }
+      /* ゲーム画面の箱：取り出し口内側の楕円・飾りの丸は赤系に合わせ、
+         文字は赤い地でも読める白にする */
+      body[data-skin="santa"] .box-svg ellipse:not(.skin-slot) { fill: #a02318; }
+      body[data-skin="santa"] .box-svg circle { fill: #ffd9d9; }
+      body[data-skin="santa"] .box-svg text { fill: #ffffff; }
+      body[data-skin="santa"] .box-svg text + text { fill: #ffd9d9; }
+      body[data-skin="santa"] .title-box-art text { fill: #ffffff; }
+      /* サンタ帽とファーの縁取り：サンタスキンのときだけ表示する。
+         ゲーム画面の箱では上の汎用ルール（丸の一律塗り）に上書きされないよう、
+         専用パーツの指定を優先度高めで用意する */
+      .santa-deco { display: none; }
+      body[data-skin="santa"] .santa-deco { display: block; }
+      .santa-deco .sd-cone { fill: #d63a2f; stroke: #9e2318; stroke-width: 2.6; stroke-linejoin: round; }
+      .santa-deco .sd-fur { fill: #ffffff; stroke: #d9dee5; stroke-width: 1.6; }
+      body[data-skin="santa"] .box-svg .santa-deco .sd-fur { fill: #ffffff; }
+
       /* ---------- 背景「濃い青の背景」「黄緑の背景」「オレンジの背景」「白い背景」（色違いのデフォルト） ----------
          デフォルト背景（点々模様）の地の色違い。模様は本体の body ルールが
          --bg / --bg-dot から描くので、ここでは地の色と点の色、それに合わせて
@@ -2933,6 +3009,36 @@
             <path d="M92 44 q6 -9 12 0 q6 -9 12 0" />
           </g>
         </pattern>
+        <!-- 箱スキン「サンタのティッシュ箱」用の塗り定義（赤いサンタ服のような
+             生地：赤いグラデーションの地に、柔らかい色むらと小さな白い点
+             （雪の粒）と金色の点を散らした、シンプルでポップな表現）。
+             body[data-skin="santa"] のとき CSS の fill: url(...) から参照される -->
+        <linearGradient id="santa-cloth-grad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#e0493a" />
+          <stop offset="0.55" stop-color="#cf352b" />
+          <stop offset="1" stop-color="#b02a22" />
+        </linearGradient>
+        <pattern id="santa-cloth" width="120" height="84" patternUnits="userSpaceOnUse">
+          <rect width="120" height="84" fill="url(#santa-cloth-grad)" />
+          <g fill="rgba(255,196,178,0.16)">
+            <ellipse cx="30" cy="22" rx="20" ry="10" />
+            <ellipse cx="92" cy="58" rx="22" ry="11" />
+            <ellipse cx="66" cy="8" rx="14" ry="7" />
+          </g>
+          <g fill="rgba(110,15,10,0.12)">
+            <ellipse cx="78" cy="30" rx="18" ry="9" />
+            <ellipse cx="16" cy="64" rx="18" ry="9" />
+            <ellipse cx="112" cy="76" rx="14" ry="7" />
+          </g>
+          <g fill="rgba(255,255,255,0.55)">
+            <circle cx="14" cy="12" r="1.7" /><circle cx="52" cy="30" r="1.4" /><circle cx="88" cy="14" r="1.7" />
+            <circle cx="108" cy="44" r="1.4" /><circle cx="36" cy="56" r="1.7" /><circle cx="70" cy="72" r="1.4" />
+            <circle cx="100" cy="80" r="1.6" /><circle cx="8" cy="82" r="1.3" /><circle cx="58" cy="6" r="1.3" />
+          </g>
+          <g fill="rgba(245,195,99,0.5)">
+            <circle cx="44" cy="44" r="1.5" /><circle cx="96" cy="64" r="1.5" /><circle cx="24" cy="74" r="1.3" />
+          </g>
+        </pattern>
         <!-- 箱スキン「お花のティッシュ箱」用の塗り定義（淡いクリーム色の地に、
              ピンク・黄色・黄緑の花びらと小さな5枚花を満遍なく敷き詰めた柄。
              花びらは1枚ずつ角度を変えて散らし、小花はタイル内に3つ置く）。
@@ -3053,6 +3159,23 @@
                 <path class="ne-ear" d="M-14 12 C-13 0 -8 -12 -2 -22 C0 -25 3 -25 5 -21 C10 -11 14 0 14 12 C8 15 -8 15 -14 12 Z"/>
                 <path class="ne-earin" d="M-8 9 C-7 2 -4 -6 0 -13 C3 -6 7 2 8 9 C4 11 -4 11 -8 9 Z"/>
               </g>
+            </g>
+            <!-- サンタスキン専用：スロット左右の小さなサンタ帽（猫耳・羊のツノより
+                 箱の端寄りの位置。先端の白いポンポンは付けない）と、箱の下端に
+                 沿った白いファーの縁取り（下端が波形になった帯で、丸を並べた
+                 表現はしない。フタの下の帯は帽子を隠すので付けない。下の帯は
+                 箱の下端のアウトライン（y=86）が隠れる位置まで下げてある。
+                 CSSで .santa-deco はサンタ時のみ表示） -->
+            <g class="santa-deco" aria-hidden="true">
+              <g transform="translate(37,42) rotate(-10) scale(0.55)">
+                <path class="sd-cone" d="M-13 9 C-12 -3 -7 -13 1 -19 C6 -22.5 12 -21 13.5 -15.5 C14.8 -11 11.5 -7.5 9 -4.5 C12.5 -1.5 13.5 3.5 13 9 C6 12.5 -7 12.5 -13 9 Z"/>
+                <rect class="sd-fur" x="-15" y="5.5" width="30" height="9.5" rx="4.75"/>
+              </g>
+              <g transform="translate(133,42) rotate(10) scale(0.55)">
+                <path class="sd-cone" d="M-13 9 C-12 -3 -7 -13 1 -19 C6 -22.5 12 -21 13.5 -15.5 C14.8 -11 11.5 -7.5 9 -4.5 C12.5 -1.5 13.5 3.5 13 9 C6 12.5 -7 12.5 -13 9 Z"/>
+                <rect class="sd-fur" x="-15" y="5.5" width="30" height="9.5" rx="4.75"/>
+              </g>
+              <path class="sd-fur" d="M25 80.5 H145 V84 q-5 8 -10 0 q-5 8 -10 0 q-5 8 -10 0 q-5 8 -10 0 q-5 8 -10 0 q-5 8 -10 0 q-5 8 -10 0 q-5 8 -10 0 q-5 8 -10 0 q-5 8 -10 0 q-5 8 -10 0 q-5 8 -10 0 V80.5 Z"/>
             </g>
             <!-- 筋トレスキン専用：最下部と最上部の白いマットの帯と、その上で腕立て伏せ／
                  腹筋を交互にする男の人の小さな柄（CSSで .muscle-deco は筋トレ時のみ表示）。
@@ -3209,6 +3332,24 @@
                   <path class="ne-ear" d="M-14 12 C-13 0 -8 -12 -2 -22 C0 -25 3 -25 5 -21 C10 -11 14 0 14 12 C8 15 -8 15 -14 12 Z"/>
                   <path class="ne-earin" d="M-8 9 C-7 2 -4 -6 0 -13 C3 -6 7 2 8 9 C4 11 -4 11 -8 9 Z"/>
                 </g>
+              </g>
+              <!-- サンタスキン専用：スロット左右の小さなサンタ帽（猫耳・羊のツノより
+                   箱の端寄りの位置。先端の白いポンポンは付けない）と、箱の下端に
+                   沿った白いファーの縁取り（下端が波形になった帯で、丸を並べた
+                   表現はしない。CSSで .santa-deco はサンタ時のみ表示）。
+                   フタの下の帯は帽子を隠すので付けない。下の帯は箱の下端の
+                   アウトライン（y=180）が隠れる位置（y=168〜188）まで下げてあり、
+                   「TISSUE」（y=150）にも重ならない -->
+              <g class="santa-deco" aria-hidden="true">
+                <g transform="translate(56,44) rotate(-10)">
+                  <path class="sd-cone" d="M-13 9 C-12 -3 -7 -13 1 -19 C6 -22.5 12 -21 13.5 -15.5 C14.8 -11 11.5 -7.5 9 -4.5 C12.5 -1.5 13.5 3.5 13 9 C6 12.5 -7 12.5 -13 9 Z"/>
+                  <rect class="sd-fur" x="-15" y="5.5" width="30" height="9.5" rx="4.75"/>
+                </g>
+                <g transform="translate(264,44) rotate(10)">
+                  <path class="sd-cone" d="M-13 9 C-12 -3 -7 -13 1 -19 C6 -22.5 12 -21 13.5 -15.5 C14.8 -11 11.5 -7.5 9 -4.5 C12.5 -1.5 13.5 3.5 13 9 C6 12.5 -7 12.5 -13 9 Z"/>
+                  <rect class="sd-fur" x="-15" y="5.5" width="30" height="9.5" rx="4.75"/>
+                </g>
+                <path class="sd-fur" d="M25 168 H295 V175 q-7.5 13 -15 0 q-7.5 13 -15 0 q-7.5 13 -15 0 q-7.5 13 -15 0 q-7.5 13 -15 0 q-7.5 13 -15 0 q-7.5 13 -15 0 q-7.5 13 -15 0 q-7.5 13 -15 0 q-7.5 13 -15 0 q-7.5 13 -15 0 q-7.5 13 -15 0 q-7.5 13 -15 0 q-7.5 13 -15 0 q-7.5 13 -15 0 q-7.5 13 -15 0 q-7.5 13 -15 0 q-7.5 13 -15 0 V168 Z"/>
               </g>
               <!-- 筋トレスキン専用：最下部と最上部の白いマットの帯と、その上で腕立て伏せ／
                    腹筋を交互にする男の人の柄（CSSで .muscle-deco は筋トレ時のみ表示）。
@@ -4767,7 +4908,9 @@
       var REDEEM_CODES = {
         "PANINI": { skins: ["iron"] },
         /* 猫セット：背景「猫の壁紙」＋箱スキン「猫のティッシュ箱」の両方がもらえる */
-        "NEKOKABEHAKO": { backgrounds: ["cat"], skins: ["cat"] }
+        "NEKOKABEHAKO": { backgrounds: ["cat"], skins: ["cat"] },
+        /* クリスマスセット：背景「雪とクリスマスツリーの背景」＋箱スキン「サンタのティッシュ箱」の両方がもらえる */
+        "MERRYXMAS": { backgrounds: ["xmas"], skins: ["santa"] }
       };
       function redeemCodeDef(code) {
         return Object.prototype.hasOwnProperty.call(REDEEM_CODES, code) ? REDEEM_CODES[code] : null;
@@ -7456,6 +7599,10 @@
            プレゼントコード NEKOKABEHAKO で背景「猫の壁紙」とセットでもらえる */
         { id: "cat", name: "猫の壁紙", nameEn: "Cat Wallpaper",
           desc: "茶色い猫ちゃんがいっぱいの壁紙！ポーズもいろいろで癒される〜", descEn: "A wallpaper full of brown cats in all kinds of poses. So soothing~" },
+        /* プレゼント専用（priceなし・freeなし）：ショップには並ばず、最初から所持もしていない。
+           プレゼントコード MERRYXMAS で箱スキン「サンタのティッシュ箱」とセットでもらえる */
+        { id: "xmas", name: "雪とクリスマスツリーの背景", nameEn: "Snowy Christmas Tree Background",
+          desc: "雪が積もった景色にクリスマスツリーが立つ冬の背景。雪化粧のツリーと一緒にティッシュを引き抜こう！", descEn: "A winter background with snow-covered ground and a Christmas tree. Pull tissues in a snowy wonderland!" },
         /* プレイヤーランク報酬専用（priceなし・freeなし）：ショップには並ばず、最初から所持もしていない。
            プレイヤーランク25の報酬を受け取ると所持リストへ入る */
         { id: "muscle", name: "筋トレの背景", nameEn: "Muscle Training Background",
@@ -7483,6 +7630,10 @@
            プレゼントコード NEKOKABEHAKO で背景「猫の壁紙」とセットでもらえる */
         { id: "cat", name: "猫のティッシュ箱", nameEn: "Cat Tissue Box",
           desc: "茶色い猫の毛皮みたいなフサフサのティッシュ箱！猫耳付きにゃん", descEn: "A fluffy tissue box like a brown cat's fur, with cute cat ears by the slot. Meow!" },
+        /* プレゼント専用（priceなし・freeなし）：ショップには並ばず、最初から所持もしていない。
+           プレゼントコード MERRYXMAS で背景「雪とクリスマスツリーの背景」とセットでもらえる */
+        { id: "santa", name: "サンタのティッシュ箱", nameEn: "Santa Tissue Box",
+          desc: "赤いサンタ帽の飾りと白いファーの縁取りがついたティッシュ箱！クリスマス気分で引き抜こう！", descEn: "A tissue box with a red Santa hat decoration and white fur trim. Pull tissues in the Christmas spirit!" },
         /* プレイヤーランク報酬専用（priceなし・freeなし）：ショップには並ばず、最初から所持もしていない。
            プレイヤーランク45の報酬を受け取ると所持リストへ入る */
         { id: "muscle", name: "筋トレティッシュ箱", nameEn: "Muscle Training Tissue Box",
@@ -10184,6 +10335,42 @@
             '<g transform="translate(252,76) rotate(10)"><path d="M-14 12 C-13 0 -8 -12 -2 -22 C0 -25 3 -25 5 -21 C10 -11 14 0 14 12 C8 15 -8 15 -14 12 Z" fill="#bd8550" stroke="#7d4e2c" stroke-width="3" stroke-linejoin="round"/><path d="M-8 9 C-7 2 -4 -6 0 -13 C3 -6 7 2 8 9 C4 11 -4 11 -8 9 Z" fill="#f6c1cf"/></g>' +
             "</svg>";
         }
+        if (def && def.id === "santa") {
+          /* サンタの箱：本体の #santa-cloth と同じ赤い生地を自己完結の defs で描き、
+             スロット左右のサンタ帽（箱の端寄り・先端の白いポンポンなし）と、
+             箱の下端の白いファーの縁取り（下端が波形になった帯で、丸を並べた
+             表現はしない。フタの下の帯は帽子を隠すので付けず、下の帯は箱の
+             下端のアウトラインが隠れる位置まで下げてある）も本体と同じ配置で
+             入れる。文字は白にする */
+          var santaHat = function (cx, rot) {
+            return '<g transform="translate(' + cx + ',76) rotate(' + rot + ')">' +
+              '<path d="M-13 9 C-12 -3 -7 -13 1 -19 C6 -22.5 12 -21 13.5 -15.5 C14.8 -11 11.5 -7.5 9 -4.5 C12.5 -1.5 13.5 3.5 13 9 C6 12.5 -7 12.5 -13 9 Z" fill="#d63a2f" stroke="#9e2318" stroke-width="3" stroke-linejoin="round"/>' +
+              '<rect x="-15" y="5.5" width="30" height="9.5" rx="4.75" fill="#ffffff" stroke="#d9dee5" stroke-width="1.6"/></g>';
+          };
+          var santaFurBand = function (x0, x1, topY, baseY, w, d) {
+            var dAttr = "M" + x0 + " " + topY + " H" + x1 + " V" + baseY;
+            for (var fx = x1; fx > x0 + 0.01; fx -= w) {
+              dAttr += " q" + (-w / 2) + " " + d + " " + (-w) + " 0";
+            }
+            dAttr += " V" + topY + " Z";
+            return '<path d="' + dAttr + '" fill="#ffffff" stroke="#d9dee5" stroke-width="1.4"/>';
+          };
+          return '<svg viewBox="0 0 320 190" aria-hidden="true">' +
+            '<defs>' +
+              '<linearGradient id="santa-sw-grad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0493a"/><stop offset="0.55" stop-color="#cf352b"/><stop offset="1" stop-color="#b02a22"/></linearGradient>' +
+              '<pattern id="santa-sw-cloth" width="120" height="84" patternUnits="userSpaceOnUse"><rect width="120" height="84" fill="url(#santa-sw-grad)"/><g fill="rgba(255,196,178,0.16)"><ellipse cx="30" cy="22" rx="20" ry="10"/><ellipse cx="92" cy="58" rx="22" ry="11"/><ellipse cx="66" cy="8" rx="14" ry="7"/></g><g fill="rgba(110,15,10,0.12)"><ellipse cx="78" cy="30" rx="18" ry="9"/><ellipse cx="16" cy="64" rx="18" ry="9"/><ellipse cx="112" cy="76" rx="14" ry="7"/></g><g fill="rgba(255,255,255,0.55)"><circle cx="14" cy="12" r="1.7"/><circle cx="52" cy="30" r="1.4"/><circle cx="88" cy="14" r="1.7"/><circle cx="108" cy="44" r="1.4"/><circle cx="36" cy="56" r="1.7"/><circle cx="70" cy="72" r="1.4"/><circle cx="100" cy="80" r="1.6"/><circle cx="8" cy="82" r="1.3"/><circle cx="58" cy="6" r="1.3"/></g><g fill="rgba(245,195,99,0.5)"><circle cx="44" cy="44" r="1.5"/><circle cx="96" cy="64" r="1.5"/><circle cx="24" cy="74" r="1.3"/></g></pattern>' +
+            '</defs>' +
+            '<path d="M118 62 C112 30 132 12 148 26 C154 8 182 8 186 28 C202 14 218 32 210 62 Z" fill="#ffffff" stroke="#e8b7c8" stroke-width="3"/>' +
+            '<rect x="10" y="62" width="300" height="118" rx="18" fill="url(#santa-sw-cloth)" stroke="#9e2318" stroke-width="4"/>' +
+            '<rect x="10" y="62" width="300" height="30" rx="15" fill="url(#santa-sw-cloth)" stroke="#9e2318" stroke-width="4"/>' +
+            '<ellipse cx="160" cy="74" rx="72" ry="9" fill="#6e130d"/>' +
+            '<ellipse cx="160" cy="72" rx="72" ry="8" fill="#a02318"/>' +
+            '<text x="160" y="128" text-anchor="middle" font-size="25" font-weight="800" fill="#ffffff" letter-spacing="6">' + T("box4d") + '</text>' +
+            '<text x="160" y="154" text-anchor="middle" font-size="13" font-weight="700" fill="#ffd9d9" letter-spacing="4">TISSUE</text>' +
+            santaHat(56, -10) + santaHat(264, 10) +
+            santaFurBand(25, 295, 167.5, 175, 15, 13) +
+            "</svg>";
+        }
         if (def && def.id === "flower") {
           /* お花の箱：本体の #flower-petals と同じ柄を自己完結の defs で描く。
              淡いクリームの地に花びらと小花を敷き詰め、文字は濃いピンクにする */
@@ -11789,7 +11976,31 @@
         installStepHTML(3, 'Tap “Install” on the confirmation screen and you’re done! Opening the game from the Home Screen icon keeps your data saved safely.', figInstallDialog('Cancel', 'Install')) +
         '</div>';
 
+      /* クリスマス着せ替えセットのバナー：システム系のインストールバナーと
+         同じ最小限の構成（ツリーの絵文字＋タイトルだけ） */
+      var XMAS_BANNER_HTML =
+        '<span class="install-banner">' +
+        '<span class="install-emoji" aria-hidden="true">🎄</span>' +
+        '<span class="install-banner-text">クリスマス着せ替えセット追加</span>' +
+        '</span>';
+      var XMAS_BANNER_HTML_EN =
+        '<span class="install-banner">' +
+        '<span class="install-emoji" aria-hidden="true">🎄</span>' +
+        '<span class="install-banner-text">New Christmas Dress-Up Set</span>' +
+        '</span>';
+
       var NOTICES = [
+        {
+          title: "クリスマス着せ替えセット追加",
+          titleEn: "New Christmas Dress-Up Set",
+          summary: "プレゼントコード「MERRYXMAS」で、箱スキン「サンタのティッシュ箱」と背景「雪とクリスマスツリーの背景」のセットがもらえるよ！設定のプレゼントコード欄に入力してね！",
+          summaryEn: "Enter the gift code \"MERRYXMAS\" to get the Santa Tissue Box skin and the Snowy Christmas Tree Background as a set! Enter it in the Gift Code section of the Settings!",
+          body: "",
+          /* このお知らせは詳細説明なし：バナーは表示のみでタップ・展開できない */
+          noExpand: true,
+          bannerHTML: XMAS_BANNER_HTML,
+          bannerHTMLEn: XMAS_BANNER_HTML_EN
+        },
         {
           title: "北国セレクション追加",
           titleEn: "New Northern Selection",
